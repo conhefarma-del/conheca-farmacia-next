@@ -126,7 +126,10 @@ export default function AdminLoginPage() {
       const result = await verifyMFA(mfaFactorId, totpCode)
 
       if (result.success) {
-        router.push(`/${lang}/admin/dashboard`)
+        // Recarga completa: a Server Action gravou a sessão `aal2` nas
+        // cookies e o pedido ao painel tem de as levar. Um `router.push`
+        // podia reutilizar uma árvore em cache e voltar a ver `aal1`.
+        window.location.assign(`/${lang}/admin/dashboard`)
       } else {
         setMfaError(result.error || 'Código inválido.')
       }

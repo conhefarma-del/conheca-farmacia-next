@@ -285,7 +285,16 @@ export async function proxy(request) {
         .in('role', ADMIN_ROLES)
         .single()
       if (adminUser) {
-        return NextResponse.redirect(new URL(`/${lang}/admin/dashboard`, request.url))
+        // Quem já tem sessão de admin não volta a ver o formulário — mas
+        // também não pode saltar o segundo fator. Sem `aal2` o destino é
+        // /admin/2fa (onde quem já tem TOTP confirma o código); só com
+        // `aal2` vai direto ao painel. Sem esta distinção, um admin com
+        // sessão `aal1` era atirado para o painel, o painel devolvia-o a
+        // /admin/2fa e essa página pedia-lhe para ativar um TOTP que já
+        // existia — um ciclo sem saída.
+        const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+        const destino = aal?.currentLevel === 'aal2' ? 'dashboard' : '2fa'
+        return NextResponse.redirect(new URL(`/${lang}/admin/${destino}`, request.url))
       }
     }
     return supabaseResponse
