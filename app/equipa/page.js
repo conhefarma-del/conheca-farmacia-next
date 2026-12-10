@@ -14,9 +14,10 @@ export const metadata = {
  * `localizador.admin_users`). É essa separação que impede que um problema
  * no site público se torne uma sessão da área interna.
  *
- * O mesmo e-mail e o mesmo autenticador servem nas duas — mas o código é
- * pedido por sessão, porque `aal2` é uma propriedade da sessão, não da
- * conta.
+ * A moldura é a dos logins (`/portal/login`, `/interno/login`, `/admin`):
+ * painel escuro à esquerda com a marca, conteúdo à direita sobre o fundo do
+ * site. Os cartões usam a mesma caixa dos campos desses logins, para a página
+ * não parecer uma quarta linguagem.
  */
 
 const AREAS = [
@@ -40,162 +41,256 @@ const AREAS = [
 
 export default function EquipaPage() {
   return (
-    <main
-      style={{
-        minHeight: '100dvh',
-        display: 'grid',
-        placeItems: 'center',
-        padding: '48px 24px',
-        background: 'linear-gradient(160deg, #002a32 0%, #00493a 40%, #006171 100%)',
-        color: '#fff',
-        fontFamily: 'var(--font-inter, system-ui, sans-serif)',
-      }}
-    >
-      <div style={{ width: '100%', maxWidth: 940 }}>
-        <header style={{ marginBottom: 40 }}>
-          <img
-            src="/logo/logo-principal-branco.svg"
-            alt="Conheça Farmácia"
-            style={{ width: 230, maxWidth: '80%', height: 'auto', display: 'block' }}
-          />
+    <main className="equipa">
+      <aside className="equipa-side">
+        <img
+          className="equipa-side-logo"
+          src="/logo/logo-principal-branco.svg"
+          alt="Conheça Farmácia"
+          width={150}
+          height={51}
+        />
 
-          <p
-            style={{
-              margin: '28px 0 0',
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: '0.22em',
-              textTransform: 'uppercase',
-              color: '#7fd4ab',
-            }}
-          >
-            Equipa Conheça Farmácia
-          </p>
-
-          <h1
-            style={{
-              margin: '10px 0 0',
-              fontFamily: "var(--font-fraunces, 'Fraunces', serif)",
-              fontSize: 'clamp(2rem, 5vw, 2.75rem)',
-              fontWeight: 500,
-              lineHeight: 1.15,
-              letterSpacing: '-0.02em',
-            }}
-          >
-            Onde quer entrar?
+        <div>
+          <p className="equipa-eyebrow">Equipa Conheça Farmácia</p>
+          <h1 className="equipa-side-title">
+            Duas áreas,
+            <br />
+            um só ponto de partida.
           </h1>
-
-          <p
-            style={{
-              margin: '14px 0 0',
-              maxWidth: 620,
-              fontSize: 15,
-              lineHeight: 1.6,
-              color: 'rgba(255,255,255,0.68)',
-            }}
-          >
-            Duas portas e dois logins. O mesmo e-mail e o mesmo autenticador servem nas duas
-            áreas — o código de 6 dígitos é pedido em cada sessão.
+          <p className="equipa-side-text">
+            O site e o Localizador têm logins separados — de propósito. O mesmo e-mail e o mesmo
+            autenticador servem nas duas portas, mas o código de 6 dígitos é pedido em cada sessão.
           </p>
-        </header>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 16,
-          }}
-        >
-          {AREAS.map((area) => (
-            <a
-              key={area.href}
-              href={area.href}
-              className="equipa-card"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 10,
-                padding: '24px 24px 22px',
-                borderRadius: 18,
-                border: '1px solid rgba(255,255,255,0.16)',
-                background: 'rgba(255,255,255,0.06)',
-                color: '#fff',
-                textDecoration: 'none',
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  letterSpacing: '0.18em',
-                  textTransform: 'uppercase',
-                  color: '#7fd4ab',
-                }}
-              >
-                {area.kicker}
-              </span>
-
-              <h2
-                style={{
-                  margin: 0,
-                  fontFamily: "var(--font-fraunces, 'Fraunces', serif)",
-                  fontSize: 24,
-                  fontWeight: 500,
-                  lineHeight: 1.2,
-                }}
-              >
-                {area.title}
-              </h2>
-
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: 14,
-                  lineHeight: 1.55,
-                  color: 'rgba(255,255,255,0.68)',
-                }}
-              >
-                {area.description}
-              </p>
-
-              <span
-                style={{
-                  marginTop: 8,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: '#7fd4ab',
-                }}
-              >
-                {area.action} →
-              </span>
-            </a>
-          ))}
         </div>
 
-        <p
-          style={{
-            margin: '28px 0 0',
-            fontSize: 13,
-            lineHeight: 1.6,
-            color: 'rgba(255,255,255,0.5)',
-          }}
-        >
-          Não tem acesso a uma das áreas? Fale com quem gere a equipa.
-        </p>
-      </div>
+        <div className="equipa-side-foot">
+          <span>Conheça Farmácia</span>
+          <span>Equipa</span>
+        </div>
+      </aside>
+
+      <section className="equipa-panel">
+        <div className="equipa-inner">
+          <div className="equipa-mobile">
+            <img
+              src="/logo/logo-principal-verde.svg"
+              alt="Conheça Farmácia"
+              width={110}
+              height={38}
+            />
+            <p className="equipa-eyebrow equipa-eyebrow--green">Equipa Conheça Farmácia</p>
+          </div>
+
+          <header className="equipa-head">
+            <h2 className="equipa-title">Entrar</h2>
+            <p className="equipa-sub">Escolha a área que vai gerir. Cada uma pede o seu login.</p>
+          </header>
+
+          <div className="equipa-cards">
+            {AREAS.map((area) => (
+              <a key={area.href} href={area.href} className="equipa-card">
+                <span className="equipa-card-kicker">{area.kicker}</span>
+                <span className="equipa-card-title">{area.title}</span>
+                <span className="equipa-card-text">{area.description}</span>
+                <span className="equipa-card-cta">
+                  {area.action}
+                  <span aria-hidden="true">→</span>
+                </span>
+              </a>
+            ))}
+          </div>
+
+          <p className="equipa-note">Não tem acesso a uma das áreas? Fale com quem gere a equipa.</p>
+        </div>
+      </section>
 
       <style>{`
+        .equipa {
+          min-height: 100dvh;
+          display: grid;
+          grid-template-columns: 1fr;
+          background: #fff;
+          color: #002a32;
+          font-family: var(--font-inter, system-ui, sans-serif);
+        }
+
+        /* Painel estrutural escuro — a mesma cara dos logins do portal e da
+           área interna. Só no desktop, como lá. */
+        .equipa-side {
+          display: none;
+        }
+
+        .equipa-eyebrow {
+          margin: 0;
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 0.24em;
+          text-transform: uppercase;
+          color: #7fd4ab;
+        }
+
+        .equipa-eyebrow--green {
+          margin-top: 10px;
+          color: #0a844f;
+        }
+
+        .equipa-side-title {
+          margin: 16px 0 0;
+          font-size: 36px;
+          font-weight: 700;
+          line-height: 1.1;
+          letter-spacing: -0.02em;
+          color: #fff;
+        }
+
+        .equipa-side-text {
+          margin: 20px 0 0;
+          max-width: 420px;
+          font-size: 15px;
+          line-height: 1.6;
+          color: rgba(255, 255, 255, 0.55);
+        }
+
+        .equipa-side-foot {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 12px;
+          color: rgba(255, 255, 255, 0.35);
+        }
+
+        .equipa-panel {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          padding: 48px 24px;
+        }
+
+        .equipa-inner {
+          width: 100%;
+          max-width: 420px;
+          margin: 0 auto;
+        }
+
+        .equipa-mobile {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          margin-bottom: 40px;
+          text-align: center;
+        }
+
+        .equipa-head {
+          margin-bottom: 28px;
+        }
+
+        .equipa-title {
+          margin: 0;
+          font-size: 28px;
+          font-weight: 700;
+          letter-spacing: -0.02em;
+          color: #002a32;
+        }
+
+        .equipa-sub {
+          margin: 12px 0 0;
+          font-size: 14px;
+          line-height: 1.55;
+          color: #6b7280;
+        }
+
+        .equipa-cards {
+          display: grid;
+          gap: 12px;
+        }
+
+        /* A caixa dos campos dos logins: fundo #f9f9f9, hairline de 1,5px,
+           raio de 12px e o mesmo anel de foco verde. */
         .equipa-card {
-          transition: background 0.15s ease, border-color 0.15s ease;
+          display: grid;
+          gap: 6px;
+          padding: 18px;
+          border: 1.5px solid #e5e7eb;
+          border-radius: 12px;
+          background: #f9f9f9;
+          color: inherit;
+          text-decoration: none;
+          transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
         }
+
         .equipa-card:hover {
-          background: rgba(255, 255, 255, 0.11) !important;
-          border-color: rgba(255, 255, 255, 0.34) !important;
+          border-color: #00493a;
+          background: #fff;
+          box-shadow: 0 0 0 3px rgba(0, 73, 58, 0.1);
         }
+
         .equipa-card:focus-visible {
-          outline: 2px solid #7fd4ab;
-          outline-offset: 3px;
+          outline: 2px solid #00493a;
+          outline-offset: 2px;
         }
+
+        .equipa-card-kicker {
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: #0a844f;
+        }
+
+        .equipa-card-title {
+          font-size: 17px;
+          font-weight: 700;
+          letter-spacing: -0.01em;
+          color: #002a32;
+        }
+
+        .equipa-card-text {
+          font-size: 13px;
+          line-height: 1.55;
+          color: #6b7280;
+        }
+
+        .equipa-card-cta {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          margin-top: 10px;
+          font-size: 14px;
+          font-weight: 600;
+          color: #00493a;
+        }
+
+        .equipa-note {
+          margin: 24px 0 0;
+          font-size: 12px;
+          line-height: 1.6;
+          color: #9ca3af;
+        }
+
+        @media (min-width: 1024px) {
+          .equipa {
+            grid-template-columns: 1fr 1fr;
+          }
+
+          .equipa-side {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px;
+            background: #003528;
+          }
+
+          .equipa-mobile {
+            display: none;
+          }
+
+          .equipa-side-logo {
+            width: 150px;
+            height: auto;
+          }
+        }
+
         @media (prefers-reduced-motion: reduce) {
           .equipa-card {
             transition: none;
