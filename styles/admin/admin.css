@@ -1,19 +1,20 @@
 :root {
   /* Brand Colors - aligned with input.css */
   --admin-primary: #00493a;
-  --admin-primary-hover: #005c4a;
-  --admin-primary-deep: #002a32;
+  --admin-primary-hover: #00543f;
+  --admin-primary-deep: #003528;
   --admin-accent: #0a844f;
 
-  /* UI Colors - aligned with input.css */
-  --admin-bg: #f9f9f9f9;
-  --admin-card-bg: #ffffff;
-  --admin-input-bg: #f9f9f9f9;
-  --admin-input-readonly-bg: #f3f4f6;
-  --admin-text: #002a32;
-  --admin-text-muted: #6b7280;
-  --admin-border: #dddddd;
-  --admin-divider: rgba(0, 73, 58, 0.1);
+  /* UI Colors — papel quente do sistema de gestão interna.
+     Nunca branco puro: os cartões assentam no papel do fundo. */
+  --admin-bg: #f7f6f2;
+  --admin-card-bg: #fcfbf9;
+  --admin-input-bg: #fbfaf6;
+  --admin-input-readonly-bg: #efede7;
+  --admin-text: #14231d;
+  --admin-text-muted: #6a776f;
+  --admin-border: #e3e1da;
+  --admin-divider: rgba(0, 73, 58, 0.09);
 
   /* Status Colors */
   --admin-success: #0a844f;
@@ -50,14 +51,17 @@
 
 /* Dark Mode - aligned with input.css */
 html.dark {
-  --admin-bg: #0a0f0d;
-  --admin-card-bg: #111816;
-  --admin-input-bg: #1a2120;
+  --admin-bg: #0c1210;
+  --admin-card-bg: #131c18;
+  --admin-input-bg: #17211c;
   --admin-input-readonly-bg: #0f1614;
-  --admin-text: #e5e7eb;
-  --admin-text-muted: #94a3b8;
-  --admin-border: #1f2927;
-  --admin-divider: rgba(255, 255, 255, 0.1);
+  --admin-text: #e6ebe8;
+  --admin-text-muted: #93a49b;
+  --admin-border: #22302a;
+  --admin-divider: rgba(255, 255, 255, 0.08);
+  /* Sidebar e acento do tema escuro, como na gestão. */
+  --admin-primary: #0f7a5c;
+  --admin-primary-deep: #0a0f0d;
   --admin-success: #34d399;
   --admin-success-bg: #064e3b;
   --admin-danger: #fca5a5;
@@ -94,8 +98,9 @@ body {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--admin-card-bg);
-  padding: 16px 32px;
+  background: color-mix(in srgb, var(--admin-bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  padding: 12px 32px;
   margin: 0 -32px;
   border-bottom: 1px solid var(--admin-border);
   display: flex;
@@ -319,24 +324,18 @@ body {
     gap: 12px;
   }
 
+  /* Sem carrossel lateral: os números ficam numa grelha 2×2 legível
+     de relance, sem arrastar o cartão. */
   .admin-stats-grid-4 > .admin-stats-scroll {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .admin-stats-grid-4 > .admin-stats-scroll::-webkit-scrollbar {
-    display: none;
+    overflow: visible;
   }
 
   .admin-stats-grid-4 > .admin-stats-scroll > .admin-stat-card {
-    flex: 0 0 calc(50% - 6px);
-    scroll-snap-align: start;
     min-width: 0;
+    aspect-ratio: auto;
   }
 
   /* Analytics card — impedir overflow no mobile */
@@ -1035,8 +1034,10 @@ body {
   top: 0;
   bottom: 0;
   width: 280px;
-  background: linear-gradient(160deg, #002a32 0%, #00493a 40%, #006171 100%);
+  /* Sidebar estrutural: verde-preto fixo nos dois temas, como na gestão. */
+  background: var(--admin-primary-deep);
   color: white;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   flex-direction: column;
   z-index: 100;
@@ -1117,12 +1118,13 @@ body {
 }
 
 .admin-nav-vertical a:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
   color: white;
 }
 
 .admin-nav-vertical a.active {
-  background: var(--admin-primary-hover);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 2px 0 0 var(--admin-accent);
   color: white;
 }
 
@@ -1130,6 +1132,37 @@ body {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
+}
+
+/* Numeração estrutural (01, 02, …) — a mesma da plataforma de gestão.
+   Só os itens de primeiro nível contam; os submenus não entram na conta. */
+.admin-nav-vertical {
+  counter-reset: admin-nav;
+}
+
+.admin-nav-vertical > a::before,
+.admin-nav-vertical > .admin-nav-group > .admin-nav-row > a::before {
+  counter-increment: admin-nav;
+  content: counter(admin-nav, decimal-leading-zero);
+  flex: 0 0 auto;
+  width: 1.15rem;
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.32);
+  transition: color 0.2s;
+}
+
+.admin-nav-vertical > a:hover::before,
+.admin-nav-vertical > .admin-nav-group > .admin-nav-row > a:hover::before,
+.admin-nav-vertical > a.active::before,
+.admin-nav-vertical > .admin-nav-group > .admin-nav-row > a.active::before {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.admin-nav-submenu a::before {
+  content: none;
 }
 
 /* Grupo Interações com submenu (Dimensões) */
@@ -1263,23 +1296,29 @@ body {
   color: var(--admin-text-muted);
 }
 
-/* Page Header */
+/* Page Header — cabeçalho editorial: régua forte por baixo, título com
+   tracking negativo e subtítulo como nota de papel. */
 .admin-page-header {
   margin-top: 32px;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--admin-text);
 }
 
 .admin-page-title {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
   color: var(--admin-text);
-  margin: 0 0 4px 0;
+  margin: 0;
 }
 
 .admin-page-subtitle {
-  font-size: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--admin-text-muted);
-  margin: 0;
+  margin: 6px 0 0;
 }
 
 /* =============================================
@@ -3447,4 +3486,312 @@ html.dark .settings-error {
 .admin-rederive-result ul {
   max-height: 220px;
   overflow-y: auto;
+}
+
+/* =============================================
+   CARTÕES MOBILE — a tabela fica no desktop;
+   abaixo de 768 px cada linha vira uma ficha.
+   Peças reutilizáveis: AdminMobileList.jsx
+   ============================================= */
+
+.admin-mobile-only {
+  display: none;
+}
+
+.admin-mobile-list {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-mcard {
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  padding: 13px;
+  min-width: 0;
+}
+
+.admin-mcard-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-mcard-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: var(--admin-text);
+  overflow-wrap: anywhere;
+}
+
+.admin-mcard-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--admin-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.admin-mcard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  max-width: 55%;
+}
+
+.admin-mcard-chips .admin-status-badge,
+.admin-mcard-chips .admin-badge {
+  font-size: 10.5px;
+  padding: 3px 8px;
+}
+
+/* Números que decidem: até 4, em grelha de duas colunas com um filete
+   único entre células (o papel, não uma moldura). */
+.admin-mcard-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 11px 0 0;
+  background: var(--admin-border);
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.admin-mstat {
+  background: var(--admin-card-bg);
+  padding: 7px 10px;
+  min-width: 0;
+}
+
+.admin-mstat dt {
+  margin: 0;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+.admin-mstat dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--admin-text);
+  overflow-wrap: anywhere;
+}
+
+/* Detalhe que abre no lugar (variante para tabelas densas). */
+.admin-mcard-details {
+  margin-top: 9px;
+  border-top: 1px solid var(--admin-border);
+  padding-top: 7px;
+}
+
+.admin-mcard-details > summary {
+  list-style: none;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.admin-mcard-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-mcard-details > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.18s ease;
+  margin-right: 3px;
+}
+
+.admin-mcard-details[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+.admin-mcard-details .admin-mcard-stats {
+  margin-top: 0;
+}
+
+/* Acções: a principal em texto de largura total; o resto no menu «…»
+   para proteger as acções destrutivas de um toque acidental. */
+.admin-mcard-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.admin-mbtn {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-card-bg);
+  color: var(--admin-primary);
+  font-family: var(--font-sans, inherit);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-mbtn:hover {
+  background: var(--admin-bg);
+  border-color: color-mix(in srgb, var(--admin-primary) 30%, var(--admin-border));
+}
+
+.admin-mbtn-primary {
+  background: var(--admin-primary);
+  border-color: var(--admin-primary);
+  color: #fff;
+}
+
+.admin-mbtn-primary:hover {
+  background: var(--admin-primary-hover);
+  border-color: var(--admin-primary-hover);
+}
+
+.admin-mbtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.admin-mmenu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.admin-mmenu > summary {
+  list-style: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-card-bg);
+  color: var(--admin-text-muted);
+  cursor: pointer;
+}
+
+.admin-mmenu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-mmenu > summary:hover {
+  background: var(--admin-bg);
+  color: var(--admin-text);
+}
+
+.admin-mmenu-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 30;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md-soft);
+}
+
+.admin-mmenu-panel > a,
+.admin-mmenu-panel > button {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--admin-text);
+  font-family: var(--font-sans, inherit);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-mmenu-panel > a:hover,
+.admin-mmenu-panel > button:hover {
+  background: var(--admin-bg);
+}
+
+.admin-mmenu-panel > a:disabled,
+.admin-mmenu-panel > button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.admin-mmenu-danger {
+  color: #b3261e;
+}
+
+@media (max-width: 768px) {
+  .admin-mobile-list {
+    display: flex;
+  }
+
+  .admin-mobile-only {
+    display: block;
+  }
+
+  .admin-desktop-only {
+    display: none !important;
+  }
+
+  /* Os filtros passam a empilhar em largura total — nada de campos
+     cortados a meio do ecrã. */
+  .admin-list-filters > select,
+  .admin-list-filters > .admin-select,
+  .admin-list-filters > form,
+  .admin-list-filters > form > input,
+  .admin-list-filters > form > .admin-btn,
+  .admin-list-filters > .admin-btn {
+    flex: 1 1 100%;
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-mcard-details > summary::after {
+    transition: none;
+  }
 }

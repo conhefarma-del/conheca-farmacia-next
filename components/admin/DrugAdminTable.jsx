@@ -5,6 +5,7 @@ import Link from 'next/link'
 import AdminPagination from './AdminPagination'
 import InlineProfileForm from './InlineProfileForm'
 import InlinePharmacologyForm from './InlinePharmacologyForm'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileDetails, MobileMenu } from './AdminMobileList'
 
 function statusBadge(status) {
   if (status === 'published') return <span className="admin-badge admin-badge-success">Publicado</span>
@@ -203,7 +204,7 @@ export default function DrugAdminTable({
         {visible.length === 0 ? (
           <p className="admin-table-empty">Sem fármacos com os filtros atuais.</p>
         ) : (
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr><th>Nome</th><th>Classe</th><th>ATC</th><th>Estado</th><th>Interações</th><th>Perfil</th><th>Farmacologia</th><th>Ordem</th><th>Ações</th></tr>
@@ -265,6 +266,79 @@ export default function DrugAdminTable({
             </tbody>
           </table>
           </div>
+        )}
+
+        {/* Telemóvel: nove colunas não cabem numa ficha. Identidade e estado
+            no cabeçalho, os quatro números que decidem no corpo, e perfil,
+            farmacologia e acções na camada de detalhe. */}
+        {visible.length > 0 && (
+          <MobileCards label="Lista de fármacos">
+            {visible.map((d) => (
+              <MobileCard key={d.id}>
+                <MobileCardHead
+                  title={d.name_pt || d.slug}
+                  meta={[d.name_en, d.atc_code ? `ATC ${d.atc_code}` : null, d.class_pt]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  status={statusBadge(d.is_archived ? 'archived' : d.status)}
+                />
+
+                <MobileStats
+                  items={[
+                    { label: 'Classe', value: d.class_pt || '—' },
+                    { label: 'ATC', value: d.atc_code || '—' },
+                    { label: 'Interações', value: d.interactionCount },
+                    { label: 'Ordem', value: d.sort_order },
+                  ]}
+                />
+
+                <MobileDetails label="Perfil e farmacologia">
+                  <dl className="admin-mcard-stats">
+                    <div className="admin-mstat">
+                      <dt>Perfil</dt>
+                      <dd>{d.profileStatus ? statusBadge(d.profileStatus) : <span className="admin-badge">—</span>}</dd>
+                    </div>
+                    <div className="admin-mstat">
+                      <dt>Farmacologia</dt>
+                      <dd>{d.pharmacologyStatus ? statusBadge(d.pharmacologyStatus) : <span className="admin-badge">—</span>}</dd>
+                    </div>
+                  </dl>
+                </MobileDetails>
+
+                <div className="admin-mcard-actions">
+                  <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => onEdit(d)}>
+                    Editar
+                  </button>
+                  <MobileMenu>
+                    <button
+                      type="button"
+                      onClick={() => (inlineForms ? toggleExpand(d.id, 'profile') : onProfile(d))}
+                    >
+                      Perfil
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => (inlineForms ? toggleExpand(d.id, 'pharmacology') : onPharmacology(d))}
+                    >
+                      Farmacologia
+                    </button>
+                    {!d.is_archived ? (
+                      <button type="button" onClick={() => onArchive(d)}>Arquivar</button>
+                    ) : (
+                      isSuper && (
+                        <button type="button" onClick={() => onRestore(d)}>Restaurar</button>
+                      )
+                    )}
+                    {isSuper && (
+                      <button type="button" className="admin-mmenu-danger" onClick={() => onDelete(d)}>
+                        Eliminar
+                      </button>
+                    )}
+                  </MobileMenu>
+                </div>
+              </MobileCard>
+            ))}
+          </MobileCards>
         )}
         {!limit && (
           <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />

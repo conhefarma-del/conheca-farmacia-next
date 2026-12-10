@@ -9,6 +9,7 @@ import {
 } from '@/lib/actions/content'
 import ComprovativoModal from '@/components/admin/ComprovativoModal'
 import CertificadoParticipacao from '@/components/admin/CertificadoParticipacao'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 export default function InscritosListPage({
   lang,
@@ -122,12 +123,16 @@ export default function InscritosListPage({
 
   return (
     <div className="admin-inscritos">
-      <h1 style={{ marginBottom: 24, fontSize: 24, fontWeight: 700 }}>
-        Inscritos <span style={{ fontSize: 14, color: '#6b7280', fontWeight: 400 }}>({total})</span>
-      </h1>
+      <div className="admin-page-header">
+        <h1 className="admin-page-title">Inscritos</h1>
+        <p className="admin-page-subtitle">
+          {total} {total === 1 ? 'inscrição registada' : 'inscrições registadas'}
+        </p>
+      </div>
 
       {/* Filtros */}
       <div
+        className="admin-list-filters"
         style={{
           display: 'flex',
           gap: 12,
@@ -184,7 +189,7 @@ export default function InscritosListPage({
       )}
 
       {/* Tabela */}
-      <div className="admin-table-wrapper">
+      <div className="admin-table-wrapper admin-desktop-only">
         <table className="admin-table">
           <thead>
             <tr>
@@ -350,6 +355,98 @@ export default function InscritosListPage({
         </table>
       </div>
 
+      {inscricoes.length === 0 && (
+        <p className="admin-table-empty admin-mobile-only">Nenhuma inscrição encontrada.</p>
+      )}
+
+      {/* Telemóvel: ficha por inscrito — nome, evento e presença primeiro;
+          certificado e cancelamento atrás do menu «…». */}
+      {inscricoes.length > 0 && (
+        <MobileCards label="Lista de inscritos">
+          {inscricoes.map((i) => {
+            const compareceu = getCompareceu(i)
+            const isPending = loadingId === i.id
+
+            return (
+              <MobileCard key={i.id}>
+                <MobileCardHead
+                  title={i.nome}
+                  meta={i.email}
+                  status={
+                    <>
+                      {i.status === 'cancelada' && (
+                        <span className="admin-badge admin-badge-archived">Cancelada</span>
+                      )}
+                      {i.menor_consentimento && (
+                        <span className="admin-badge admin-badge-warning">Menor</span>
+                      )}
+                    </>
+                  }
+                />
+
+                <MobileStats
+                  items={[
+                    { label: 'Evento', value: i.evento?.title || i.evento_slug || '—' },
+                    {
+                      label: 'Inscrição',
+                      value: i.created_at
+                        ? new Date(i.created_at).toLocaleDateString('pt-PT')
+                        : '—',
+                    },
+                  ]}
+                />
+
+                <div style={{ display: 'flex', gap: 6, marginTop: 11 }}>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => onToggleCompareceu(i.id, false)}
+                    className={`admin-mbtn${!compareceu ? ' admin-mbtn-primary' : ''}`}
+                  >
+                    Não veio
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => onToggleCompareceu(i.id, true)}
+                    className={`admin-mbtn${compareceu ? ' admin-mbtn-primary' : ''}`}
+                  >
+                    Compareceu
+                  </button>
+                </div>
+
+                <div className="admin-mcard-actions">
+                  <button
+                    type="button"
+                    className="admin-mbtn admin-mbtn-primary"
+                    onClick={() => setComprovativoId(i.id)}
+                  >
+                    Ver comprovativo
+                  </button>
+                  <MobileMenu>
+                    <button
+                      type="button"
+                      disabled={!compareceu || certificadoLoading === i.id}
+                      onClick={() => compareceu && abrirCertificado(i.id)}
+                    >
+                      {certificadoLoading === i.id ? 'A emitir…' : 'Gerar certificado'}
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-mmenu-danger"
+                      disabled={cancelandoId === i.id || i.status === 'cancelada'}
+                      onClick={() => cancelarInscricao(i.id)}
+                    >
+                      {cancelandoId === i.id ? 'A cancelar…' : 'Cancelar inscrição'}
+                    </button>
+                  </MobileMenu>
+                </div>
+              </MobileCard>
+            )
+          })}
+        </MobileCards>
+      )}
+
       {/* Modais */}
       {comprovativoId && inscricaoSel && (
         <ComprovativoModal
@@ -401,9 +498,6 @@ export default function InscritosListPage({
       </div>
 
       <style>{`
-        .admin-inscritos {
-          padding: 24px;
-        }
         .admin-inscritos .admin-table th,
         .admin-inscritos .admin-table td {
           padding: 10px 12px;

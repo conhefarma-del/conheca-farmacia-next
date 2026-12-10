@@ -9,6 +9,7 @@ import { deleteEvent, toggleEventStatus, toggleEventRegistration, archiveEvent, 
 import AnalyticsCard from '@/components/admin/AnalyticsCard'
 import { getTopEvents } from '@/lib/actions/lists'
 import ConfirmModal from '@/components/admin/ConfirmModal'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 /**
  * EventosListPage — Client Component
@@ -241,7 +242,7 @@ export default function EventosListPage({ events = [], stats, lang = 'pt', topEv
         {filteredEvents.length === 0 ? (
           <p style={{ color: 'var(--admin-text-muted)', textAlign: 'center', padding: 40 }}>Nenhum evento encontrado</p>
         ) : (
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
             <table className="admin-table">
               <thead>
                 <tr>
@@ -344,6 +345,105 @@ export default function EventosListPage({ events = [], stats, lang = 'pt', topEv
               </tbody>
             </table>
           </div>
+        )}
+
+        {/* Telemóvel: uma ficha por evento, com o estado no cabeçalho e as
+            restantes colunas nos quatro números do corpo. */}
+        {filteredEvents.length > 0 && (
+          <MobileCards label="Lista de eventos">
+            {filteredEvents.map((event) => (
+              <MobileCard key={event.id}>
+                <MobileCardHead
+                  title={escapeHtml(event.title)}
+                  meta={[
+                    formatDate(event.date),
+                    TYPE_LABELS[event.type] || event.type,
+                    event.category_label || event.category,
+                  ].filter(Boolean).join(' · ')}
+                  status={
+                    <>
+                      <button
+                        type="button"
+                        className={`admin-status-badge ${event.status === 'published' ? 'admin-status-published' : 'admin-status-draft'}`}
+                        style={{ border: 'none', cursor: 'pointer' }}
+                        onClick={() => handleToggleStatus(event.id, event.status)}
+                        disabled={actionLoading === `status-${event.id}`}
+                      >
+                        {event.status === 'published' ? 'Publicado' : 'Rascunho'}
+                      </button>
+                      {event.is_archived && (
+                        <span className="admin-badge admin-badge-archived">Arquivado</span>
+                      )}
+                    </>
+                  }
+                />
+
+                <MobileStats
+                  items={[
+                    { label: 'Data', value: formatDate(event.date) },
+                    { label: 'Tipo', value: TYPE_LABELS[event.type] || event.type || '—' },
+                    { label: 'Categoria', value: escapeHtml(event.category_label || event.category || '—') },
+                    { label: 'Inscrições', value: event.registration_enabled !== false ? 'Abertas' : 'Fechadas' },
+                  ]}
+                />
+
+                <div className="admin-mcard-actions">
+                  <Link href={`/${lang}/admin/eventos/${event.id}`} className="admin-mbtn admin-mbtn-primary">
+                    <Pencil size={14} /> Editar
+                  </Link>
+                  <MobileMenu>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRegistration(event.id, event.registration_enabled !== false)}
+                      disabled={actionLoading === `registration-${event.id}`}
+                    >
+                      {event.registration_enabled !== false ? 'Fechar inscrições' : 'Abrir inscrições'}
+                    </button>
+                    {!event.is_archived ? (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmAction({ type: 'archive', id: event.id, title: event.title })}
+                        disabled={actionLoading === `archive-${event.id}`}
+                      >
+                        <Archive size={14} /> Arquivar
+                      </button>
+                    ) : (
+                      currentUserRole === 'superadmin' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setActionLoading(`restore-${event.id}`)
+                            try {
+                              const result = await restoreEvent(event.id)
+                              if (!result.success) alert(result.error)
+                              else router.refresh()
+                            } catch {
+                              alert('Erro ao restaurar evento.')
+                            } finally {
+                              setActionLoading(null)
+                            }
+                          }}
+                          disabled={actionLoading === `restore-${event.id}`}
+                        >
+                          <ArchiveRestore size={14} /> Restaurar
+                        </button>
+                      )
+                    )}
+                    {currentUserRole === 'superadmin' && (
+                      <button
+                        type="button"
+                        className="admin-mmenu-danger"
+                        onClick={() => setConfirmAction({ type: 'delete', id: event.id, title: event.title })}
+                        disabled={actionLoading === `delete-${event.id}`}
+                      >
+                        <Trash2 size={14} /> Eliminar
+                      </button>
+                    )}
+                  </MobileMenu>
+                </div>
+              </MobileCard>
+            ))}
+          </MobileCards>
         )}
       </div>
 
