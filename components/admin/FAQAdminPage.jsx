@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Save, Trash2, RotateCcw, CheckCircle, XCircle, Edit3 } from 'lucide-react'
 import { createFAQTab, archiveFAQTab, restoreFAQTab, getFAQQuestions, createFAQQuestion, updateFAQQuestion, archiveFAQQuestion, restoreFAQQuestion } from '@/lib/actions/legalContent'
-import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileDetails, MobileMenu } from '@/components/admin/AdminMobileList'
+import { MobileMenu } from '@/components/admin/AdminMobileList'
 
 export default function FAQAdminPage({ lang, initialTabs, currentUserRole }) {
   const router = useRouter()
@@ -207,11 +207,15 @@ export default function FAQAdminPage({ lang, initialTabs, currentUserRole }) {
     }
   }, [selectedTabId, handleSelectTab])
 
+  const activeTab = tabs.find((tab) => tab.id === selectedTabId) || null
+  const publishedQuestions = questions.filter((q) => !q.pending && !q.is_archived).length
+
   return (
     <div className="admin-faq">
       <div className="admin-page-header">
-        <h1>Gerir FAQ</h1>
-        <p className="admin-page-subtitle">Gerir separadores e perguntas frequentes.</p>
+        <span className="admin-page-kicker">Conteúdo legal</span>
+        <h1 className="admin-page-title">FAQ</h1>
+        <p className="admin-page-subtitle">Separadores e perguntas publicadas em /faq.</p>
       </div>
 
       {message && (
@@ -221,181 +225,108 @@ export default function FAQAdminPage({ lang, initialTabs, currentUserRole }) {
         </div>
       )}
 
-      <div className="admin-card" style={{ marginBottom: 24 }}>
-        <div className="admin-card-header">
-          <h2>Separadores</h2>
-          <button className="admin-btn admin-btn-primary" onClick={handleCreateTab}>
-            <Plus size={16} /> Novo Separador
-          </button>
-        </div>
-        <div className="admin-card-body">
-          {/* Wrapper com scroll horizontal: em mobile a tabela é mais larga que
-              o container e sem overflow-x transbordaria a página (overflow). */}
-          <div className="admin-table-wrapper admin-desktop-only">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Slug</th>
-                <th>PT</th>
-                <th>EN</th>
-                <th>Ordem</th>
-                <th>Arquivado</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tabs.length === 0 ? (
-                <tr><td colSpan={6} className="admin-table-empty">Nenhum separador encontrado.</td></tr>
-              ) : tabs.map((tab) => (
-                <tr key={tab.id} className={tab.is_archived ? 'admin-table-row-archived' : ''}>
-                  <td>{tab.slug}</td>
-                  <td>{tab.label_pt}</td>
-                  <td>{tab.label_en}</td>
-                  <td>{tab.sort_order}</td>
-                  <td>{tab.is_archived ? `Sim (${tab.archived_at ? new Date(tab.archived_at).toLocaleDateString() : ''})` : 'Não'}</td>
-                  <td>
-                    <div className="admin-table-actions">
-                      <button
-                        className="admin-btn admin-btn-sm"
-                        onClick={() => handleSelectTab(tab.id)}
-                        title="Ver perguntas"
-                      >
-                        <CheckCircle size={14} /> Perguntas
-                      </button>
-                      {currentUserRole === 'superadmin' && tab.is_archived && (
-                        <button
-                          className="admin-btn admin-btn-sm"
-                          onClick={() => handleRestoreTab(tab.id)}
-                          title="Restaurar"
-                        >
-                          <RotateCcw size={14} /> Restaurar
-                        </button>
-                      )}
-                      {!tab.is_archived && (
-                        <button
-                          className="admin-btn admin-btn-sm admin-btn-danger"
-                          onClick={() => handleArchiveTab(tab.id)}
-                          title="Arquivar"
-                        >
-                          <Trash2 size={14} /> Arquivar
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
-
-          {tabs.length > 0 && (
-            <MobileCards label="Lista de separadores">
-              {tabs.map((tab) => (
-                <MobileCard key={tab.id}>
-                  <MobileCardHead
-                    title={tab.label_pt}
-                    meta={tab.slug}
-                    status={
-                      tab.is_archived ? <span className="admin-badge admin-badge-danger">Arquivado</span> : null
-                    }
-                  />
-                  <MobileStats
-                    items={[
-                      { label: 'EN', value: tab.label_en || '—' },
-                      { label: 'Ordem', value: tab.sort_order },
-                    ]}
-                  />
-                  <div className="admin-mcard-actions">
-                    <button
-                      type="button"
-                      className="admin-mbtn admin-mbtn-primary"
-                      onClick={() => handleSelectTab(tab.id)}
-                    >
-                      <CheckCircle size={14} /> Perguntas
+      <div className="admin-faq-grid">
+        <nav className="admin-doc admin-faq-index" aria-label="Separadores da FAQ">
+          <header className="admin-doc-head">
+            <div>
+              <span className="admin-page-kicker">Índice</span>
+              <h2>Separadores</h2>
+            </div>
+          </header>
+          <ol className="admin-faq-tabs">
+            {tabs.map((tab, index) => (
+              <li
+                key={tab.id}
+                className={`admin-faq-tabrow${selectedTabId === tab.id ? ' is-active' : ''}`}
+              >
+                <button
+                  type="button"
+                  className={`admin-faq-tab${selectedTabId === tab.id ? ' is-active' : ''}`}
+                  onClick={() => handleSelectTab(tab.id)}
+                  aria-current={selectedTabId === tab.id ? 'true' : undefined}
+                >
+                  <span className="admin-doc-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="admin-faq-tablabel">
+                    {tab.label_pt}
+                    <em>{tab.label_en}</em>
+                  </span>
+                  {tab.is_archived && <span className="admin-faq-tabstate">arquivado</span>}
+                </button>
+                <MobileMenu label="Acções do separador">
+                  {currentUserRole === 'superadmin' && tab.is_archived && (
+                    <button type="button" onClick={() => handleRestoreTab(tab.id)}>
+                      <RotateCcw size={14} /> Restaurar
                     </button>
-                    <MobileMenu>
-                      {currentUserRole === 'superadmin' && tab.is_archived && (
-                        <button type="button" onClick={() => handleRestoreTab(tab.id)}>
-                          <RotateCcw size={14} /> Restaurar
-                        </button>
-                      )}
-                      {!tab.is_archived && (
-                        <button type="button" className="admin-mmenu-danger" onClick={() => handleArchiveTab(tab.id)}>
-                          <Trash2 size={14} /> Arquivar
-                        </button>
-                      )}
-                    </MobileMenu>
-                  </div>
-                </MobileCard>
-              ))}
-            </MobileCards>
-          )}
-        </div>
-      </div>
+                  )}
+                  {!tab.is_archived && (
+                    <button type="button" className="admin-mmenu-danger" onClick={() => handleArchiveTab(tab.id)}>
+                      <Trash2 size={14} /> Arquivar
+                    </button>
+                  )}
+                </MobileMenu>
+              </li>
+            ))}
+            <li className="admin-faq-tabrow admin-faq-tabrow-new">
+              <button type="button" className="admin-btn admin-btn-sm" onClick={handleCreateTab}>
+                <Plus size={14} /> Novo separador
+              </button>
+            </li>
+          </ol>
+        </nav>
 
-      <div className="admin-card">
-        <div className="admin-card-header">
-          <h2>Perguntas {selectedTabId ? `(${tabs.find(t => t.id === selectedTabId)?.label_pt || ''})` : ''}</h2>
-          {selectedTabId && (
-            <button className="admin-btn admin-btn-primary" onClick={openCreatePanel}>
-              <Plus size={16} /> Nova Pergunta
-            </button>
-          )}
-        </div>
-        <div className="admin-card-body">
+        <section className="admin-doc admin-faq-questions">
+          <header className="admin-doc-head">
+            <div>
+              <span className="admin-page-kicker">Perguntas</span>
+              <h2>{activeTab ? activeTab.label_pt : 'Perguntas'}</h2>
+              <p className="admin-doc-count">
+                {activeTab ? `#${activeTab.slug} · ` : ''}
+                {publishedQuestions} publicadas de {questions.length}
+              </p>
+            </div>
+            {selectedTabId && (
+              <button className="admin-btn admin-btn-primary" onClick={openCreatePanel}>
+                <Plus size={16} /> Nova Pergunta
+              </button>
+            )}
+          </header>
+
           {!selectedTabId ? (
-            <p className="admin-table-empty">Selecione um separador para ver as perguntas.</p>
+            <p className="admin-doc-empty">Selecione um separador para ver as perguntas.</p>
           ) : loadingQuestions ? (
-            <p className="admin-table-empty">A carregar perguntas...</p>
+            <p className="admin-doc-empty">A carregar perguntas…</p>
           ) : questions.length === 0 ? (
-            <p className="admin-table-empty">Nenhuma pergunta neste separador.</p>
+            <p className="admin-doc-empty">Nenhuma pergunta neste separador.</p>
           ) : (
-            <div className="admin-table-wrapper admin-desktop-only">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Ordem</th>
-                  <th>Pergunta PT</th>
-                  <th>Resposta PT</th>
-                  <th>Estado</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                {questions.map((q) => (
-                  <tr key={q.id} className={q.is_archived ? 'admin-table-row-archived' : ''}>
-                    <td>{q.sort_order}</td>
-                    <td style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {q.question_pt}
-                    </td>
-                    <td style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {q.answer_pt || <span style={{ color: '#9ca3af', fontStyle: 'italic' }}>vazio</span>}
-                    </td>
-                    <td>
-                      <span className={`admin-badge ${q.pending ? 'admin-badge-warning' : 'admin-badge-success'}`}>
-                        {q.pending ? 'Pendente' : 'Publicado'}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="admin-table-actions">
-                        <button
-                          className="admin-btn admin-btn-sm"
-                          onClick={() => openEditPanel(q)}
-                          title="Editar pergunta"
-                        >
-                          <Edit3 size={14} /> Editar
-                        </button>
-                        <button
-                          className="admin-btn admin-btn-sm"
-                          onClick={() => handleTogglePending(q)}
-                          title={q.pending ? 'Marcar como publicado' : 'Marcar como pendente'}
-                        >
-                          {q.pending ? <CheckCircle size={14} /> : <XCircle size={14} />}
-                          {q.pending ? 'Publicar' : 'Pendente'}
+            <ol className="admin-doc-list">
+              {questions.map((q) => (
+                <li key={q.id} className={`admin-doc-item${q.is_archived ? ' is-archived' : ''}`}>
+                  <span className="admin-doc-num" aria-hidden="true">
+                    {String(q.sort_order ?? 0).padStart(2, '0')}
+                  </span>
+                  <div className="admin-doc-body">
+                    <h3 className="admin-doc-title">{q.question_pt}</h3>
+                    <p className="admin-doc-answer">{q.answer_pt || 'Sem resposta escrita.'}</p>
+                    <p className="admin-doc-meta">
+                      <span>{q.question_en}</span>
+                    </p>
+                  </div>
+                  <div className="admin-doc-side">
+                    <span className={`admin-badge ${q.pending ? 'admin-badge-warning' : 'admin-badge-success'}`}>
+                      {q.pending ? 'Pendente' : 'Publicado'}
+                    </span>
+                    {q.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
+                    <div className="admin-doc-actions">
+                      <button className="admin-btn admin-btn-sm" onClick={() => openEditPanel(q)}>
+                        <Edit3 size={14} /> Editar
+                      </button>
+                      <MobileMenu label="Acções da pergunta">
+                        <button type="button" onClick={() => handleTogglePending(q)}>
+                          {q.pending ? 'Publicar' : 'Marcar pendente'}
                         </button>
                         {currentUserRole === 'superadmin' && q.is_archived && (
                           <button
-                            className="admin-btn admin-btn-sm"
+                            type="button"
                             onClick={async () => {
                               await restoreFAQQuestion(q.id)
                               handleSelectTab(selectedTabId)
@@ -405,84 +336,19 @@ export default function FAQAdminPage({ lang, initialTabs, currentUserRole }) {
                           </button>
                         )}
                         {!q.is_archived && (
-                          <button
-                            className="admin-btn admin-btn-sm admin-btn-danger"
-                            onClick={() => handleArchiveQuestion(q.id)}
-                          >
+                          <button type="button" className="admin-mmenu-danger" onClick={() => handleArchiveQuestion(q.id)}>
                             <Trash2 size={14} /> Arquivar
                           </button>
                         )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            </div>
-          )}
-
-          {questions.length > 0 && (
-            <MobileCards label="Lista de perguntas">
-              {questions.map((q) => (
-                <MobileCard key={q.id}>
-                  <MobileCardHead
-                    title={q.question_pt}
-                    status={
-                      <>
-                        <span className={`admin-badge ${q.pending ? 'admin-badge-warning' : 'admin-badge-success'}`}>
-                          {q.pending ? 'Pendente' : 'Publicado'}
-                        </span>
-                        {q.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
-                      </>
-                    }
-                  />
-                  <MobileDetails label="Resposta">
-                    <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--admin-text)' }}>
-                      {q.answer_pt || 'vazio'}
-                    </p>
-                  </MobileDetails>
-                  <div className="admin-mcard-actions">
-                    <button
-                      type="button"
-                      className="admin-mbtn admin-mbtn-primary"
-                      onClick={() => openEditPanel(q)}
-                    >
-                      <Edit3 size={14} /> Editar
-                    </button>
-                    <MobileMenu>
-                      <button type="button" onClick={() => handleTogglePending(q)}>
-                        {q.pending ? 'Publicar' : 'Marcar pendente'}
-                      </button>
-                      {currentUserRole === 'superadmin' && q.is_archived && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await restoreFAQQuestion(q.id)
-                            handleSelectTab(selectedTabId)
-                          }}
-                        >
-                          <RotateCcw size={14} /> Restaurar
-                        </button>
-                      )}
-                      {!q.is_archived && (
-                        <button
-                          type="button"
-                          className="admin-mmenu-danger"
-                          onClick={() => handleArchiveQuestion(q.id)}
-                        >
-                          <Trash2 size={14} /> Arquivar
-                        </button>
-                      )}
-                    </MobileMenu>
+                      </MobileMenu>
+                    </div>
                   </div>
-                </MobileCard>
+                </li>
               ))}
-            </MobileCards>
+            </ol>
           )}
-        </div>
-      </div>
-
-      {/* ===== Slide Panel: Edit/Create Question ===== */}
+        </section>
+      </div>      {/* ===== Slide Panel: Edit/Create Question ===== */}
       {panelRendered && (
         <>
           {/* Overlay */}

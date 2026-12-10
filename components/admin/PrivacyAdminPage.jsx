@@ -1,10 +1,10 @@
 'use client'
 
-import React, { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Save, Trash2, RotateCcw, CheckCircle, XCircle, Edit3 } from 'lucide-react'
 import { createPrivacySection, updatePrivacySection, archivePrivacySection, restorePrivacySection } from '@/lib/actions/legalContent'
-import { MobileCards, MobileCard, MobileCardHead, MobileMenu } from '@/components/admin/AdminMobileList'
+import { MobileMenu } from '@/components/admin/AdminMobileList'
 
 export default function PrivacyAdminPage({ lang, initialSections, currentUserRole }) {
   const router = useRouter()
@@ -178,92 +178,72 @@ export default function PrivacyAdminPage({ lang, initialSections, currentUserRol
     }
   }, [router])
 
-  // Render a section row
-  const renderSectionRow = (section, isChild = false) => (
-    <tr key={section.id} className={`${section.is_archived ? 'admin-table-row-archived' : ''} ${isChild ? 'admin-table-row-child' : ''}`}>
-      <td style={{ paddingLeft: isChild ? 40 : 12 }}>{section.anchor_slug}</td>
-      <td style={{ fontWeight: isChild ? 'normal' : 600, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {section.title_pt}
-      </td>
-      <td style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {section.title_en}
-      </td>
-      <td>
+  // Uma entrada do índice: número à esquerda, título editorial, acções à
+  // direita. As sub-secções vivem dentro da entrada do pai, com régua-guia.
+  const renderSectionItem = (section, index, isChild = false) => (
+    <li
+      key={section.id}
+      className={`admin-doc-item${isChild ? ' is-child' : ''}${section.is_archived ? ' is-archived' : ''}`}
+    >
+      <span className="admin-doc-num" aria-hidden="true">
+        {isChild ? '·' : String(index + 1).padStart(2, '0')}
+      </span>
+      <div className="admin-doc-body">
+        <h3 className="admin-doc-title">{section.title_pt || section.anchor_slug}</h3>
+        <p className="admin-doc-meta">
+          <span className="admin-doc-slug">#{section.anchor_slug}</span>
+          {section.title_en ? <span>{section.title_en}</span> : null}
+        </p>
+      </div>
+      <div className="admin-doc-side">
         <span className={`admin-badge ${section.pending ? 'admin-badge-warning' : 'admin-badge-success'}`}>
           {section.pending ? 'Pendente' : 'Publicado'}
         </span>
-      </td>
-      <td>{section.is_archived ? 'Sim' : 'Não'}</td>
-      <td>
-        <div className="admin-table-actions">
+        {section.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
+        <div className="admin-doc-actions">
           <button className="admin-btn admin-btn-sm" onClick={() => openEditPanel(section)}>
             <Edit3 size={14} /> Editar
           </button>
-          {!isChild && (
-            <button className="admin-btn admin-btn-sm" onClick={() => openCreatePanel(2, section.id)} title="Adicionar sub-secção">
-              <Plus size={14} /> Sub
-            </button>
-          )}
-          {currentUserRole === 'superadmin' && section.is_archived && (
-            <button className="admin-btn admin-btn-sm" onClick={() => handleRestore(section.id)}>
-              <RotateCcw size={14} /> Restaurar
-            </button>
-          )}
-          {!section.is_archived && (
-            <button className="admin-btn admin-btn-sm admin-btn-danger" onClick={() => handleArchive(section.id)}>
-              <Trash2 size={14} /> Arquivar
-            </button>
-          )}
+          <MobileMenu label={isChild ? 'Acções da sub-secção' : 'Acções da secção'}>
+            {!isChild && (
+              <button type="button" onClick={() => openCreatePanel(2, section.id)}>
+                <Plus size={14} /> Sub-secção
+              </button>
+            )}
+            {currentUserRole === 'superadmin' && section.is_archived && (
+              <button type="button" onClick={() => handleRestore(section.id)}>
+                <RotateCcw size={14} /> Restaurar
+              </button>
+            )}
+            {!section.is_archived && (
+              <button type="button" className="admin-mmenu-danger" onClick={() => handleArchive(section.id)}>
+                <Trash2 size={14} /> Arquivar
+              </button>
+            )}
+          </MobileMenu>
         </div>
-      </td>
-    </tr>
+      </div>
+      {!isChild && (section.children || []).length > 0 && (
+        <ol className="admin-doc-sub">
+          {section.children.map((child, childIndex) => renderSectionItem(child, childIndex, true))}
+        </ol>
+      )}
+    </li>
   )
 
-  // Ficha equivalente da mesma secção, para o telemóvel.
-  const renderSectionCard = (section, isChild = false) => (
-    <MobileCard key={section.id}>
-      <MobileCardHead
-        title={section.title_pt}
-        meta={[isChild ? 'Sub-secção' : null, section.anchor_slug, section.title_en].filter(Boolean).join(' · ')}
-        status={
-          <>
-            <span className={`admin-badge ${section.pending ? 'admin-badge-warning' : 'admin-badge-success'}`}>
-              {section.pending ? 'Pendente' : 'Publicado'}
-            </span>
-            {section.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
-          </>
-        }
-      />
-      <div className="admin-mcard-actions">
-        <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openEditPanel(section)}>
-          <Edit3 size={14} /> Editar
-        </button>
-        <MobileMenu>
-          {!isChild && (
-            <button type="button" onClick={() => openCreatePanel(2, section.id)}>
-              <Plus size={14} /> Sub-secção
-            </button>
-          )}
-          {currentUserRole === 'superadmin' && section.is_archived && (
-            <button type="button" onClick={() => handleRestore(section.id)}>
-              <RotateCcw size={14} /> Restaurar
-            </button>
-          )}
-          {!section.is_archived && (
-            <button type="button" className="admin-mmenu-danger" onClick={() => handleArchive(section.id)}>
-              <Trash2 size={14} /> Arquivar
-            </button>
-          )}
-        </MobileMenu>
-      </div>
-    </MobileCard>
+  const totalSections = sections.reduce((acc, s) => acc + 1 + ((s.children || []).length), 0)
+  const publishedSections = sections.reduce(
+    (acc, s) => acc + (!s.pending && !s.is_archived ? 1 : 0)
+      + ((s.children || []).filter((c) => !c.pending && !c.is_archived).length),
+    0,
   )
 
   return (
     <div className="admin-privacy">
       <div className="admin-page-header">
-        <h1>Gerir Política de Privacidade</h1>
-        <p className="admin-page-subtitle">Gerir secções da política de privacidade e cookies.</p>
+        <span className="admin-page-kicker">Conteúdo legal</span>
+        <h1 className="admin-page-title">Política de Privacidade</h1>
+        <p className="admin-page-subtitle">Secções e sub-secções do documento publicado em /privacidade.</p>
       </div>
 
       {message && (
@@ -273,59 +253,28 @@ export default function PrivacyAdminPage({ lang, initialSections, currentUserRol
         </div>
       )}
 
-      <div className="admin-card">
-        <div className="admin-card-header">
-          <h2>Secções</h2>
+      <section className="admin-doc">
+        <header className="admin-doc-head">
+          <div>
+            <span className="admin-page-kicker">Índice</span>
+            <h2>Secções do documento</h2>
+            <p className="admin-doc-count">
+              {totalSections} {totalSections === 1 ? 'secção' : 'secções'} · {publishedSections} publicadas
+            </p>
+          </div>
           <button className="admin-btn admin-btn-primary" onClick={() => openCreatePanel(1)}>
             <Plus size={16} /> Nova Secção
           </button>
-        </div>
-        <div className="admin-card-body">
-          {/* Wrapper com scroll horizontal: em mobile a tabela é mais larga que
-              o container e sem overflow-x transbordaria a página (overflow). */}
-          <div className="admin-table-wrapper admin-desktop-only">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Anchor</th>
-                <th>PT</th>
-                <th>EN</th>
-                <th>Estado</th>
-                <th>Arquivado</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sections.length === 0 ? (
-                <tr><td colSpan={6} className="admin-table-empty">Nenhuma secção encontrada.</td></tr>
-              ) : (
-                sections.map((section) => (
-                  <React.Fragment key={section.id}>
-                    {renderSectionRow(section)}
-                    {section.children && section.children.length > 0 && section.children.map((child) => (
-                      <React.Fragment key={child.id}>
-                        {renderSectionRow(child, true)}
-                      </React.Fragment>
-                    ))}
-                  </React.Fragment>
-                ))
-              )}
-            </tbody>
-          </table>
-          </div>
+        </header>
 
-          {sections.length > 0 && (
-            <MobileCards label="Lista de secções">
-              {sections.map((section) => (
-                <React.Fragment key={section.id}>
-                  {renderSectionCard(section)}
-                  {(section.children || []).map((child) => renderSectionCard(child, true))}
-                </React.Fragment>
-              ))}
-            </MobileCards>
-          )}
-        </div>
-      </div>
+        {sections.length === 0 ? (
+          <p className="admin-doc-empty">Nenhuma secção encontrada. Comece pela primeira.</p>
+        ) : (
+          <ol className="admin-doc-list">
+            {sections.map((section, index) => renderSectionItem(section, index))}
+          </ol>
+        )}
+      </section>
 
       {/* ===== Slide Panel: Edit/Create Section ===== */}
       {panelRendered && (
