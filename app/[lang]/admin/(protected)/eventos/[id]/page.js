@@ -66,6 +66,7 @@ export default async function EditEventPage({ params }) {
             { key: 'title', label: 'Title' },
             { key: 'slug', label: 'Slug' },
             { key: 'excerpt', label: 'Excerpt', type: 'textarea', rows: 2 },
+            { key: 'content', label: 'Descrição (EN)', type: 'textarea', multiline: true, rows: 10 },
             { key: 'type', label: 'Type' },
             { key: 'location', label: 'Location' },
             { key: 'hosts', label: 'Hosts' },

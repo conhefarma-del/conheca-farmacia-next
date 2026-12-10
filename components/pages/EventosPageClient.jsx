@@ -211,15 +211,7 @@ export default function EventosPageClient({ events, lang }) {
                         <span className="btn btn-primary btn-small opacity-50 pointer-events-none">
                           {t('evento_detail.recording_btn') || 'Ver Gravação'}
                         </span>
-                      ) : !canRegister ? (
-                        <a
-                          href={event.accessLink || `/${lang}/eventos/${event.slug}`}
-                          className="btn btn-primary btn-small"
-                          {...(event.accessLink ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        >
-                          {t('evento_detail.access_btn') || 'Aceder'}
-                        </a>
-                      ) : (
+                      ) : canRegister ? (
                         <Link
                           href={`/${lang}/inscricao?evento=${event.slug}`}
                           className={`btn btn-primary btn-small ${isCapacityFull ? 'opacity-50 pointer-events-none' : ''}`}
@@ -229,7 +221,7 @@ export default function EventosPageClient({ events, lang }) {
                             : (t('content.inscrever') || 'Inscrever-me')
                           }
                         </Link>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 </article>
