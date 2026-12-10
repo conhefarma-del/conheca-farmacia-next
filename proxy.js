@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookieDomainFor } from '@/lib/cookie-domain'
 import { ADMIN_ROLES } from '@/lib/admin-roles'
+import { EQUIPA_ORIGIN } from '@/lib/account-urls'
 
 const SUPPORTED_LANGS = ['pt', 'en']
 const DEFAULT_LANG = 'pt'
@@ -103,9 +104,33 @@ export async function proxy(request) {
   const onCfDomain =
     hostname === 'conhecafarmacia.com' || hostname.endsWith('.conhecafarmacia.com')
   const onAccountHost = onCfDomain && hostname.startsWith('conta.')
+  const onEquipaHost = onCfDomain && hostname.startsWith('equipa.')
   // Domínio da cookie decidido contra o host: em `*.vercel.app` o domínio
   // pai não se aplica e o browser recusava a cookie de sessão.
   const COOKIE_DOMAIN = cookieDomainFor(hostname)
+
+  // O caminho /equipa só existe no host próprio. Sem isto, o mesmo HTML
+  // ficava acessível em www e em conta, com dois URLs para a mesma porta.
+  if (onCfDomain && !onEquipaHost && pathname === '/equipa') {
+    return NextResponse.redirect(`${EQUIPA_ORIGIN}/${search}`, 308)
+  }
+
+  // ---------------------------------------------------------------------
+  // equipa.* — só a porta de entrada da equipa existe neste host.
+  //
+  // Sem cliente Supabase e sem tocar em cookies: esta página não autentica
+  // ninguém, só aponta para as duas portas. É por isso que fica antes de
+  // todo o bloco de sessão/CSP.
+  // ---------------------------------------------------------------------
+  if (onEquipaHost) {
+    // A página vive em /equipa (rota do projecto); no host próprio é a raiz.
+    if (pathname === '/') return NextResponse.rewrite(new URL('/equipa', request.url))
+    if (pathname === '/equipa') {
+      return NextResponse.redirect(new URL('/', request.url), 308)
+    }
+    // Qualquer outro caminho pertence ao site, não à entrada da equipa.
+    return NextResponse.redirect(`${SITE_ORIGIN}${pathname}${search}`, 308)
+  }
 
   // ---------------------------------------------------------------------
   // conta.* — só a área de conta existe neste host.
