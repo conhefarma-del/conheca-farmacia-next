@@ -92,13 +92,17 @@ export default function AdminSidebar({ lang, user, onLogout }) {
         onMouseDown={(e) => { e.preventDefault(); setIsOpen(!isOpen); }}
         style={{
           position: 'fixed',
-          top: 16,
-          left: 16,
+          top: 12,
+          left: 12,
+          // Abaixo da sidebar (1000): quando o menu abre, o botão fica
+          // coberto em vez de flutuar por cima dela.
           zIndex: 200,
-          background: 'var(--admin-card-bg)',
-          border: '1px solid var(--admin-border)',
+          // Sobre a barra verde-escura: branco translúcido, não papel.
+          background: 'rgba(255, 255, 255, 0.1)',
+          border: '1px solid rgba(255, 255, 255, 0.22)',
           borderRadius: 8,
           padding: 8,
+          color: '#fff',
           cursor: 'pointer',
           display: 'none',
         }}

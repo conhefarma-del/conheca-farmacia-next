@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Plus, Pencil, Trash2, Archive, ArchiveRestore, Layers } from 'lucide-react'
+import { Plus, Pencil, Trash2, Archive, ArchiveRestore, Layers, CheckCircle2, CreditCard, BadgeCheck } from 'lucide-react'
 import {
   deleteFlashcardDeck,
   archiveFlashcardDeck,
@@ -63,18 +63,30 @@ export default function FlashcardsListPage({ decks = [], stats, currentUserRole 
       {/* Stats */}
       <div className="admin-stats-grid">
         <div className="admin-stat-card">
+          <div className="admin-stat-card-icon">
+            <Layers size={24} />
+          </div>
           <div className="admin-stat-value">{stats?.decks ?? 0}</div>
           <div className="admin-stat-label">Decks</div>
         </div>
         <div className="admin-stat-card">
+          <div className="admin-stat-card-icon">
+            <CheckCircle2 size={24} />
+          </div>
           <div className="admin-stat-value">{stats?.publishedDecks ?? 0}</div>
           <div className="admin-stat-label">Publicados</div>
         </div>
         <div className="admin-stat-card">
+          <div className="admin-stat-card-icon">
+            <CreditCard size={24} />
+          </div>
           <div className="admin-stat-value">{stats?.cards ?? 0}</div>
           <div className="admin-stat-label">Cartões</div>
         </div>
         <div className="admin-stat-card">
+          <div className="admin-stat-card-icon">
+            <BadgeCheck size={24} />
+          </div>
           <div className="admin-stat-value">{stats?.publishedCards ?? 0}</div>
           <div className="admin-stat-label">Cartões publicados</div>
         </div>

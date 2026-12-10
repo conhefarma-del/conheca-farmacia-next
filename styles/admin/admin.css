@@ -93,21 +93,42 @@ body {
  MODERN DASHBOARD STYLES
  ============================================= */
 
-/* Top Bar */
+/* Top Bar — verde-escuro da sidebar nos dois temas, como o cabeçalho de
+   telemóvel da gestão. O logo fica ao centro (em absoluto, para o bloco do
+   utilizador não o desviar) e o utilizador à direita, sempre visível. */
 .admin-top-bar {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--admin-bg) 92%, transparent);
-  backdrop-filter: blur(8px);
-  padding: 12px 32px;
+  height: 64px;
+  background: var(--admin-primary-deep);
+  color: #fff;
+  padding: 0 32px;
   margin: 0 -32px;
-  border-bottom: 1px solid var(--admin-border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
   box-sizing: border-box;
+}
+
+/* Coluna elástica da esquerda: reserva o lugar do botão do menu no
+   telemóvel e empurra o utilizador para a direita no desktop. */
+.admin-top-spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.admin-top-logo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 28px;
+  width: auto;
+  max-width: 180px;
+  display: block;
+  pointer-events: none;
 }
 
 .admin-search-container {
@@ -186,24 +207,27 @@ body {
   cursor: pointer;
   transition: background 0.2s;
   min-width: 0;
+  max-width: 260px;
   overflow: hidden;
+  color: #fff;
 }
 
 .admin-user-menu:hover {
-  background: var(--admin-bg);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .admin-user-avatar {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--stat-purple);
+  background: rgba(255, 255, 255, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-weight: 600;
+  color: #fff;
+  font-weight: 700;
   font-size: 14px;
+  flex: 0 0 auto;
 }
 
 /* Main Content Area */
@@ -1310,17 +1334,26 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  min-width: 0;
 }
 
 .admin-user-name {
   font-size: 14px;
   font-weight: 600;
-  color: var(--admin-text);
+  color: #fff;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .admin-user-email {
   font-size: 12px;
-  color: var(--admin-text-muted);
+  color: rgba(255, 255, 255, 0.6);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Page Header — cabeçalho editorial: régua forte por baixo, título com
@@ -2247,23 +2280,35 @@ select.admin-input {
     display: flex;
   }
 
-  /* Top Bar */
+  /* Top Bar — a mesma barra nos dois tamanhos; só aperta as margens e o
+     logo, para o botão do menu (esquerda) e o utilizador (direita) não o
+     tocarem. */
   .admin-top-bar {
-    padding: 12px 16px;
+    padding: 0 16px;
     margin: 0 -16px;
-    flex-wrap: wrap;
+    height: 60px;
+  }
+
+  .admin-top-spacer {
+    min-width: 44px;
+  }
+
+  .admin-top-logo {
+    height: 24px;
+    max-width: 132px;
+  }
+
+  .admin-user-menu {
+    padding: 4px 6px;
+    max-width: 160px;
+  }
+
+  .admin-user-email {
+    display: none;
   }
 
   .admin-search-container {
     max-width: 100%;
-    order: 2;
-    width: 100%;
-  }
-
-  .admin-top-actions {
-    order: 1;
-    width: 100%;
-    justify-content: flex-end;
   }
 
   /* Textarea - smaller on mobile, expand button for fullscreen */
@@ -3814,6 +3859,18 @@ html.dark .settings-error {
     flex: 1 1 100%;
     max-width: 100%;
     width: 100%;
+  }
+}
+
+/* Telemóveis estreitos: o nome sai e fica o avatar (o utilizador continua
+   à vista), para o logo ao centro nunca ser tocado. */
+@media (max-width: 480px) {
+  .admin-user-name {
+    display: none;
+  }
+
+  .admin-user-menu {
+    padding: 4px;
   }
 }
 

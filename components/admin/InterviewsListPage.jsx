@@ -3,7 +3,7 @@
 import { useState, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Pencil, Trash2, Plus, Search, Archive, ArchiveRestore, Eye, Tags } from 'lucide-react'
+import { Pencil, Trash2, Plus, Search, Archive, ArchiveRestore, Eye, Tags, Mic, CheckCircle2, PenLine } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
 import { deleteInterview, toggleInterviewStatus, archiveInterview, restoreInterview } from '@/lib/actions/content'
 import ConfirmModal from '@/components/admin/ConfirmModal'
@@ -88,18 +88,27 @@ export default function InterviewsListPage({ interviews = [], stats, lang = 'pt'
       <div className="admin-stats-grid admin-stats-grid-4" style={{ marginBottom: 24 }}>
         <div className="admin-stats-scroll">
           <div className="admin-stat-card stat-blue">
+            <div className="admin-stat-card-icon">
+              <Mic size={24} />
+            </div>
             <div>
               <div className="admin-stat-card-value">{safeStats.total}</div>
               <div className="admin-stat-card-label">Total</div>
             </div>
           </div>
           <div className="admin-stat-card stat-green">
+            <div className="admin-stat-card-icon">
+              <CheckCircle2 size={24} />
+            </div>
             <div>
               <div className="admin-stat-card-value">{safeStats.published}</div>
               <div className="admin-stat-card-label">Publicados</div>
             </div>
           </div>
           <div className="admin-stat-card stat-orange">
+            <div className="admin-stat-card-icon">
+              <PenLine size={24} />
+            </div>
             <div>
               <div className="admin-stat-card-value">{safeStats.drafts}</div>
               <div className="admin-stat-card-label">Rascunhos</div>
@@ -107,6 +116,9 @@ export default function InterviewsListPage({ interviews = [], stats, lang = 'pt'
           </div>
           {safeStats.archived > 0 && (
             <div className="admin-stat-card stat-purple">
+              <div className="admin-stat-card-icon">
+                <Archive size={24} />
+              </div>
               <div>
                 <div className="admin-stat-card-value">{safeStats.archived}</div>
                 <div className="admin-stat-card-label">Arquivados</div>
