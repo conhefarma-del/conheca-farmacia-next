@@ -17,7 +17,7 @@ export default async function EditEventPage({ params }) {
     // aqui aparece vazio no formulário e é gravado por cima com null/default
     // no primeiro «Guardar» (era o que apagava os links do Maps, o acesso
     // online e o template do certificado).
-    .select('id, slug, title, excerpt, category, category_label, date, time, end_time, location, location_maps_url, location_maps_embed_url, type, capacity, registration_link, registration_enabled, image_url, hosts, status, featured, featured_langs, platform, access_link, meeting_id, password, materials, topic, certificado_cor, certificado_texto, certificado_logo_url, certificado_carga_horaria, certificado_assinante_1_nome, certificado_assinante_1_cargo, certificado_assinante_2_nome, certificado_assinante_2_cargo, updated_at')
+    .select('id, slug, title, excerpt, content, category, category_label, date, time, end_time, location, location_maps_url, location_maps_embed_url, type, capacity, registration_link, registration_enabled, image_url, hosts, status, featured, featured_langs, platform, access_link, meeting_id, password, materials, topic, certificado_cor, certificado_texto, certificado_logo_url, certificado_carga_horaria, certificado_assinante_1_nome, certificado_assinante_1_cargo, certificado_assinante_2_nome, certificado_assinante_2_cargo, updated_at')
     .eq('id', id)
     .single()
 

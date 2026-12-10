@@ -2050,6 +2050,57 @@ html.dark .form-note {
     @apply max-w-none text-base md:text-lg text-brand-deep/80 leading-[1.75] font-light;
   }
 
+  /* Descrição longa do evento (Markdown renderizado — events.content) */
+  .event-body p + p,
+  .event-body p + ul,
+  .event-body p + ol,
+  .event-body ul + p,
+  .event-body ol + p,
+  .event-body blockquote + p {
+    margin-top: 1.25em;
+  }
+
+  .event-body h2 {
+    @apply text-2xl font-bold text-brand-deep mt-10 mb-3;
+  }
+
+  .event-body h3 {
+    @apply text-xl font-bold text-brand-deep mt-8 mb-3;
+  }
+
+  .event-body strong {
+    @apply font-semibold text-brand-deep;
+  }
+
+  .event-body ul {
+    @apply list-disc pl-6;
+  }
+
+  .event-body ol {
+    @apply list-decimal pl-6;
+  }
+
+  .event-body li {
+    margin-top: 0.35em;
+  }
+
+  .event-body a {
+    color: var(--color-brand-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .event-body blockquote {
+    border-left: 4px solid var(--color-brand-divider);
+    padding-left: 1rem;
+    font-style: italic;
+  }
+
+  .event-body hr {
+    margin: 2rem 0;
+    border-top: 1px solid var(--color-brand-divider);
+  }
+
   .event-details-card {
     @apply bg-brand-bg-alt rounded-2xl p-8 mt-12;
   }

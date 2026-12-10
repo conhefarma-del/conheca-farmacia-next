@@ -9,6 +9,7 @@ import { formatEventType } from '@/lib/utils/event-type'
 import Breadcrumb from '@/components/ui/Breadcrumb'
 import CapacityBar from '@/components/content/CapacityBar'
 import RegistrationButton from '@/components/content/RegistrationButton'
+import ArticleContent from '@/components/content/ArticleContent'
 import SpeakersList from '@/components/content/SpeakersList'
 import SimilarEvents from '@/components/content/SimilarEvents'
 import EventViewTracker from '@/components/content/EventViewTracker'
@@ -258,7 +259,9 @@ export default async function EventDetailPage({ params }) {
               <div className="event-body-wrapper">
                 {/* Event Description/Excerpt */}
                 <div className="event-body mb-12">
-                {event.excerpt && <p>{event.excerpt}</p>}
+                  {(event.content || event.excerpt) && (
+                    <ArticleContent content={event.content || event.excerpt} />
+                  )}
                 </div>
 
                 {/* Event Details */}

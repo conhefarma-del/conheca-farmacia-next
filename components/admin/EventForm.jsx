@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Save, X } from 'lucide-react'
 import ImageUpload from '@/components/admin/ImageUpload'
 import HostEditor from '@/components/admin/HostEditor'
+import MarkdownEditor from '@/components/admin/MarkdownEditor'
 import { createEvent, updateEvent } from '@/lib/actions/content'
 
 const CATEGORIES = [
@@ -43,6 +44,8 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
   const [status, setStatus] = useState(initialData?.status || 'draft')
   const [featuredLangs, setFeaturedLangs] = useState(initialData?.featured_langs || [])
   const [excerpt, setExcerpt] = useState(initialData?.excerpt || '')
+  // Descrição longa em Markdown (corpo da página do evento) — migração 304.
+  const [content, setContent] = useState(initialData?.content || '')
   const [date, setDate] = useState(initialData?.date || '')
   const [time, setTime] = useState(initialData?.time || '')
   const [endTime, setEndTime] = useState(initialData?.end_time || '')
@@ -111,7 +114,7 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
 
     const formData = {
       title, slug, category, category_label: categoryLabel, status, featured_langs: featuredLangs,
-      excerpt, date, time, end_time: endTime, location, location_maps_url: locationMapsUrl,
+      excerpt, content, date, time, end_time: endTime, location, location_maps_url: locationMapsUrl,
       location_maps_embed_url: locationMapsEmbedUrl, type, capacity: semLimite ? '' : capacity,
       expected_updated_at: initialData?.updated_at || null,
       registration_link: registrationLink, image_url: imageUrl, hosts,
@@ -147,7 +150,7 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
     } finally {
       setSaving(false)
     }
-  }, [title, slug, category, status, featuredLangs, excerpt, date, time, endTime,
+  }, [title, slug, category, status, featuredLangs, excerpt, content, date, time, endTime,
     location, locationMapsUrl, locationMapsEmbedUrl, type, capacity, semLimite, inscriptionCount, registrationLink,
     platform, accessLink, meetingId, password, materials, topic, registrationEnabled,
     imageUrl, hosts,
@@ -222,6 +225,21 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
         <label>Resumo/Excerto</label>
         <textarea value={excerpt} onChange={(e) => setExcerpt(e.target.value)}
           className="admin-textarea" style={{ minHeight: 100 }} placeholder="Breve resumo do evento" />
+        <small className="admin-field-hint" style={{ display: 'block', marginTop: 4, color: 'var(--admin-text-muted)', fontSize: 12 }}>
+          Texto curto e sem formatação — é o que aparece nos cartões, na listagem e na descrição para a pesquisa (Google).
+        </small>
+      </div>
+
+      <div className="admin-form-group">
+        <label>Descrição do evento</label>
+        <MarkdownEditor
+          value={content}
+          onChange={setContent}
+          placeholder={'Descrição completa do evento.\n\nDeixe uma linha em branco para separar parágrafos. Use **negrito**, *itálico*, ## subtítulos, listas com - e links com [texto](https://...).'}
+        />
+        <small className="admin-field-hint" style={{ display: 'block', marginTop: 4, color: 'var(--admin-text-muted)', fontSize: 12 }}>
+          Corpo da página do evento, com formatação. Se ficar vazio, a página mostra o Resumo/Excerto.
+        </small>
       </div>
 
       <div className="admin-form-grid">
