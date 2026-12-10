@@ -11,7 +11,8 @@ export default function SpeakersList({ hosts = [], categoryColor }) {
   if (!hosts || !hosts.length) return null
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
-  const initialLimit = isMobile ? 2 : 3
+  // Mobile mostra 2 por linha, desktop 4 (ver .speakers-grid no globals.css).
+  const initialLimit = isMobile ? 2 : 4
   const shouldShowButton = hosts.length > initialLimit
   const visibleHosts = showAll ? hosts : hosts.slice(0, initialLimit)
 

@@ -7,7 +7,7 @@ import { validateField, submitInscription, checkDuplicate, joinWaitlist } from '
 import { useCapacityPolling } from '@/hooks/useCapacityPolling'
 import Breadcrumb from '@/components/ui/Breadcrumb'
 import InscricaoBilhete from '@/components/pages/InscricaoBilhete'
-import { AlertCircle, Printer, CheckCircle2, Download } from 'lucide-react'
+import { AlertCircle, Printer, CheckCircle2, Download, Lock } from 'lucide-react'
 
 const RATE_LIMIT_MS = 5000
 
@@ -220,7 +220,9 @@ export default function InscricaoPageClient({
           <div className="container-center">
             <div className="inscription-container">
               <div className="inscription-form-wrapper text-center">
-                <div className="error-icon">🔒</div>
+                <div className="error-icon" aria-hidden="true">
+                  <Lock size={28} strokeWidth={2} />
+                </div>
                 <h2 className="error-title">{t('inscricao.closed_title')}</h2>
                 <p className="text-lg text-brand-deep/70 mt-4">
                   {t('inscricao.closed_message')}
