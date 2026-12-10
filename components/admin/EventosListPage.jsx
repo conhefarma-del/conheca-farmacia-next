@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Pencil, Trash2, Plus, Search, Archive, ArchiveRestore } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
-import { deleteEvent, toggleEventStatus, archiveEvent, restoreEvent } from '@/lib/actions/content'
+import { deleteEvent, toggleEventStatus, toggleEventRegistration, archiveEvent, restoreEvent } from '@/lib/actions/content'
 import AnalyticsCard from '@/components/admin/AnalyticsCard'
 import { getTopEvents } from '@/lib/actions/lists'
 import ConfirmModal from '@/components/admin/ConfirmModal'
@@ -14,7 +14,7 @@ import ConfirmModal from '@/components/admin/ConfirmModal'
  * EventosListPage — Client Component
  *
  * Filtros: sort, status, tempo (all/upcoming/past).
- * Colunas: Título, Categoria, Data, Tipo, Status, Ações.
+ * Colunas: Título, Categoria, Data, Tipo, Status, Inscrições, Ações.
  *
  * Props:
  *   - events: Array (do server)
@@ -110,6 +110,23 @@ export default function EventosListPage({ events = [], stats, lang = 'pt', topEv
       else router.refresh()
     } catch {
       alert('Erro ao alterar status.')
+    } finally {
+      setActionLoading(null)
+    }
+  }, [router])
+
+  // Inscrições abertas/fechadas: não mexe no status do evento (continua
+  // publicado), só mostra ou esconde o botão «Inscrever-me» na página dele.
+  const handleToggleRegistration = useCallback(async (id, isEnabled) => {
+    if (!confirm(isEnabled ? 'Fechar as inscrições deste evento?' : 'Abrir as inscrições deste evento?')) return
+
+    setActionLoading(`registration-${id}`)
+    try {
+      const result = await toggleEventRegistration(id)
+      if (!result.success) alert(result.error)
+      else router.refresh()
+    } catch {
+      alert('Erro ao alterar as inscrições.')
     } finally {
       setActionLoading(null)
     }
@@ -233,6 +250,7 @@ export default function EventosListPage({ events = [], stats, lang = 'pt', topEv
                   <th>Data</th>
                   <th>Tipo</th>
                   <th>Status</th>
+                  <th>Inscrições</th>
                   <th>Ações</th>
                 </tr>
               </thead>
@@ -260,6 +278,17 @@ export default function EventosListPage({ events = [], stats, lang = 'pt', topEv
                           <Archive size={12} /> Arquivado
                         </span>
                       )}
+                    </td>
+                    <td>
+                      <button
+                        className={`admin-status-badge ${event.registration_enabled !== false ? 'admin-status-published' : 'admin-status-draft'}`}
+                        style={{ cursor: 'pointer', border: 'none' }}
+                        onClick={() => handleToggleRegistration(event.id, event.registration_enabled !== false)}
+                        disabled={actionLoading === `registration-${event.id}`}
+                        title="Mostrar ou esconder o botão «Inscrever-me» na página do evento"
+                      >
+                        {event.registration_enabled !== false ? 'Abertas' : 'Fechadas'}
+                      </button>
                     </td>
                     <td>
                       <div className="admin-actions">

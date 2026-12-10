@@ -439,6 +439,7 @@
     "codes": {
       "event_not_found": "This event is no longer available or has been removed.",
       "event_full": "All spots for this event are taken.",
+      "registration_closed": "Registration for this event is closed.",
       "duplicate": "This email is already registered for this event.",
       "rate_limited": "Too many attempts in a short time. Please wait a moment before trying again.",
       "validation_failed": "Some form fields are invalid. Please check and try again.",

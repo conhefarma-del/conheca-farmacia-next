@@ -349,7 +349,7 @@ export default async function EventDetailPage({ params }) {
                 </div>
 
                 {/* Capacity Information */}
-                {event.capacity && (
+                {event.capacity && event.registrationEnabled !== false && (
                   <div className="event-capacity-section mt-12">
                     <h3 className="text-lg font-bold text-brand-deep mb-4">
                       {tFn('evento_detail.available_spots')}
@@ -371,6 +371,8 @@ export default async function EventDetailPage({ params }) {
                     initialCount={inscriptionCount}
                     isPast={isPast}
                     lang={safeLang}
+                    registrationEnabled={event.registrationEnabled !== false}
+                    accessLink={event.accessLink}
                   />
                 </div>
               </div>

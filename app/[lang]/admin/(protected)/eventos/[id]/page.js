@@ -13,7 +13,7 @@ export default async function EditEventPage({ params }) {
 
   const { data: event } = await supabase
     .from('events')
-    .select('id, slug, title, excerpt, category, category_label, date, time, end_time, location, type, capacity, registration_link, image_url, hosts, status, featured, updated_at')
+    .select('id, slug, title, excerpt, category, category_label, date, time, end_time, location, type, capacity, registration_link, registration_enabled, image_url, hosts, status, featured, updated_at')
     .eq('id', id)
     .single()
 
