@@ -17,6 +17,7 @@ import {
 import GuideCursoForm from './GuideCursoForm'
 import GuideDisciplinaForm from './GuideDisciplinaForm'
 import GuideUniversidadeForm from './GuideUniversidadeForm'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 /**
  * Gestão hierárquica dos Guias de Estudo:
@@ -196,7 +197,7 @@ export default function GuidesAdminPage({ lang, initialCourses, currentUserRole 
           </button>
         </div>
         <div className="admin-card-body">
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr>
@@ -254,6 +255,57 @@ export default function GuidesAdminPage({ lang, initialCourses, currentUserRole 
             </tbody>
           </table>
           </div>
+
+          {courses.length === 0 && (
+            <p className="admin-table-empty admin-mobile-only">Nenhum curso encontrado.</p>
+          )}
+
+          {courses.length > 0 && (
+            <MobileCards label="Lista de cursos">
+              {courses.map((course) => (
+                <MobileCard key={course.id}>
+                  <MobileCardHead
+                    title={course.name_pt}
+                    meta={course.slug}
+                    status={statusBadge(course.status, course.is_archived)}
+                  />
+                  <MobileStats
+                    items={[
+                      { label: 'Disciplinas', value: course.disciplineCount },
+                      { label: 'Ordem', value: course.sort_order },
+                    ]}
+                  />
+                  <div className="admin-mcard-actions">
+                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openCoursePanel(course)}>
+                      <Edit3 size={14} /> Editar
+                    </button>
+                    <MobileMenu>
+                      <button type="button" onClick={() => selectCourse(course)}>
+                        <FolderOpen size={14} /> Gerir disciplinas
+                      </button>
+                      {currentUserRole === 'superadmin' && course.is_archived && (
+                        <button type="button" onClick={() => handleRestoreCourse(course)}>
+                          <RotateCcw size={14} /> Restaurar
+                        </button>
+                      )}
+                      {!course.is_archived && (
+                        <>
+                          <button type="button" onClick={() => handleArchiveCourse(course)}>
+                            <Trash2 size={14} /> Arquivar
+                          </button>
+                          {currentUserRole === 'superadmin' && (
+                            <button type="button" className="admin-mmenu-danger" onClick={() => handleDeleteCourse(course)}>
+                              <XCircle size={14} /> Eliminar
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              ))}
+            </MobileCards>
+          )}
         </div>
       </div>
 
@@ -275,7 +327,7 @@ export default function GuidesAdminPage({ lang, initialCourses, currentUserRole 
           ) : selectedCourse.disciplines.length === 0 ? (
             <p className="admin-table-empty">Nenhuma disciplina neste curso.</p>
           ) : (
-            <div className="admin-table-wrapper">
+            <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
               <thead>
                 <tr>
@@ -313,6 +365,37 @@ export default function GuidesAdminPage({ lang, initialCourses, currentUserRole 
             </table>
           </div>
           )}
+
+          {selectedCourse && !loadingDetail && selectedCourse.disciplines.length > 0 && (
+            <MobileCards label="Lista de disciplinas">
+              {selectedCourse.disciplines.map((d) => (
+                <MobileCard key={d.id}>
+                  <MobileCardHead
+                    title={d.name_pt}
+                    meta={d.slug}
+                    status={statusBadge(d.status, d.is_archived)}
+                  />
+                  <MobileStats
+                    items={[
+                      { label: 'Fase', value: d.phase_pt || '—' },
+                      { label: 'Livros', value: (d.guide_books || []).length },
+                      { label: 'Recursos', value: (d.guide_resources || []).length },
+                    ]}
+                  />
+                  <div className="admin-mcard-actions">
+                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openDiscPanel(d)}>
+                      <Edit3 size={14} /> Editar
+                    </button>
+                    <MobileMenu>
+                      <button type="button" className="admin-mmenu-danger" onClick={() => handleDeleteDiscipline(d)}>
+                        <XCircle size={14} /> Eliminar
+                      </button>
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              ))}
+            </MobileCards>
+          )}
         </div>
       </div>
 
@@ -334,7 +417,7 @@ export default function GuidesAdminPage({ lang, initialCourses, currentUserRole 
           ) : (selectedCourse.universities || []).length === 0 ? (
             <p className="admin-table-empty">Nenhuma universidade associada a este curso. Adicione as que o lecionam em Angola.</p>
           ) : (
-            <div className="admin-table-wrapper">
+            <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
               <thead>
                 <tr>
@@ -375,6 +458,43 @@ export default function GuidesAdminPage({ lang, initialCourses, currentUserRole 
               </tbody>
             </table>
           </div>
+          )}
+
+          {selectedCourse && !loadingDetail && (selectedCourse.universities || []).length > 0 && (
+            <MobileCards label="Lista de universidades">
+              {selectedCourse.universities.map((u) => (
+                <MobileCard key={u.id}>
+                  <MobileCardHead
+                    title={u.name}
+                    meta={u.city || null}
+                    status={
+                      <>
+                        <span className="admin-badge admin-badge-success">{u.is_public ? 'Pública' : 'Privada'}</span>
+                        {statusBadge(u.status, u.is_archived)}
+                      </>
+                    }
+                  />
+                  <MobileStats
+                    items={[
+                      {
+                        label: 'Links',
+                        value: [u.website_url ? 'Site' : null, u.course_url ? 'Curso' : null].filter(Boolean).join(' · ') || '—',
+                      },
+                    ]}
+                  />
+                  <div className="admin-mcard-actions">
+                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openUnivPanel(u)}>
+                      <Edit3 size={14} /> Editar
+                    </button>
+                    <MobileMenu>
+                      <button type="button" className="admin-mmenu-danger" onClick={() => handleDeleteUniversity(u)}>
+                        <XCircle size={14} /> Remover
+                      </button>
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              ))}
+            </MobileCards>
           )}
         </div>
       </div>

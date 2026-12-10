@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { ArrowLeft, Play, Square, Users, Clock, Trophy, Zap } from 'lucide-react'
 import Link from 'next/link'
 import { getCompetitionById, getCompetitionLeaderboardAdmin, activateCompetition, endCompetition } from '@/lib/actions/competition'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats } from '@/components/admin/AdminMobileList'
 
 export default function CompetitionDetailPage({ lang, competitionId }) {
   const [comp, setComp] = useState(null)
@@ -105,7 +106,7 @@ export default function CompetitionDetailPage({ lang, competitionId }) {
         {leaderboard.length === 0 ? (
           <p style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-muted)' }}>Nenhum resultado ainda</p>
         ) : (
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
             <table className="admin-table">
               <thead>
                 <tr><th>#</th><th>Aluno</th><th>Turma</th><th>Pontos</th><th>Precisão</th><th>Streak</th></tr>
@@ -124,6 +125,31 @@ export default function CompetitionDetailPage({ lang, competitionId }) {
               </tbody>
             </table>
           </div>
+        )}
+
+        {leaderboard.length > 0 && (
+          <MobileCards label="Leaderboard">
+            {leaderboard.map((r) => (
+              <MobileCard key={r.id}>
+                <MobileCardHead
+                  title={r.student_name}
+                  meta={r.class_name ? `${r.class_name}${r.school_name ? ` · ${r.school_name}` : ''}` : null}
+                  status={
+                    <span className="admin-badge">
+                      {r.position <= 3 ? ['🥇', '🥈', '🥉'][r.position - 1] : `#${r.position}`}
+                    </span>
+                  }
+                />
+                <MobileStats
+                  items={[
+                    { label: 'Pontos', value: r.total_score },
+                    { label: 'Precisão', value: `${r.total_answered > 0 ? Math.round((r.correct_count / r.total_answered) * 100) : 0}%` },
+                    { label: 'Streak', value: `🔥 ${r.max_streak}` },
+                  ]}
+                />
+              </MobileCard>
+            ))}
+          </MobileCards>
         )}
       </div>
     </div>

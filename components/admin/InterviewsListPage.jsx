@@ -7,6 +7,7 @@ import { Pencil, Trash2, Plus, Search, Archive, ArchiveRestore, Eye, Tags } from
 import { escapeHtml } from '@/lib/security'
 import { deleteInterview, toggleInterviewStatus, archiveInterview, restoreInterview } from '@/lib/actions/content'
 import ConfirmModal from '@/components/admin/ConfirmModal'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 function formatDate(dateStr) {
   if (!dateStr) return '-'
@@ -163,7 +164,7 @@ export default function InterviewsListPage({ interviews = [], stats, lang = 'pt'
         {filtered.length === 0 ? (
           <p style={{ color: 'var(--admin-text-muted)', textAlign: 'center', padding: 40 }}>Nenhuma entrevista encontrada</p>
         ) : (
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
             <table className="admin-table">
               <thead>
                 <tr>
@@ -263,6 +264,99 @@ export default function InterviewsListPage({ interviews = [], stats, lang = 'pt'
               </tbody>
             </table>
           </div>
+        )}
+
+        {/* Telemóvel: uma ficha por entrevista. */}
+        {filtered.length > 0 && (
+          <MobileCards label="Lista de entrevistas">
+            {filtered.map((i) => (
+              <MobileCard key={i.id}>
+                <MobileCardHead
+                  title={escapeHtml(i.title)}
+                  status={
+                    <>
+                      <button
+                        type="button"
+                        className={`admin-status-badge ${i.status === 'published' ? 'admin-status-published' : 'admin-status-draft'}`}
+                        style={{ border: 'none', cursor: 'pointer' }}
+                        onClick={() => handleToggleStatus(i.id, i.status)}
+                        disabled={actionLoading === `status-${i.id}`}
+                      >
+                        {i.status === 'published' ? 'Publicado' : 'Rascunho'}
+                      </button>
+                      {i.is_archived && (
+                        <span className="admin-badge admin-badge-archived">Arquivado</span>
+                      )}
+                    </>
+                  }
+                />
+
+                <MobileStats
+                  items={[
+                    {
+                      label: 'Entrevistado',
+                      value: `${escapeHtml(i.interviewee?.name || '—')}${
+                        Array.isArray(i.interviewees) && i.interviewees.length > 1
+                          ? ` +${i.interviewees.length - 1}`
+                          : ''
+                      }`,
+                    },
+                    { label: 'Categoria', value: escapeHtml(i.category_label || i.category || '—') },
+                    { label: 'Data', value: formatDate(i.date) },
+                    { label: 'Views', value: i.view_count || 0 },
+                  ]}
+                />
+
+                <div className="admin-mcard-actions">
+                  <Link href={`/${lang}/admin/entrevistas/${i.id}`} className="admin-mbtn admin-mbtn-primary">
+                    <Pencil size={14} /> Editar
+                  </Link>
+                  <MobileMenu>
+                    {!i.is_archived ? (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmAction({ type: 'archive', id: i.id, title: i.title })}
+                        disabled={actionLoading === `archive-${i.id}`}
+                      >
+                        <Archive size={14} /> Arquivar
+                      </button>
+                    ) : (
+                      currentUserRole === 'superadmin' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setActionLoading(`restore-${i.id}`)
+                            try {
+                              const result = await restoreInterview(i.id)
+                              if (!result.success) alert(result.error)
+                              else router.refresh()
+                            } catch {
+                              alert('Erro ao restaurar entrevista.')
+                            } finally {
+                              setActionLoading(null)
+                            }
+                          }}
+                          disabled={actionLoading === `restore-${i.id}`}
+                        >
+                          <ArchiveRestore size={14} /> Restaurar
+                        </button>
+                      )
+                    )}
+                    {currentUserRole === 'superadmin' && (
+                      <button
+                        type="button"
+                        className="admin-mmenu-danger"
+                        onClick={() => setConfirmAction({ type: 'delete', id: i.id, title: i.title })}
+                        disabled={actionLoading === `delete-${i.id}`}
+                      >
+                        <Trash2 size={14} /> Eliminar
+                      </button>
+                    )}
+                  </MobileMenu>
+                </div>
+              </MobileCard>
+            ))}
+          </MobileCards>
         )}
       </div>
 

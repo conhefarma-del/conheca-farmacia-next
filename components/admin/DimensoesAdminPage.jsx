@@ -7,6 +7,7 @@ import {
 } from '@/lib/actions/interacoes'
 import AdminPagination from './AdminPagination'
 import DimensionForm from './DimensionForm'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 function statusBadge(status) {
   if (status === 'published') return <span className="admin-badge admin-badge-success">Publicado</span>
@@ -74,7 +75,7 @@ function DimTable({ rows, tabKey, currentUserRole, onRefresh, onEdit, onNew }) {
         {visible.length === 0 ? (
           <p className="admin-table-empty">Sem registos com os filtros atuais.</p>
         ) : tabKey === 'pregnancy' ? (
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr><th>Fármaco</th><th>Categoria</th><th>Risco</th><th>Estado</th><th>Ações</th></tr>
@@ -107,7 +108,7 @@ function DimTable({ rows, tabKey, currentUserRole, onRefresh, onEdit, onNew }) {
           </table>
           </div>
         ) : (
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr><th>Fármaco</th><th>{tabKey === 'food' ? 'Alimento' : 'Condição'}</th><th>Severidade</th><th>Estado</th><th>Ações</th></tr>
@@ -143,6 +144,77 @@ function DimTable({ rows, tabKey, currentUserRole, onRefresh, onEdit, onNew }) {
             </tbody>
           </table>
           </div>
+        )}
+
+        {visible.length > 0 && (
+          <MobileCards label="Lista de dimensões">
+            {visible.map((r) => (
+              <MobileCard key={r.id}>
+                <MobileCardHead
+                  title={r.drugName}
+                  meta={
+                    tabKey === 'pregnancy'
+                      ? r.pregnancyCategory || null
+                      : r.entity || r.condition || null
+                  }
+                  status={
+                    <>
+                      {tabKey === 'pregnancy' ? (
+                        <span className="admin-badge">{r.pregnancyCategory || '—'}</span>
+                      ) : (
+                        <span className={`admin-badge ${r.severity === 'critical' ? 'admin-badge-danger' : r.severity === 'moderate' ? 'admin-badge-warning' : r.severity === 'minor' ? 'admin-badge-warning' : 'admin-badge-success'}`}>
+                          {SEVERITY_LABELS[r.severity] || r.severity}
+                        </span>
+                      )}
+                      {statusBadge(r.isArchived ? null : r.status)}
+                    </>
+                  }
+                />
+                <MobileStats
+                  items={
+                    tabKey === 'pregnancy'
+                      ? [
+                          { label: 'Categoria', value: r.pregnancyCategory || '—' },
+                          { label: 'Risco', value: r.risk || '—' },
+                        ]
+                      : [
+                          { label: tabKey === 'food' ? 'Alimento' : 'Condição', value: r.entity || r.condition || '—' },
+                          { label: 'Severidade', value: SEVERITY_LABELS[r.severity] || r.severity || '—' },
+                        ]
+                  }
+                />
+                <div className="admin-mcard-actions">
+                  <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => onEdit(r)}>
+                    Editar
+                  </button>
+                  <MobileMenu>
+                    {!r.isArchived ? (
+                      <button type="button" onClick={() => run(() => archiveDrugDimension(table, r.id), 'Arquivado.')}>
+                        Arquivar
+                      </button>
+                    ) : (
+                      isSuper && (
+                        <button type="button" onClick={() => run(() => restoreDrugDimension(table, r.id), 'Restaurado.')}>
+                          Restaurar
+                        </button>
+                      )
+                    )}
+                    {isSuper && (
+                      <button
+                        type="button"
+                        className="admin-mmenu-danger"
+                        onClick={() => {
+                          if (window.confirm('Eliminar?')) run(() => deleteDrugDimension(table, r.id), 'Eliminado.')
+                        }}
+                      >
+                        Eliminar
+                      </button>
+                    )}
+                  </MobileMenu>
+                </div>
+              </MobileCard>
+            ))}
+          </MobileCards>
         )}
         <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
       </div>

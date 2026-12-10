@@ -4,6 +4,7 @@ import React, { useState, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Save, Trash2, RotateCcw, CheckCircle, XCircle, Edit3 } from 'lucide-react'
 import { createTermsSection, updateTermsSection, archiveTermsSection, restoreTermsSection } from '@/lib/actions/legalContent'
+import { MobileCards, MobileCard, MobileCardHead, MobileMenu } from '@/components/admin/AdminMobileList'
 
 export default function TermosAdminPage({ lang, initialSections, currentUserRole }) {
   const router = useRouter()
@@ -218,6 +219,46 @@ export default function TermosAdminPage({ lang, initialSections, currentUserRole
     </tr>
   )
 
+  // Ficha equivalente da mesma secção, para o telemóvel.
+  const renderSectionCard = (section, isChild = false) => (
+    <MobileCard key={section.id}>
+      <MobileCardHead
+        title={section.title_pt}
+        meta={[isChild ? 'Sub-secção' : null, section.anchor_slug, section.title_en].filter(Boolean).join(' · ')}
+        status={
+          <>
+            <span className={`admin-badge ${section.pending ? 'admin-badge-warning' : 'admin-badge-success'}`}>
+              {section.pending ? 'Pendente' : 'Publicado'}
+            </span>
+            {section.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
+          </>
+        }
+      />
+      <div className="admin-mcard-actions">
+        <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openEditPanel(section)}>
+          <Edit3 size={14} /> Editar
+        </button>
+        <MobileMenu>
+          {!isChild && (
+            <button type="button" onClick={() => openCreatePanel(2, section.id)}>
+              <Plus size={14} /> Sub-secção
+            </button>
+          )}
+          {currentUserRole === 'superadmin' && section.is_archived && (
+            <button type="button" onClick={() => handleRestore(section.id)}>
+              <RotateCcw size={14} /> Restaurar
+            </button>
+          )}
+          {!section.is_archived && (
+            <button type="button" className="admin-mmenu-danger" onClick={() => handleArchive(section.id)}>
+              <Trash2 size={14} /> Arquivar
+            </button>
+          )}
+        </MobileMenu>
+      </div>
+    </MobileCard>
+  )
+
   return (
     <div className="admin-terms">
       <div className="admin-page-header">
@@ -243,7 +284,7 @@ export default function TermosAdminPage({ lang, initialSections, currentUserRole
           {/* Wrapper com scroll horizontal: em mobile a tabela é mais larga que
               o container e sem overflow-x transbordaria a página (convenção
               GuidesAdminPage / PrivacyAdminPage). */}
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr>
@@ -273,6 +314,17 @@ export default function TermosAdminPage({ lang, initialSections, currentUserRole
             </tbody>
           </table>
           </div>
+
+          {sections.length > 0 && (
+            <MobileCards label="Lista de secções">
+              {sections.map((section) => (
+                <React.Fragment key={section.id}>
+                  {renderSectionCard(section)}
+                  {(section.children || []).map((child) => renderSectionCard(child, true))}
+                </React.Fragment>
+              ))}
+            </MobileCards>
+          )}
         </div>
       </div>
 

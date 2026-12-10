@@ -5,6 +5,7 @@ import { RotateCcw, Trash2 } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
 import { unsubscribeSubscriber, reactivateSubscriber } from '@/lib/actions/newsletter'
 import RemoveSubscriberModal from '@/components/admin/RemoveSubscriberModal'
+import { MobileCards, MobileCard, MobileCardHead, MobileMenu } from '@/components/admin/AdminMobileList'
 
 /**
  * SubscribersTable — Client Component
@@ -140,7 +141,7 @@ export default function SubscribersTable({
           Nenhum subscritor encontrado.
         </p>
       ) : (
-        <div className="admin-table-wrapper">
+        <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table" style={{ width: '100%' }}>
             <thead>
               <tr>
@@ -222,6 +223,52 @@ export default function SubscribersTable({
             </tbody>
           </table>
         </div>
+      )}
+
+      {/* Telemóvel: o email é o título, a data vai por baixo. */}
+      {filteredSubscribers.length > 0 && (
+        <MobileCards label="Lista de subscritores">
+          {filteredSubscribers.map((sub) => (
+            <MobileCard key={sub.id}>
+              <MobileCardHead
+                title={escapeHtml(sub.email)}
+                meta={formatDate(sub.created_at)}
+                status={
+                  <span className={`admin-badge ${sub.status === 'active' ? 'admin-badge-success' : 'admin-badge-danger'}`}>
+                    {sub.status === 'active' ? 'Ativo' : 'Cancelado'}
+                  </span>
+                }
+              />
+              <div className="admin-mcard-actions">
+                {showCheckbox && sub.status === 'active' ? (
+                  <label className="admin-mbtn">
+                    <input
+                      type="checkbox"
+                      checked={selectedEmails.has(sub.email)}
+                      onChange={(e) => handleCheckboxChange(sub.email, e.target.checked)}
+                    />
+                    Incluir no envio
+                  </label>
+                ) : null}
+                {sub.status === 'unsubscribed' ? (
+                  <button
+                    type="button"
+                    className="admin-mbtn"
+                    onClick={() => handleReactivate(sub.id)}
+                    disabled={actionLoading === `reactivate-${sub.id}`}
+                  >
+                    <RotateCcw size={14} /> Reativar
+                  </button>
+                ) : null}
+                <MobileMenu>
+                  <button type="button" className="admin-mmenu-danger" onClick={() => setRemoveTarget(sub)}>
+                    <Trash2 size={14} /> Remover
+                  </button>
+                </MobileMenu>
+              </div>
+            </MobileCard>
+          ))}
+        </MobileCards>
       )}
 
       {/* Modal de remoção */}

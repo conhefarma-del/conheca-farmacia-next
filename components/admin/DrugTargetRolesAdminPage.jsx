@@ -11,6 +11,7 @@ import {
   rederiveDrugTargetRoles,
 } from '@/lib/actions/alvos'
 import AdminPagination from './AdminPagination'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 const ROLE_LABELS = {
   substrate: 'Substrato',
@@ -202,7 +203,7 @@ export default function DrugTargetRolesAdminPage({
           {visible.length === 0 ? (
             <p className="admin-table-empty">Sem ligações com os filtros atuais.</p>
           ) : (
-            <div className="admin-table-wrapper">
+            <div className="admin-table-wrapper admin-desktop-only">
               <table className="admin-table">
                 <thead>
                   <tr>
@@ -281,6 +282,86 @@ export default function DrugTargetRolesAdminPage({
                 </tbody>
               </table>
             </div>
+          )}
+
+          {visible.length > 0 && (
+            <MobileCards label="Lista de ligações fármaco-alvo">
+              {visible.map((r) => (
+                <MobileCard key={r.id}>
+                  <MobileCardHead
+                    title={r.drug?.name || '—'}
+                    meta={r.target?.name ? `× ${r.target.name}` : null}
+                    status={
+                      <>
+                        {roleBadge(r.role)}
+                        {r.is_archived
+                          ? <span className="admin-badge">Arquivada</span>
+                          : r.status === 'published'
+                            ? <span className="admin-badge admin-badge-success">Publicada</span>
+                            : <span className="admin-badge admin-badge-warning">Rascunho</span>}
+                      </>
+                    }
+                  />
+
+                  {editingId === r.id ? (
+                    <div style={{ marginTop: 10, display: 'grid', gap: 8 }}>
+                      <input
+                        className="admin-dim-input"
+                        value={sourceDraft}
+                        onChange={(e) => setSourceDraft(e.target.value)}
+                        aria-label="Fonte"
+                      />
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => saveSource(r)}>
+                          Guardar
+                        </button>
+                        <button type="button" className="admin-mbtn" onClick={() => setEditingId(null)}>
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <MobileStats items={[{ label: 'Fonte', value: r.source_pt || '—' }]} />
+                  )}
+
+                  <div className="admin-mcard-actions">
+                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => startEdit(r)}>
+                      Editar fonte
+                    </button>
+                    <MobileMenu>
+                      {!r.is_archived ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => run(() => updateDrugTargetRole(r.id, { status: r.status === 'published' ? 'draft' : 'published' }), 'Estado alternado.')}
+                          >
+                            {r.status === 'published' ? 'Pôr em rascunho' : 'Publicar'}
+                          </button>
+                          <button type="button" onClick={() => run(() => archiveDrugTargetRole(r.id), 'Arquivada (removida da página).')}>
+                            Remover
+                          </button>
+                        </>
+                      ) : (
+                        <button type="button" onClick={() => run(() => restoreDrugTargetRole(r.id), 'Restaurada.')}>
+                          Restaurar
+                        </button>
+                      )}
+                      {isSuper && (
+                        <button
+                          type="button"
+                          className="admin-mmenu-danger"
+                          onClick={() => {
+                            if (window.confirm(`Eliminar esta ligação (${r.drug?.name} × ${r.target?.name})?`)) run(() => deleteDrugTargetRole(r.id), 'Eliminada.')
+                          }}
+                        >
+                          Eliminar
+                        </button>
+                      )}
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              ))}
+            </MobileCards>
           )}
           <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
         </div>

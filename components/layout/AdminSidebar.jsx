@@ -40,21 +40,13 @@ import {
 export default function AdminSidebar({ lang, user, onLogout }) {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
-  // Submenu de Interações (Dimensões): abre por hover (desktop) ou clique na
-  // seta, fecha ao sair do grupo ou ao navegar.
-  // NOTA: em touch devices (hover: coarse) o mouseenter/mouseleave causa uma
-  // race condition com o click da seta — só usar hover se o dispositivo tiver
-  // ponteiro fino (rato).
+  // Submenus abrem só por clique na seta — o rato a passar por cima já não os
+  // abre, para não haver menus a saltar sem intenção.
   const [interacoesOpen, setInteracoesOpen] = useState(false)
   const [artigosOpen, setArtigosOpen] = useState(false)
   const [eventosOpen, setEventosOpen] = useState(false)
   const [conteudoLegalOpen, setConteudoLegalOpen] = useState(false)
-  const [canHover, setCanHover] = useState(false)
   const { isDark, toggleTheme } = useTheme()
-
-  useEffect(() => {
-    setCanHover(window.matchMedia('(hover: hover) and (pointer: fine)').matches)
-  }, [])
 
   // Lives fundidas em Eventos (migração 159) — já não há admin de lives
   const links = [
@@ -67,6 +59,17 @@ export default function AdminSidebar({ lang, user, onLogout }) {
   ]
 
   const isActive = (href) => pathname === href || pathname.startsWith(href + '/')
+
+  // Sem hover, o grupo abre-se sozinho ao entrar numa das suas rotas — senão
+  // o item activo ficava escondido dentro de um submenu fechado. Tal como na
+  // gestão, nunca se fecha sozinho enquanto se navega dentro do grupo.
+  useEffect(() => {
+    const dentroDe = (rotas) => rotas.some((rota) => isActive(`/${lang}/admin/${rota}`))
+    if (dentroDe(['artigos', 'traducoes', 'cientificos'])) setArtigosOpen(true)
+    if (dentroDe(['eventos', 'inscritos'])) setEventosOpen(true)
+    if (dentroDe(['interacoes', 'alvos'])) setInteracoesOpen(true)
+    if (dentroDe(['conteudo-legal'])) setConteudoLegalOpen(true)
+  }, [pathname])
 
   // Fechar sidebar ao navegar (mobile)
   useEffect(() => {
@@ -118,10 +121,7 @@ export default function AdminSidebar({ lang, user, onLogout }) {
               src="/logo/logo-principal-branco.svg"
               alt="conheceFarma"
             />
-            <div>
-              <h1>conheceFarma</h1>
-              <p className="admin-sidebar-subtitle">Painel Administrativo</p>
-            </div>
+            <p className="admin-sidebar-subtitle">Painel Administrativo</p>
           </div>
         </div>
 
@@ -147,8 +147,6 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             return (
               <div
                 className={`admin-nav-group${artigosOpen ? ' is-open' : ''}${artigosActive || traducoesActive || cientificosActive ? ' has-active' : ''}`}
-                onMouseEnter={canHover ? () => setArtigosOpen(true) : undefined}
-                onMouseLeave={canHover ? () => setArtigosOpen(false) : undefined}
               >
                 <div className="admin-nav-row">
                   <Link href={artigosHref} className={artigosActive ? 'active' : ''}>
@@ -188,8 +186,6 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             return (
               <div
                 className={`admin-nav-group${eventosOpen ? ' is-open' : ''}${eventosActive || inscritosActive ? ' has-active' : ''}`}
-                onMouseEnter={canHover ? () => setEventosOpen(true) : undefined}
-                onMouseLeave={canHover ? () => setEventosOpen(false) : undefined}
               >
                 <div className="admin-nav-row">
                   <Link href={eventosHref} className={eventosActive ? 'active' : ''}>
@@ -305,8 +301,6 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             return (
               <div
                 className={`admin-nav-group${interacoesOpen ? ' is-open' : ''}${interacoesActive || dimensoesActive || alvosActive || drugLinksActive ? ' has-active' : ''}`}
-                onMouseEnter={canHover ? () => setInteracoesOpen(true) : undefined}
-                onMouseLeave={canHover ? () => setInteracoesOpen(false) : undefined}
               >
                 <div className="admin-nav-row">
                   <Link href={interacoesHref} className={interacoesActive ? 'active' : ''}>
@@ -361,8 +355,6 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             return (
               <div
                 className={`admin-nav-group${conteudoLegalOpen ? ' is-open' : ''}${faqActive || politicaActive || termosActive ? ' has-active' : ''}`}
-                onMouseEnter={canHover ? () => setConteudoLegalOpen(true) : undefined}
-                onMouseLeave={canHover ? () => setConteudoLegalOpen(false) : undefined}
               >
                 <div className="admin-nav-row">
                   <Link href={faqHref} className={faqActive || politicaActive ? 'active' : ''}>

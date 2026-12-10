@@ -7,6 +7,7 @@ import { Plus, Pencil, Trash2, Archive, ArchiveRestore } from 'lucide-react'
 import FlashcardDeckForm from '@/components/admin/FlashcardDeckForm'
 import { archiveFlashcard, deleteFlashcard } from '@/lib/actions/flashcards'
 import ConfirmModal from '@/components/admin/ConfirmModal'
+import { MobileCards, MobileCard, MobileCardHead, MobileMenu } from '@/components/admin/AdminMobileList'
 
 const TYPE_LABELS = {
   mecanismo: 'Mecanismo',
@@ -87,7 +88,7 @@ export default function FlashcardDeckDetailPage({ deck, cards = [], decks = [] }
           fármaco.
         </div>
       ) : (
-        <div className="admin-table-wrap">
+        <div className="admin-table-wrap admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr>
@@ -147,6 +148,47 @@ export default function FlashcardDeckDetailPage({ deck, cards = [], decks = [] }
             </tbody>
           </table>
         </div>
+      )}
+
+      {/* Telemóvel: um cartão por ficha, com o tipo por baixo da frente. */}
+      {cards.length > 0 && (
+        <MobileCards label="Lista de cartões">
+          {cards.map((card) => (
+            <MobileCard key={card.id}>
+              <MobileCardHead
+                title={card.front_pt}
+                meta={TYPE_LABELS[card.card_type] || card.card_type}
+                status={
+                  <>
+                    <span className={`admin-badge ${card.status === 'published' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
+                      {card.status === 'published' ? 'Publicado' : 'Rascunho'}
+                    </span>
+                    {card.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
+                  </>
+                }
+              />
+              <div className="admin-mcard-actions">
+                <Link href={`/pt/admin/flashcards/cards/${card.id}`} className="admin-mbtn admin-mbtn-primary">
+                  <Pencil size={14} /> Editar
+                </Link>
+                <MobileMenu>
+                  <button type="button" disabled={busy} onClick={() => handleArchive(card.id)}>
+                    {card.is_archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
+                    {card.is_archived ? 'Restaurar' : 'Arquivar'}
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-mmenu-danger"
+                    disabled={busy}
+                    onClick={() => setConfirmDelete(card)}
+                  >
+                    <Trash2 size={14} /> Eliminar
+                  </button>
+                </MobileMenu>
+              </div>
+            </MobileCard>
+          ))}
+        </MobileCards>
       )}
 
       <ConfirmModal

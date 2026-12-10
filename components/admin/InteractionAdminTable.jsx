@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import AdminPagination from './AdminPagination'
+import { MobileCards, MobileCard, MobileCardHead, MobileMenu } from '@/components/admin/AdminMobileList'
 
 function statusBadge(status) {
   if (status === 'published') return <span className="admin-badge admin-badge-success">Publicado</span>
@@ -112,7 +113,7 @@ export default function InteractionAdminTable({
         {visible.length === 0 ? (
           <p className="admin-table-empty">Sem interações com os filtros atuais.</p>
         ) : (
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr><th>Fármaco A</th><th>Fármaco B</th><th>Severidade</th><th>Estado</th><th>Ações</th></tr>
@@ -148,6 +149,45 @@ export default function InteractionAdminTable({
             </tbody>
           </table>
           </div>
+        )}
+
+        {visible.length > 0 && (
+          <MobileCards label="Lista de interações">
+            {visible.map((i) => (
+              <MobileCard key={i.id}>
+                <MobileCardHead
+                  title={`${i.drugAName} × ${i.drugBName}`}
+                  status={
+                    <>
+                      <span className={`admin-badge ${i.severity === 'critical' ? 'admin-badge-danger' : i.severity === 'moderate' ? 'admin-badge-warning' : i.severity === 'minor' ? 'admin-badge-warning' : 'admin-badge-success'}`}>
+                        {SEVERITY_LABELS[i.severity] || i.severity}
+                      </span>
+                      {statusBadge(i.is_archived ? 'archived' : i.status)}
+                    </>
+                  }
+                />
+                <div className="admin-mcard-actions">
+                  <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => onEdit(i)}>
+                    Editar
+                  </button>
+                  <MobileMenu>
+                    {!i.is_archived ? (
+                      <button type="button" onClick={() => onArchive(i)}>Arquivar</button>
+                    ) : (
+                      isSuper && (
+                        <button type="button" onClick={() => onRestore(i)}>Restaurar</button>
+                      )
+                    )}
+                    {isSuper && (
+                      <button type="button" className="admin-mmenu-danger" onClick={() => onDelete(i)}>
+                        Eliminar
+                      </button>
+                    )}
+                  </MobileMenu>
+                </div>
+              </MobileCard>
+            ))}
+          </MobileCards>
         )}
         {!limit && (
           <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />

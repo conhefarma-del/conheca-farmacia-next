@@ -9,6 +9,7 @@ import {
 } from '@/lib/actions/alvos'
 import AdminPagination from './AdminPagination'
 import AlvoForm from './AlvoForm'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 const TYPE_LABELS = {
   cyp450: 'CYP450',
@@ -127,7 +128,7 @@ export default function AlvosAdminPage({ lang, initialTargets, currentUserRole }
           {visible.length === 0 ? (
             <p className="admin-table-empty">Sem alvos com os filtros atuais.</p>
           ) : (
-            <div className="admin-table-wrapper">
+            <div className="admin-table-wrapper admin-desktop-only">
               <table className="admin-table">
                 <thead>
                   <tr>
@@ -172,6 +173,60 @@ export default function AlvosAdminPage({ lang, initialTargets, currentUserRole }
                 </tbody>
               </table>
             </div>
+          )}
+
+          {visible.length > 0 && (
+            <MobileCards label="Lista de alvos moleculares">
+              {visible.map((t) => (
+                <MobileCard key={t.id}>
+                  <MobileCardHead
+                    title={t.name_pt}
+                    meta={[t.full_name_pt, t.slug].filter(Boolean).join(' · ')}
+                    status={
+                      <>
+                        <span className="admin-badge">{TYPE_LABELS[t.target_type] || t.target_type}</span>
+                        {statusBadge(t.is_archived ? null : t.status)}
+                      </>
+                    }
+                  />
+                  <MobileStats
+                    items={[
+                      { label: 'Slug', value: t.slug || '—' },
+                      { label: 'Aliases', value: (t.aliases || []).join(', ') || '—' },
+                    ]}
+                  />
+                  <div className="admin-mcard-actions">
+                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openPanel(t)}>
+                      Editar
+                    </button>
+                    <MobileMenu>
+                      {!t.is_archived ? (
+                        <button type="button" onClick={() => run(() => archiveTarget(t.id), 'Arquivado.')}>
+                          Arquivar
+                        </button>
+                      ) : (
+                        isSuper && (
+                          <button type="button" onClick={() => run(() => restoreTarget(t.id), 'Restaurado.')}>
+                            Restaurar
+                          </button>
+                        )
+                      )}
+                      {isSuper && (
+                        <button
+                          type="button"
+                          className="admin-mmenu-danger"
+                          onClick={() => {
+                            if (window.confirm(`Eliminar "${t.name_pt}"?`)) run(() => deleteTarget(t.id), 'Eliminado.')
+                          }}
+                        >
+                          Eliminar
+                        </button>
+                      )}
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              ))}
+            </MobileCards>
           )}
           <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
         </div>

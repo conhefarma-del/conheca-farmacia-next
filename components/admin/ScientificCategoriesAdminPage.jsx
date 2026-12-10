@@ -10,6 +10,7 @@ import {
   deleteScientificCategory,
 } from '@/lib/actions/scientific'
 import ConfirmModal from '@/components/admin/ConfirmModal'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 function generateSlug(name) {
   return (name || '')
@@ -147,7 +148,7 @@ export default function ScientificCategoriesAdminPage({ categories = [], current
             Nenhuma categoria criada
           </p>
         ) : (
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
             <table className="admin-table">
               <thead>
                 <tr>
@@ -237,6 +238,105 @@ export default function ScientificCategoriesAdminPage({ categories = [], current
               </tbody>
             </table>
           </div>
+        )}
+
+        {categories.length > 0 && (
+          <MobileCards label="Lista de categorias">
+            {categories.map((cat) => (
+              <MobileCard key={cat.id}>
+                {editId === cat.id ? (
+                  <form onSubmit={handleUpdate} className="admin-form">
+                    <div style={{ display: 'grid', gap: 8 }}>
+                      <div className="admin-form-group">
+                        <label>Nome PT</label>
+                        <input
+                          type="text"
+                          value={editCat.name_pt}
+                          required
+                          onChange={(e) => setEditCat((prev) => ({ ...prev, name_pt: e.target.value }))}
+                          className="admin-input"
+                        />
+                      </div>
+                      <div className="admin-form-group">
+                        <label>Nome EN</label>
+                        <input
+                          type="text"
+                          value={editCat.name_en}
+                          onChange={(e) => setEditCat((prev) => ({ ...prev, name_en: e.target.value }))}
+                          className="admin-input"
+                        />
+                      </div>
+                      <div className="admin-form-group">
+                        <label>Slug</label>
+                        <input
+                          type="text"
+                          value={editCat.slug}
+                          onChange={(e) => setEditCat((prev) => ({ ...prev, slug: e.target.value }))}
+                          className="admin-input"
+                        />
+                      </div>
+                      <div className="admin-form-group">
+                        <label>Cor</label>
+                        <input
+                          type="text"
+                          value={editCat.color}
+                          onChange={(e) => setEditCat((prev) => ({ ...prev, color: e.target.value }))}
+                          className="admin-input"
+                        />
+                      </div>
+                      <div className="admin-form-group">
+                        <label>Ordem</label>
+                        <input
+                          type="number"
+                          value={editCat.sort_order}
+                          onChange={(e) => setEditCat((prev) => ({ ...prev, sort_order: parseInt(e.target.value, 10) || 0 }))}
+                          className="admin-input"
+                        />
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+                      <button type="submit" className="admin-mbtn admin-mbtn-primary" disabled={saving}>
+                        <Save size={14} /> Guardar
+                      </button>
+                      <button type="button" className="admin-mbtn" onClick={() => setEditId(null)}>
+                        Cancelar
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <MobileCardHead
+                      title={escapeHtml(cat.name_pt)}
+                      meta={escapeHtml(cat.slug)}
+                      status={
+                        <span className="admin-badge" style={{ background: `${cat.color}22`, color: cat.color }}>
+                          {escapeHtml(cat.color)}
+                        </span>
+                      }
+                    />
+                    <MobileStats
+                      items={[
+                        { label: 'EN', value: escapeHtml(cat.name_en || '—') },
+                        { label: 'Ordem', value: cat.sort_order },
+                      ]}
+                    />
+                    <div className="admin-mcard-actions">
+                      <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => startEdit(cat)}>
+                        <Pencil size={14} /> Editar
+                      </button>
+                      {currentUserRole === 'superadmin' && (
+                        <MobileMenu>
+                          <button type="button" className="admin-mmenu-danger" onClick={() => setConfirmDelete(cat)}>
+                            <Trash2 size={14} /> Eliminar
+                          </button>
+                        </MobileMenu>
+                      )}
+                    </div>
+                  </>
+                )}
+              </MobileCard>
+            ))}
+          </MobileCards>
         )}
       </div>
 

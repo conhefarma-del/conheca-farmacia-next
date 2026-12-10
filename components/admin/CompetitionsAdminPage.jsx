@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react'
 import Link from 'next/link'
 import { Plus, Play, Square, Trash2, Eye, Clock } from 'lucide-react'
 import { getAllCompetitionsAdmin, startCompetition, endCompetition, cancelCompetition, deleteCompetition } from '@/lib/actions/competition'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 const STATUS_LABELS = {
   draft: { label: 'Rascunho', color: 'admin-badge-warning' },
@@ -56,7 +57,7 @@ export default function CompetitionsAdminPage({ lang, initialCompetitions = [], 
           </Link>
         </div>
 
-        <div className="admin-table-wrapper">
+        <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr><th>Nome</th><th>Código</th><th>Estado</th><th>Participantes</th><th>Criada</th><th>Ações</th></tr>
@@ -114,6 +115,66 @@ export default function CompetitionsAdminPage({ lang, initialCompetitions = [], 
             </tbody>
           </table>
         </div>
+
+        {competitions.length === 0 && (
+          <p className="admin-table-empty admin-mobile-only">Nenhuma competição criada</p>
+        )}
+
+        {competitions.length > 0 && (
+          <MobileCards label="Lista de competições">
+            {competitions.map((c) => {
+              const status = STATUS_LABELS[c.status] || STATUS_LABELS.draft
+              return (
+                <MobileCard key={c.id}>
+                  <MobileCardHead
+                    title={c.name}
+                    meta={`${c.questions_count} perguntas · ${c.time_per_question}s`}
+                    status={<span className={`admin-badge ${status.color}`}>{status.label}</span>}
+                  />
+                  <MobileStats
+                    items={[
+                      { label: 'Código', value: c.access_code },
+                      { label: 'Participantes', value: c.participantCount },
+                    ]}
+                  />
+                  <div className="admin-mcard-actions">
+                    <Link href={`/${lang}/admin/competicoes/${c.id}`} className="admin-mbtn admin-mbtn-primary">
+                      <Eye size={14} /> Detalhe
+                    </Link>
+                    <MobileMenu>
+                      {c.status === 'draft' && (
+                        <button type="button" onClick={() => handleAction(() => startCompetition(c.id), 'Lobby aberto!')}>
+                          <Play size={14} /> Iniciar
+                        </button>
+                      )}
+                      {(c.status === 'lobby' || c.status === 'active') && (
+                        <button type="button" onClick={() => handleAction(() => endCompetition(c.id), 'Competição terminada.')}>
+                          <Square size={14} /> Terminar
+                        </button>
+                      )}
+                      {c.status === 'lobby' && (
+                        <button type="button" className="admin-mmenu-danger" onClick={() => handleAction(() => cancelCompetition(c.id), 'Cancelada.')}>
+                          Cancelar
+                        </button>
+                      )}
+                      {isSuper && c.status === 'ended' && (
+                        <button
+                          type="button"
+                          className="admin-mmenu-danger"
+                          onClick={() => {
+                            if (window.confirm(`Eliminar "${c.name}"?`)) handleAction(() => deleteCompetition(c.id), 'Eliminada.')
+                          }}
+                        >
+                          <Trash2 size={14} /> Eliminar
+                        </button>
+                      )}
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              )
+            })}
+          </MobileCards>
+        )}
       </div>
     </div>
   )

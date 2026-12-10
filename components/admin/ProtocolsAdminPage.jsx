@@ -10,6 +10,7 @@ import {
 import ProtocolCategoryForm from './ProtocolCategoryForm'
 import ProtocolForm from './ProtocolForm'
 import ProtocolContentForm from './ProtocolContentForm'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 function statusBadge(status) {
   if (status === 'published') return <span className="admin-badge admin-badge-success">Publicado</span>
@@ -106,7 +107,7 @@ export default function ProtocolsAdminPage({ lang, initialCategories, initialPro
           {categories.length === 0 ? (
             <p className="admin-table-empty">Sem categorias.</p>
           ) : (
-            <div className="admin-table-wrapper">
+            <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
               <thead>
                 <tr><th>Nome</th><th>Slug</th><th>Cor</th><th>Estado</th><th>Protocolos</th><th>Ações</th></tr>
@@ -142,6 +143,62 @@ export default function ProtocolsAdminPage({ lang, initialCategories, initialPro
             </table>
           </div>
           )}
+
+          {categories.length > 0 && (
+            <MobileCards label="Lista de categorias">
+              {categories.map((c) => (
+                <MobileCard key={c.id}>
+                  <MobileCardHead
+                    title={`${c.name_pt} / ${c.name_en}`}
+                    meta={c.slug}
+                    status={statusBadge(c.is_archived ? 'archived' : c.status)}
+                  />
+                  <MobileStats
+                    items={[
+                      { label: 'Protocolos', value: c.protocolCount },
+                      {
+                        label: 'Cor',
+                        value: (
+                          <span
+                            style={{ display: 'inline-block', width: 16, height: 16, borderRadius: 4, background: c.color }}
+                          />
+                        ),
+                      },
+                    ]}
+                  />
+                  <div className="admin-mcard-actions">
+                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openCategoryForm(c)}>
+                      Editar
+                    </button>
+                    <MobileMenu>
+                      {!c.is_archived ? (
+                        <button type="button" onClick={() => run(() => archiveProtocolCategory(c.id), 'Categoria arquivada.')}>
+                          Arquivar
+                        </button>
+                      ) : (
+                        isSuper && (
+                          <button type="button" onClick={() => run(() => restoreProtocolCategory(c.id), 'Categoria restaurada.')}>
+                            Restaurar
+                          </button>
+                        )
+                      )}
+                      {isSuper && (
+                        <button
+                          type="button"
+                          className="admin-mmenu-danger"
+                          onClick={() => {
+                            if (window.confirm('Eliminar categoria? (bloqueado se tiver protocolos)')) run(() => deleteProtocolCategory(c.id), 'Categoria eliminada.')
+                          }}
+                        >
+                          Eliminar
+                        </button>
+                      )}
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              ))}
+            </MobileCards>
+          )}
         </div>
       </div>
 
@@ -154,7 +211,7 @@ export default function ProtocolsAdminPage({ lang, initialCategories, initialPro
           {protocols.length === 0 ? (
             <p className="admin-table-empty">Sem protocolos.</p>
           ) : (
-            <div className="admin-table-wrapper">
+            <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
               <thead>
                 <tr><th>Título</th><th>Categoria</th><th>Estado</th><th>Passos</th><th>Ordem</th><th>Ações</th></tr>
@@ -190,6 +247,56 @@ export default function ProtocolsAdminPage({ lang, initialCategories, initialPro
               </tbody>
             </table>
           </div>
+          )}
+
+          {protocols.length > 0 && (
+            <MobileCards label="Lista de protocolos">
+              {protocols.map((p) => (
+                <MobileCard key={p.id}>
+                  <MobileCardHead
+                    title={`${p.title_pt} / ${p.title_en}`}
+                    meta={p.categoryName}
+                    status={statusBadge(p.is_archived ? 'archived' : p.status)}
+                  />
+                  <MobileStats
+                    items={[
+                      { label: 'Passos', value: p.stepCount },
+                      { label: 'Ordem', value: p.sort_order },
+                    ]}
+                  />
+                  <div className="admin-mcard-actions">
+                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openProtocolForm(p)}>
+                      Editar
+                    </button>
+                    <MobileMenu>
+                      <button type="button" onClick={() => openContent(p)}>Gerir conteúdo</button>
+                      {!p.is_archived ? (
+                        <button type="button" onClick={() => run(() => archiveProtocol(p.id), 'Protocolo arquivado.')}>
+                          Arquivar
+                        </button>
+                      ) : (
+                        isSuper && (
+                          <button type="button" onClick={() => run(() => restoreProtocol(p.id), 'Protocolo restaurado.')}>
+                            Restaurar
+                          </button>
+                        )
+                      )}
+                      {isSuper && (
+                        <button
+                          type="button"
+                          className="admin-mmenu-danger"
+                          onClick={() => {
+                            if (window.confirm('Eliminar protocolo? (elimina passos, referências e quiz)')) run(() => deleteProtocol(p.id), 'Protocolo eliminado.')
+                          }}
+                        >
+                          Eliminar
+                        </button>
+                      )}
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              ))}
+            </MobileCards>
           )}
         </div>
       </div>

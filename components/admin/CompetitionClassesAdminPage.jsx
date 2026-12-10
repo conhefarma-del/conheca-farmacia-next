@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { Pencil, Trash2, Plus, Archive, ArchiveRestore } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
 import { getAllSchoolsAdmin, getAllClassesAdmin, createClass, updateClass, archiveClass, restoreClass, deleteClass } from '@/lib/actions/competition'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 export default function CompetitionClassesAdminPage({ initialClasses = [], initialSchools = [], currentUserRole }) {
   const [classes, setClasses] = useState(initialClasses)
@@ -103,7 +104,7 @@ export default function CompetitionClassesAdminPage({ initialClasses = [], initi
           </form>
         )}
 
-        <div className="admin-table-wrapper">
+        <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr><th>Turma</th><th>Escola</th><th>Ano</th><th>Estado</th><th>Ações</th></tr>
@@ -140,6 +141,80 @@ export default function CompetitionClassesAdminPage({ initialClasses = [], initi
             </tbody>
           </table>
         </div>
+
+        {classes.length === 0 && (
+          <p className="admin-table-empty admin-mobile-only">Nenhuma turma registada</p>
+        )}
+
+        {classes.length > 0 && (
+          <MobileCards label="Lista de turmas">
+            {classes.map((c) => (
+              <MobileCard key={c.id}>
+                <MobileCardHead
+                  title={escapeHtml(c.name)}
+                  meta={escapeHtml(c.school?.name || '—')}
+                  status={
+                    <>
+                      <span className={`admin-badge ${c.status === 'published' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
+                        {c.status === 'published' ? 'Publicado' : 'Rascunho'}
+                      </span>
+                      {c.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
+                    </>
+                  }
+                />
+                <MobileStats items={[{ label: 'Ano', value: escapeHtml(c.grade || '—') }]} />
+                <div className="admin-mcard-actions">
+                  <button
+                    type="button"
+                    className="admin-mbtn admin-mbtn-primary"
+                    onClick={() => { setEditing(c); setShowForm(true) }}
+                  >
+                    Editar
+                  </button>
+                  <MobileMenu>
+                    {!c.is_archived ? (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const r = await archiveClass(c.id)
+                          if (r.success) { showMessage(true, 'Arquivada.'); refresh() }
+                        }}
+                      >
+                        Arquivar
+                      </button>
+                    ) : (
+                      isSuper && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const r = await restoreClass(c.id)
+                            if (r.success) { showMessage(true, 'Restaurada.'); refresh() }
+                          }}
+                        >
+                          Restaurar
+                        </button>
+                      )
+                    )}
+                    {isSuper && (
+                      <button
+                        type="button"
+                        className="admin-mmenu-danger"
+                        onClick={async () => {
+                          if (window.confirm(`Eliminar "${c.name}"?`)) {
+                            const r = await deleteClass(c.id)
+                            if (r.success) { showMessage(true, 'Eliminada.'); refresh() }
+                          }
+                        }}
+                      >
+                        Eliminar
+                      </button>
+                    )}
+                  </MobileMenu>
+                </div>
+              </MobileCard>
+            ))}
+          </MobileCards>
+        )}
       </div>
     </div>
   )

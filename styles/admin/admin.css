@@ -209,7 +209,7 @@ body {
 /* Main Content Area */
 .admin-main-content {
   flex: 1;
-  margin-left: 280px;
+  margin-left: 300px;
   min-height: 100vh;
   background: var(--admin-bg);
   padding: 0 32px 32px 32px;
@@ -240,66 +240,84 @@ body {
   margin-bottom: 32px;
 }
 
+/* Cartões de número — o modelo do Portal (`.portal-kpi4`): superfície de
+   papel plana separada do fundo por um filete, ícone tintado no canto
+   superior direito, rótulo pequeno por cima e o número grande por baixo.
+   Sem gradientes, sem sombra e sem quadrado perfeito: o cartão acompanha
+   o conteúdo. O tom do ícone continua a vir de `stat-*` (ver variantes),
+   por isso o significado de cada cartão não se perde. */
 .admin-stat-card {
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
   border-radius: 16px;
-  box-shadow: var(--shadow-soft);
-  transition: box-shadow 0.2s, transform 0.2s;
-  padding: 20px;
-  color: white;
+  box-shadow: none;
+  padding: 0.875rem 1rem;
+  color: var(--admin-text);
   position: relative;
-  overflow: hidden;
-  aspect-ratio: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.625rem;
+  row-gap: 1px;
+  align-content: start;
+  text-decoration: none;
 }
 
-.admin-stat-card:hover,
-[class*="stat-card"]:hover {
-  box-shadow: var(--shadow-md-soft);
+.admin-stat-card:hover {
   transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--admin-text) 22%, transparent);
 }
 
-.admin-stat-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 120px;
-  height: 120px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 0 0 0 100%;
-}
-
+/* O ícone vive no canto superior direito, do tamanho dos cartões do portal. */
 .admin-stat-card-icon {
-  width: 40px;
-  height: 40px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 0.6875rem;
+  background: color-mix(in srgb, var(--stat-tone, var(--admin-primary)) 10%, transparent);
+  color: var(--stat-tone, var(--admin-primary));
+  display: grid;
+  place-items: center;
+  grid-area: 1 / 2 / 2 / 3;
+  justify-self: end;
+  align-self: start;
+  margin: 0;
 }
 
 .admin-stat-card-icon svg {
-  width: 24px;
-  height: 24px;
+  width: 1.1875rem;
+  height: 1.1875rem;
 }
 
-.admin-stat-card-value {
-  font-size: 40px;
-  font-weight: 700;
-  margin-bottom: 4px;
+/* O invólucro do texto dissolve-se: rótulo e número passam a ser linhas
+   do próprio cartão, para o rótulo ficar POR CIMA do número (como no
+   portal) sem mexer no JSX de cada página. */
+.admin-stat-card > div:last-child:not([class]) {
+  display: contents;
 }
 
-.admin-stat-card-label {
-  font-size: 11px;
+.admin-stat-card-label,
+.admin-stat-label {
+  grid-area: 1 / 1 / 2 / 2;
+  align-self: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 1;
+  margin: 0;
+  color: var(--admin-text-muted);
+}
+
+.admin-stat-card-value,
+.admin-stat-value {
+  grid-area: 2 / 1 / 3 / -1;
+  font-size: 1.375rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  opacity: 0.9;
-  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--admin-text);
 }
 
 /* Stats Grid - 4 columns */
@@ -358,13 +376,15 @@ body {
   }
 }
 
-/* Analytics Card */
+/* Analytics Card — ocupa o cartão inteiro, sem ícone ao lado. */
 .admin-analytics-card {
+  grid-area: 1 / 1 / -1 / -1;
   display: flex;
   flex-direction: column;
   gap: 12px;
   aspect-ratio: auto;
   overflow: visible;
+  min-width: 0;
 }
 
 .admin-analytics-header {
@@ -380,9 +400,11 @@ body {
 .admin-analytics-filters {
   display: flex;
   gap: 4px;
-  background: rgba(0, 0, 0, 0.08);
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
   border-radius: 8px;
   padding: 3px;
+  flex-wrap: wrap;
 }
 
 .admin-analytics-filter {
@@ -391,21 +413,22 @@ body {
   border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans, inherit);
   cursor: pointer;
   background: transparent;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--admin-text-muted);
   transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .admin-analytics-filter:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--admin-text);
+  background: var(--admin-card-bg);
 }
 
 .admin-analytics-filter.active {
-  background: rgba(255, 255, 255, 0.25);
-  color: white;
+  background: var(--admin-card-bg);
+  color: var(--admin-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .admin-analytics-list {
@@ -420,7 +443,7 @@ body {
   align-items: center;
   gap: 10px;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--admin-border);
 }
 
 .admin-analytics-item:last-child {
@@ -431,7 +454,8 @@ body {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--admin-bg);
+  color: var(--admin-text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -444,6 +468,7 @@ body {
   flex: 1;
   font-size: 13px;
   font-weight: 500;
+  color: var(--admin-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -453,6 +478,7 @@ body {
 .admin-analytics-value {
   font-size: 13px;
   font-weight: 700;
+  color: var(--admin-text);
   flex-shrink: 0;
 }
 
@@ -487,14 +513,14 @@ body {
   height: 12px;
 }
 
-/* Gradient Variants — higher specificity to override any base card bg */
-.admin-stat-card.stat-green { background: linear-gradient(135deg, var(--stat-green) 0%, var(--stat-green-light) 100%); }
-.admin-stat-card.stat-purple { background: linear-gradient(135deg, var(--stat-purple) 0%, var(--stat-purple-light) 100%); }
-.admin-stat-card.stat-orange { background: linear-gradient(135deg, var(--stat-orange) 0%, var(--stat-orange-light) 100%); }
-.admin-stat-card.stat-blue { background: linear-gradient(135deg, var(--stat-blue) 0%, var(--stat-blue-light) 100%); }
-.admin-stat-card.stat-black { background: linear-gradient(135deg, var(--stat-black) 0%, var(--stat-black-light) 100%); }
-.admin-stat-card.stat-pink { background: linear-gradient(135deg, var(--stat-pink) 0%, var(--stat-pink-light) 100%); }
-.admin-stat-card.stat-cyan { background: linear-gradient(135deg, var(--stat-cyan) 0%, var(--stat-cyan-light) 100%); }
+/* Tons do ícone — o cartão é sempre papel; só o ícone muda de cor. */
+.admin-stat-card.stat-green { --stat-tone: var(--stat-green); }
+.admin-stat-card.stat-purple { --stat-tone: var(--stat-purple); }
+.admin-stat-card.stat-orange { --stat-tone: var(--stat-orange); }
+.admin-stat-card.stat-blue { --stat-tone: var(--stat-blue); }
+.admin-stat-card.stat-black { --stat-tone: var(--stat-black); }
+.admin-stat-card.stat-pink { --stat-tone: var(--stat-pink); }
+.admin-stat-card.stat-cyan { --stat-tone: var(--stat-cyan); }
 
 /* Dashboard Layout - Stats + Activity */
 .admin-dashboard-layout {
@@ -1033,7 +1059,7 @@ body {
   left: 0;
   top: 0;
   bottom: 0;
-  width: 280px;
+  width: 300px;
   /* Sidebar estrutural: verde-preto fixo nos dois temas, como na gestão. */
   background: var(--admin-primary-deep);
   color: white;
@@ -1046,41 +1072,38 @@ body {
 }
 
 .admin-sidebar-header {
-  padding: 24px 20px;
+  padding: 20px 16px 18px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .admin-sidebar-logo {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
+  align-items: flex-start;
+  gap: 10px;
 }
 
+/* Logo pequeno, como na gestão — o nome já vive no próprio logótipo, por
+   isso não se repete em texto ao lado. */
 .admin-sidebar-logo img {
-  width: 80%;
-  max-width: 200px;
-  height: auto;
-}
-
-.admin-sidebar-logo h1 {
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0;
-  color: white;
+  width: auto;
+  max-width: 150px;
+  height: 32px;
 }
 
 .admin-sidebar-subtitle {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
-  margin: 2px 0 0 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  margin: 0;
 }
 
 .admin-nav-vertical {
   flex: 1;
   min-height: 0; /* permite que o flex encolha e o overflow funcione */
-  padding: 16px 0;
+  padding: 16px 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1107,12 +1130,14 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 20px;
+  padding: 10px 12px;
   color: rgba(255, 255, 255, 0.8);
   text-decoration: none;
   transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-  border-radius: 8px;
-  margin: 0 8px;
+  /* Filete esquerdo recto, como na gestão: só o canto direito é redondo. */
+  border-left: 2px solid transparent;
+  border-radius: 0 8px 8px 0;
+  margin: 0;
   font-size: 14px;
   font-weight: 500;
 }
@@ -1124,7 +1149,7 @@ body {
 
 .admin-nav-vertical a.active {
   background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 2px 0 0 var(--admin-accent);
+  border-left-color: var(--admin-accent);
   color: white;
 }
 
@@ -1187,7 +1212,7 @@ body {
   justify-content: center;
   width: 28px;
   height: 28px;
-  margin: 0 12px 0 0;
+  margin: 0 4px 0 0;
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -1213,14 +1238,16 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: 0 8px 4px;
-  padding-left: 18px;
+  margin: 0 0 4px;
+  padding-left: 21px;
   border-left: 2px solid rgba(255, 255, 255, 0.15);
 }
 
 .admin-nav-submenu a {
   font-size: 13px;
   padding: 8px 12px;
+  border-left: none;
+  border-radius: 8px;
   margin: 0;
 }
 

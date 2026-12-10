@@ -9,6 +9,7 @@ import {
 } from '@/lib/actions/classes'
 import AdminPagination from './AdminPagination'
 import ClassForm from './ClassForm'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 const PAGE_SIZE = 25
 
@@ -104,7 +105,7 @@ export default function ClassesAdminPage({ lang, initialClasses, currentUserRole
           {visible.length === 0 ? (
             <p className="admin-table-empty">Sem classes com os filtros atuais.</p>
           ) : (
-            <div className="admin-table-wrapper">
+            <div className="admin-table-wrapper admin-desktop-only">
               <table className="admin-table">
                 <thead>
                   <tr>
@@ -145,6 +146,55 @@ export default function ClassesAdminPage({ lang, initialClasses, currentUserRole
                 </tbody>
               </table>
             </div>
+          )}
+
+          {visible.length > 0 && (
+            <MobileCards label="Lista de classes terapêuticas">
+              {visible.map((c) => (
+                <MobileCard key={c.id}>
+                  <MobileCardHead
+                    title={c.name_pt}
+                    meta={c.name_en || null}
+                    status={statusBadge(c.is_archived ? null : c.status)}
+                  />
+                  <MobileStats
+                    items={[
+                      { label: 'ATC', value: c.atc_prefix || '—' },
+                      { label: 'Fármacos', value: c.drugCount ?? 0 },
+                    ]}
+                  />
+                  <div className="admin-mcard-actions">
+                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openPanel(c)}>
+                      Editar
+                    </button>
+                    <MobileMenu>
+                      {!c.is_archived ? (
+                        <button type="button" onClick={() => run(() => archiveClass(c.id), 'Arquivada.')}>
+                          Arquivar
+                        </button>
+                      ) : (
+                        isSuper && (
+                          <button type="button" onClick={() => run(() => restoreClass(c.id), 'Restaurada.')}>
+                            Restaurar
+                          </button>
+                        )
+                      )}
+                      {isSuper && (
+                        <button
+                          type="button"
+                          className="admin-mmenu-danger"
+                          onClick={() => {
+                            if (window.confirm(`Eliminar "${c.name_pt}"? Os fármacos ficarão sem classe.`)) run(() => deleteClass(c.id), 'Eliminada.')
+                          }}
+                        >
+                          Eliminar
+                        </button>
+                      )}
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              ))}
+            </MobileCards>
           )}
           <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
         </div>

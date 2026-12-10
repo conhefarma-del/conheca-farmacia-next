@@ -13,6 +13,7 @@ import {
 } from '@/lib/actions/scientific'
 import ConfirmModal from '@/components/admin/ConfirmModal'
 import AdminPagination from '@/components/admin/AdminPagination'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 const PAGE_SIZE = 10
 
@@ -166,7 +167,7 @@ export default function ScientificAdminListPage({
             Nenhum artigo científico encontrado
           </p>
         ) : (
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
             <table className="admin-table">
               <thead>
                 <tr>
@@ -257,6 +258,91 @@ export default function ScientificAdminListPage({
               </tbody>
             </table>
           </div>
+        )}
+
+        {/* Telemóvel: uma ficha por artigo, com o DOI por baixo do título. */}
+        {pageArticles.length > 0 && (
+          <MobileCards label="Lista de artigos científicos">
+            {pageArticles.map((article) => {
+              const cat = article.categoryId ? catById.get(article.categoryId) : null
+              return (
+                <MobileCard key={article.id}>
+                  <MobileCardHead
+                    title={escapeHtml(article.title)}
+                    meta={escapeHtml(article.doi || 'sem DOI')}
+                    status={
+                      <>
+                        <button
+                          type="button"
+                          className={`admin-status-badge ${article.status === 'published' ? 'admin-status-published' : 'admin-status-draft'}`}
+                          style={{ border: 'none', cursor: 'pointer' }}
+                          onClick={() => handleToggleStatus(article.id, article.status)}
+                          disabled={actionLoading === `status-${article.id}`}
+                        >
+                          {article.status === 'published' ? 'Publicado' : 'Rascunho'}
+                        </button>
+                        {article.is_archived && (
+                          <span className="admin-badge admin-badge-archived">Arquivado</span>
+                        )}
+                      </>
+                    }
+                  />
+
+                  <MobileStats
+                    items={[
+                      { label: 'Categoria', value: cat ? escapeHtml(cat.name) : '—' },
+                      { label: 'Data', value: formatDate(article.publishedAt) },
+                    ]}
+                  />
+
+                  <div className="admin-mcard-actions">
+                    <Link href={`/${lang}/admin/cientificos/${article.id}`} className="admin-mbtn admin-mbtn-primary">
+                      <Pencil size={14} /> Editar
+                    </Link>
+                    <MobileMenu>
+                      {!article.is_archived ? (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmAction({ type: 'archive', id: article.id, title: article.title })}
+                        >
+                          <Archive size={14} /> Arquivar
+                        </button>
+                      ) : (
+                        currentUserRole === 'superadmin' && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              setActionLoading(`restore-${article.id}`)
+                              try {
+                                const result = await restoreScientificArticle(article.id)
+                                if (!result.success) alert(result.error)
+                                else router.refresh()
+                              } catch {
+                                alert('Erro ao restaurar artigo.')
+                              } finally {
+                                setActionLoading(null)
+                              }
+                            }}
+                          >
+                            <ArchiveRestore size={14} /> Restaurar
+                          </button>
+                        )
+                      )}
+                      {currentUserRole === 'superadmin' && (
+                        <button
+                          type="button"
+                          className="admin-mmenu-danger"
+                          onClick={() => setConfirmAction({ type: 'delete', id: article.id, title: article.title })}
+                        >
+                          <Trash2 size={14} /> Eliminar
+                        </button>
+                      )}
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              )
+            })}
+          </MobileCards>
         )}
 
         <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />

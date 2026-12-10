@@ -9,6 +9,7 @@ import {
   archiveFlashcardDeck,
 } from '@/lib/actions/flashcards'
 import ConfirmModal from '@/components/admin/ConfirmModal'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 /**
  * FlashcardsListPage — listagem admin dos decks de flashcards.
@@ -90,7 +91,7 @@ export default function FlashcardsListPage({ decks = [], stats, currentUserRole 
       {decks.length === 0 ? (
         <div className="admin-empty-state">Sem decks ainda. Cria o primeiro deck de flashcards.</div>
       ) : (
-        <div className="admin-table-wrap">
+        <div className="admin-table-wrap admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr>
@@ -155,6 +156,54 @@ export default function FlashcardsListPage({ decks = [], stats, currentUserRole 
             </tbody>
           </table>
         </div>
+      )}
+
+      {/* Telemóvel: um ficha por deck, com o ATC por baixo do nome. */}
+      {decks.length > 0 && (
+        <MobileCards label="Lista de decks">
+          {decks.map((deck) => (
+            <MobileCard key={deck.id}>
+              <MobileCardHead
+                title={deck.name_pt}
+                meta={deck.atc_prefix || null}
+                status={
+                  <>
+                    <span className={`admin-badge ${deck.status === 'published' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
+                      {deck.status === 'published' ? 'Publicado' : 'Rascunho'}
+                    </span>
+                    {deck.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
+                  </>
+                }
+              />
+              <MobileStats items={[{ label: 'Cartões', value: `${deck.publishedCount}/${deck.cardCount}` }]} />
+              <div className="admin-mcard-actions">
+                <Link href={`/pt/admin/flashcards/decks/${deck.id}`} className="admin-mbtn admin-mbtn-primary">
+                  <Pencil size={14} /> Editar
+                </Link>
+                <MobileMenu>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleArchive(deck.id, deck.is_archived)}
+                  >
+                    {deck.is_archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
+                    {deck.is_archived ? 'Restaurar' : 'Arquivar'}
+                  </button>
+                  {isSuper && (
+                    <button
+                      type="button"
+                      className="admin-mmenu-danger"
+                      disabled={busy}
+                      onClick={() => setConfirmDelete(deck)}
+                    >
+                      <Trash2 size={14} /> Eliminar
+                    </button>
+                  )}
+                </MobileMenu>
+              </div>
+            </MobileCard>
+          ))}
+        </MobileCards>
       )}
 
       {!isSuper && (

@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Save, Trash2, RotateCcw, CheckCircle, XCircle, Edit3 } from 'lucide-react'
 import { createFAQTab, archiveFAQTab, restoreFAQTab, getFAQQuestions, createFAQQuestion, updateFAQQuestion, archiveFAQQuestion, restoreFAQQuestion } from '@/lib/actions/legalContent'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileDetails, MobileMenu } from '@/components/admin/AdminMobileList'
 
 export default function FAQAdminPage({ lang, initialTabs, currentUserRole }) {
   const router = useRouter()
@@ -230,7 +231,7 @@ export default function FAQAdminPage({ lang, initialTabs, currentUserRole }) {
         <div className="admin-card-body">
           {/* Wrapper com scroll horizontal: em mobile a tabela é mais larga que
               o container e sem overflow-x transbordaria a página (overflow). */}
-          <div className="admin-table-wrapper">
+          <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr>
@@ -286,6 +287,49 @@ export default function FAQAdminPage({ lang, initialTabs, currentUserRole }) {
             </tbody>
           </table>
           </div>
+
+          {tabs.length > 0 && (
+            <MobileCards label="Lista de separadores">
+              {tabs.map((tab) => (
+                <MobileCard key={tab.id}>
+                  <MobileCardHead
+                    title={tab.label_pt}
+                    meta={tab.slug}
+                    status={
+                      tab.is_archived ? <span className="admin-badge admin-badge-danger">Arquivado</span> : null
+                    }
+                  />
+                  <MobileStats
+                    items={[
+                      { label: 'EN', value: tab.label_en || '—' },
+                      { label: 'Ordem', value: tab.sort_order },
+                    ]}
+                  />
+                  <div className="admin-mcard-actions">
+                    <button
+                      type="button"
+                      className="admin-mbtn admin-mbtn-primary"
+                      onClick={() => handleSelectTab(tab.id)}
+                    >
+                      <CheckCircle size={14} /> Perguntas
+                    </button>
+                    <MobileMenu>
+                      {currentUserRole === 'superadmin' && tab.is_archived && (
+                        <button type="button" onClick={() => handleRestoreTab(tab.id)}>
+                          <RotateCcw size={14} /> Restaurar
+                        </button>
+                      )}
+                      {!tab.is_archived && (
+                        <button type="button" className="admin-mmenu-danger" onClick={() => handleArchiveTab(tab.id)}>
+                          <Trash2 size={14} /> Arquivar
+                        </button>
+                      )}
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              ))}
+            </MobileCards>
+          )}
         </div>
       </div>
 
@@ -306,7 +350,7 @@ export default function FAQAdminPage({ lang, initialTabs, currentUserRole }) {
           ) : questions.length === 0 ? (
             <p className="admin-table-empty">Nenhuma pergunta neste separador.</p>
           ) : (
-            <div className="admin-table-wrapper">
+            <div className="admin-table-wrapper admin-desktop-only">
             <table className="admin-table">
               <thead>
                 <tr>
@@ -375,6 +419,65 @@ export default function FAQAdminPage({ lang, initialTabs, currentUserRole }) {
               </tbody>
             </table>
             </div>
+          )}
+
+          {questions.length > 0 && (
+            <MobileCards label="Lista de perguntas">
+              {questions.map((q) => (
+                <MobileCard key={q.id}>
+                  <MobileCardHead
+                    title={q.question_pt}
+                    status={
+                      <>
+                        <span className={`admin-badge ${q.pending ? 'admin-badge-warning' : 'admin-badge-success'}`}>
+                          {q.pending ? 'Pendente' : 'Publicado'}
+                        </span>
+                        {q.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
+                      </>
+                    }
+                  />
+                  <MobileDetails label="Resposta">
+                    <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--admin-text)' }}>
+                      {q.answer_pt || 'vazio'}
+                    </p>
+                  </MobileDetails>
+                  <div className="admin-mcard-actions">
+                    <button
+                      type="button"
+                      className="admin-mbtn admin-mbtn-primary"
+                      onClick={() => openEditPanel(q)}
+                    >
+                      <Edit3 size={14} /> Editar
+                    </button>
+                    <MobileMenu>
+                      <button type="button" onClick={() => handleTogglePending(q)}>
+                        {q.pending ? 'Publicar' : 'Marcar pendente'}
+                      </button>
+                      {currentUserRole === 'superadmin' && q.is_archived && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await restoreFAQQuestion(q.id)
+                            handleSelectTab(selectedTabId)
+                          }}
+                        >
+                          <RotateCcw size={14} /> Restaurar
+                        </button>
+                      )}
+                      {!q.is_archived && (
+                        <button
+                          type="button"
+                          className="admin-mmenu-danger"
+                          onClick={() => handleArchiveQuestion(q.id)}
+                        >
+                          <Trash2 size={14} /> Arquivar
+                        </button>
+                      )}
+                    </MobileMenu>
+                  </div>
+                </MobileCard>
+              ))}
+            </MobileCards>
           )}
         </div>
       </div>

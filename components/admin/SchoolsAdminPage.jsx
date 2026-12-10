@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react'
 import { Pencil, Trash2, Plus, Archive, ArchiveRestore } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
 import { getAllSchoolsAdmin, createSchool, updateSchool, archiveSchool, restoreSchool, deleteSchool } from '@/lib/actions/competition'
+import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
 export default function SchoolsAdminPage({ initialSchools = [], currentUserRole }) {
   const [schools, setSchools] = useState(initialSchools)
@@ -100,7 +101,7 @@ export default function SchoolsAdminPage({ initialSchools = [], currentUserRole 
           </form>
         )}
 
-        <div className="admin-table-wrapper">
+        <div className="admin-table-wrapper admin-desktop-only">
           <table className="admin-table">
             <thead>
               <tr><th>Nome</th><th>Slug</th><th>Localização</th><th>Estado</th><th>Ações</th></tr>
@@ -138,6 +139,59 @@ export default function SchoolsAdminPage({ initialSchools = [], currentUserRole 
             </tbody>
           </table>
         </div>
+
+        {schools.length === 0 && (
+          <p className="admin-table-empty admin-mobile-only">Nenhuma escola registada</p>
+        )}
+
+        {schools.length > 0 && (
+          <MobileCards label="Lista de escolas">
+            {schools.map((s) => (
+              <MobileCard key={s.id}>
+                <MobileCardHead
+                  title={escapeHtml(s.name)}
+                  meta={s.slug}
+                  status={
+                    <>
+                      <span className={`admin-badge ${s.status === 'published' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
+                        {s.status === 'published' ? 'Publicado' : 'Rascunho'}
+                      </span>
+                      {s.is_archived && <span className="admin-badge admin-badge-archived">Arquivado</span>}
+                    </>
+                  }
+                />
+                <MobileStats items={[{ label: 'Localização', value: escapeHtml(s.location || '—') }]} />
+                <div className="admin-mcard-actions">
+                  <button
+                    type="button"
+                    className="admin-mbtn admin-mbtn-primary"
+                    onClick={() => { setEditing(s); setShowForm(true) }}
+                  >
+                    Editar
+                  </button>
+                  <MobileMenu>
+                    {!s.is_archived ? (
+                      <button type="button" onClick={() => handleArchive(s.id)}>Arquivar</button>
+                    ) : (
+                      isSuper && (
+                        <button type="button" onClick={() => handleRestore(s.id)}>Restaurar</button>
+                      )
+                    )}
+                    {isSuper && (
+                      <button
+                        type="button"
+                        className="admin-mmenu-danger"
+                        onClick={() => handleDelete(s.id, s.name)}
+                      >
+                        Eliminar
+                      </button>
+                    )}
+                  </MobileMenu>
+                </div>
+              </MobileCard>
+            ))}
+          </MobileCards>
+        )}
       </div>
     </div>
   )
