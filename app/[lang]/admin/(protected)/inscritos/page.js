@@ -1,4 +1,4 @@
-import { getInscricoesAdmin, getAllEventsForFilter } from '@/lib/actions/lists'
+import { getInscricoesAdmin, getAllEventsForFilter, getInscricoesResumo } from '@/lib/actions/lists'
 import { getCurrentRole } from '@/lib/actions/content'
 import InscritosListPage from '@/components/admin/InscritosListPage'
 
@@ -13,11 +13,17 @@ export default async function InscritosPage({ params, searchParams }) {
   const page = Math.max(1, Number.parseInt(sp.page || '1', 10) || 1)
   const q = typeof sp.q === 'string' ? sp.q : ''
   const eventoId = typeof sp.evento === 'string' ? sp.evento : ''
+  // Filtro por estado: vazio = todas. A whitelist evita mandar lixo à query.
+  const estado =
+    typeof sp.estado === 'string' && ['confirmada', 'lista_espera', 'cancelada'].includes(sp.estado)
+      ? sp.estado
+      : ''
 
-  const [{ rows, total }, eventos, currentUserRole] = await Promise.all([
-    getInscricoesAdmin({ page, pageSize: PAGE_SIZE, q, eventoId }),
+  const [{ rows, total }, eventos, currentUserRole, resumo] = await Promise.all([
+    getInscricoesAdmin({ page, pageSize: PAGE_SIZE, q, eventoId, estado }),
     getAllEventsForFilter(),
     getCurrentRole(),
+    getInscricoesResumo(eventoId),
   ])
 
   return (
@@ -29,7 +35,9 @@ export default async function InscritosPage({ params, searchParams }) {
       pageSize={PAGE_SIZE}
       busca={q}
       filtroEvento={eventoId}
+      filtroEstado={estado}
       eventos={eventos}
+      resumo={resumo}
       currentUserRole={currentUserRole}
     />
   )

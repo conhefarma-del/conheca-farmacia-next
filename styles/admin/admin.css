@@ -2175,6 +2175,16 @@ select.admin-input {
   margin-bottom: 16px;
 }
 
+/* Success message — usado pelos avisos de envio de email. */
+.admin-success-message {
+  background: var(--admin-success-bg);
+  color: var(--admin-success);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
 /* Hint text */
 .admin-hint {
   font-size: 13px;

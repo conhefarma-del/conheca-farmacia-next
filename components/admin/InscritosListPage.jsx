@@ -7,9 +7,31 @@ import {
   cancelarInscricaoAdmin,
   emitirCertificado,
 } from '@/lib/actions/content'
+import { pedirConfirmacaoPresenca, definirPresencaAdmin } from '@/lib/actions/inscricoes-rsvp'
 import ComprovativoModal from '@/components/admin/ComprovativoModal'
 import CertificadoParticipacao from '@/components/admin/CertificadoParticipacao'
 import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
+
+/** Pill de «lista de espera» — distinta do amarelo de menor e do cinza de cancelada. */
+const BADGE_ESPERA = {
+  display: 'inline-block',
+  padding: '1px 8px',
+  borderRadius: 10,
+  background: '#eef2ff',
+  color: '#3730a3',
+  border: '1px solid #c7d2fe',
+  fontSize: 11,
+  fontWeight: 700,
+  lineHeight: '16px',
+  whiteSpace: 'nowrap',
+}
+
+/** Resposta ao pedido de confirmação — separada de «compareceu». */
+const PRESENCA_LABEL = {
+  pendente: 'Pendente',
+  confirmou: 'Confirmou',
+  nao_vai: 'Não vai',
+}
 
 export default function InscritosListPage({
   lang,
@@ -21,6 +43,8 @@ export default function InscritosListPage({
   pageSize = 25,
   busca = '',
   filtroEvento = '',
+  filtroEstado = '',
+  resumo = null,
 }) {
   const router = useRouter()
 
@@ -31,6 +55,8 @@ export default function InscritosListPage({
   const [certificadoLoading, setCertificadoLoading] = useState(null)
   const [loadingId, setLoadingId] = useState(null)
   const [cancelandoId, setCancelandoId] = useState(null)
+  const [enviando, setEnviando] = useState(false)
+  const [aviso, setAviso] = useState(null)
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const inicio = total === 0 ? 0 : (page - 1) * pageSize + 1
@@ -41,9 +67,11 @@ export default function InscritosListPage({
     const params = new URLSearchParams()
     const q = next.q !== undefined ? next.q : termo
     const evento = next.evento !== undefined ? next.evento : filtroEvento
+    const estado = next.estado !== undefined ? next.estado : filtroEstado
     const p = next.page !== undefined ? next.page : 1
     if (q) params.set('q', q)
     if (evento) params.set('evento', evento)
+    if (estado) params.set('estado', estado)
     if (p > 1) params.set('page', String(p))
     const qs = params.toString()
     router.push(`/${lang}/admin/inscritos${qs ? `?${qs}` : ''}`)
@@ -58,8 +86,18 @@ export default function InscritosListPage({
     return !!inscricao.compareceu
   }
 
+  // Mesmo padrão para o RSVP: o select responde antes do servidor confirmar.
+  const [localPresenca, setLocalPresenca] = useState({})
+  const [presencaLoadingId, setPresencaLoadingId] = useState(null)
+
+  const getPresenca = (inscricao) => {
+    if (inscricao.id in localPresenca) return localPresenca[inscricao.id]
+    return inscricao.presenca_estado || 'pendente'
+  }
+
   const inscricaoSel = inscricoes.find((i) => i.id === comprovativoId)
   const eventoSel = eventos.find((e) => e.id === inscricaoSel?.evento_id)
+  const eventoFiltro = eventos.find((e) => e.id === filtroEvento)
 
   const certInscricao = certificado
     ? inscricoes.find((i) => i.id === certificado.id)
@@ -91,6 +129,71 @@ export default function InscritosListPage({
       router.refresh()
     }
     setCancelandoId(null)
+  }
+
+  async function enviarPedidoConfirmacao() {
+    if (!filtroEvento) return
+    const total = resumo?.confirmadas ?? 0
+    if (total === 0) {
+      setErro('Não há inscrições confirmadas neste evento.')
+      return
+    }
+
+    const confirmar = window.confirm(
+      `Enviar o pedido de confirmação de presença a ${total} ${total === 1 ? 'inscrito' : 'inscritos'}?`
+    )
+    if (!confirmar) return
+
+    setErro(null)
+    setAviso(null)
+    setEnviando(true)
+    const result = await pedirConfirmacaoPresenca(filtroEvento)
+    if (!result?.success) {
+      setErro(result?.error || 'Não foi possível enviar o pedido de confirmação.')
+    } else {
+      setAviso(
+        `${result.sent} ${result.sent === 1 ? 'email enviado' : 'emails enviados'}` +
+          (result.failed > 0 ? ` · ${result.failed} falharam` : '') +
+          '.'
+      )
+      router.refresh()
+    }
+    setEnviando(false)
+  }
+
+  /**
+   * Marca a resposta do inscrito no painel. «Não vai» passa pelo cancelamento
+   * na RPC e liberta a vaga, por isso pede confirmação antes de enviar.
+   */
+  async function alterarPresenca(inscricao, novoEstado) {
+    const anterior = getPresenca(inscricao)
+    if (novoEstado === anterior) return
+
+    if (novoEstado === 'nao_vai') {
+      const confirmar = window.confirm(
+        `Marcar ${inscricao.nome} como «não vai»? A inscrição é cancelada e a vaga passa para a lista de espera.`
+      )
+      if (!confirmar) return
+    }
+
+    setErro(null)
+    setAviso(null)
+    setPresencaLoadingId(inscricao.id)
+    setLocalPresenca((prev) => ({ ...prev, [inscricao.id]: novoEstado }))
+
+    const resultado = await definirPresencaAdmin(inscricao.id, novoEstado)
+    if (!resultado?.success) {
+      setLocalPresenca((prev) => ({ ...prev, [inscricao.id]: anterior }))
+      setErro(resultado?.error || 'Erro ao actualizar a presença.')
+    } else {
+      if (resultado.promovidos > 0) {
+        setAviso(
+          `${resultado.promovidos} ${resultado.promovidos === 1 ? 'pessoa promovida' : 'pessoas promovidas'} da lista de espera.`
+        )
+      }
+      router.refresh()
+    }
+    setPresencaLoadingId(null)
   }
 
   function onToggleCompareceu(id, novoValor) {
@@ -154,6 +257,18 @@ export default function InscritosListPage({
             </option>
           ))}
         </select>
+        <select
+          value={filtroEstado}
+          onChange={(e) => navegar({ estado: e.target.value, page: 1 })}
+          className="admin-input"
+          style={{ maxWidth: 220 }}
+          aria-label="Filtrar por estado"
+        >
+          <option value="">Todos os estados</option>
+          <option value="confirmada">Confirmadas</option>
+          <option value="lista_espera">Lista de espera</option>
+          <option value="cancelada">Canceladas</option>
+        </select>
         <form
           onSubmit={(e) => { e.preventDefault(); navegar({ q: termo, page: 1 }) }}
           style={{ display: 'flex', gap: 8 }}
@@ -177,6 +292,19 @@ export default function InscritosListPage({
         >
           Exportar CSV
         </a>
+        <button
+          type="button"
+          className="admin-btn admin-btn-primary"
+          disabled={!filtroEvento || enviando || (resumo?.confirmadas ?? 0) === 0}
+          title={
+            filtroEvento
+              ? 'Enviar o pedido de confirmação de presença aos inscritos confirmados'
+              : 'Escolha primeiro um evento'
+          }
+          onClick={enviarPedidoConfirmacao}
+        >
+          {enviando ? 'A enviar…' : 'Pedir confirmação de presença'}
+        </button>
       </div>
 
       {erro && (
@@ -185,6 +313,61 @@ export default function InscritosListPage({
           style={{ display: 'block', marginBottom: 16 }}
         >
           {erro}
+        </div>
+      )}
+
+      {aviso && (
+        <div
+          className="admin-success-message"
+          style={{ display: 'block', marginBottom: 16 }}
+        >
+          {aviso}
+        </div>
+      )}
+
+      {/* Resumo do evento escolhido: o botão acima só faz sentido com estes
+          números à vista (quem recebe, quem está à espera, vagas livres). */}
+      {filtroEvento && resumo && (
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 8,
+            marginBottom: 16,
+            fontSize: 13,
+            color: 'var(--admin-text-muted)',
+          }}
+        >
+          <span>{resumo.confirmadas} inscrições confirmadas</span>
+          <span aria-hidden="true">·</span>
+          <span>{resumo.lista_espera} em lista de espera</span>
+          <span aria-hidden="true">·</span>
+          <span>{resumo.canceladas} canceladas</span>
+          {typeof eventoFiltro?.capacity === 'number' && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                {Math.max(0, eventoFiltro.capacity - resumo.confirmadas)} lugares livres
+              </span>
+            </>
+          )}
+          {resumo.rsvp_enviados > 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{resumo.rsvp_enviados} já receberam o pedido</span>
+            </>
+          )}
+          {/* As respostas aparecem assim que existam — o admin também pode
+              marcá-las à mão, sem ter enviado o pedido por email. */}
+          {(resumo.rsvp_enviados > 0 ||
+            resumo.presencas_confirmadas + resumo.presencas_nao_vai > 0) && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{resumo.presencas_confirmadas} confirmaram presença</span>
+              <span aria-hidden="true">·</span>
+              <span>{resumo.presencas_nao_vai} não vão</span>
+            </>
+          )}
         </div>
       )}
 
@@ -198,26 +381,41 @@ export default function InscritosListPage({
               <th>Evento</th>
               <th>Data inscrição</th>
               <th>Compareceu</th>
+              <th>Presença</th>
               <th>Ações</th>
             </tr>
           </thead>
           <tbody>
             {inscricoes.length === 0 && (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: 32, color: '#888' }}>
+                <td colSpan={7} style={{ textAlign: 'center', padding: 32, color: '#888' }}>
                   Nenhuma inscrição encontrada.
                 </td>
               </tr>
             )}
-            {inscricoes.map((i) => {
+            {inscricoes.map((i, index) => {
               const compareceu = getCompareceu(i)
               const isPending = loadingId === i.id
+              const posicao = (page - 1) * pageSize + index + 1
 
               return (
                 <tr key={i.id}>
                   <td>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      {filtroEstado === 'lista_espera' && (
+                        <span
+                          style={{ color: 'var(--admin-text-muted)', fontVariantNumeric: 'tabular-nums' }}
+                          title="Posição na lista de espera"
+                        >
+                          {posicao}.
+                        </span>
+                      )}
                       {i.nome}
+                      {i.status === 'lista_espera' && (
+                        <span style={BADGE_ESPERA} title="À espera de uma vaga">
+                          Lista de espera
+                        </span>
+                      )}
                       {i.status === 'cancelada' && (
                         <span
                           title="Inscrição cancelada"
@@ -310,6 +508,34 @@ export default function InscritosListPage({
                     </div>
                   </td>
                   <td>
+                    {i.status === 'confirmada' ? (
+                      <select
+                        className="admin-input"
+                        style={{ fontSize: 13, padding: '4px 8px', maxWidth: 130 }}
+                        value={getPresenca(i)}
+                        disabled={presencaLoadingId === i.id}
+                        aria-label={`Presença de ${i.nome}`}
+                        title="Resposta ao pedido de confirmação (separado de compareceu)"
+                        onChange={(e) => alterarPresenca(i, e.target.value)}
+                      >
+                        <option value="pendente">Pendente</option>
+                        <option value="confirmou">Confirmou</option>
+                        <option value="nao_vai">Não vai</option>
+                      </select>
+                    ) : (
+                      <span
+                        style={{ color: 'var(--admin-text-muted, #9ca3af)' }}
+                        title={
+                          i.status === 'lista_espera'
+                            ? 'Na lista de espera — ainda sem vaga para confirmar'
+                            : 'Inscrição cancelada'
+                        }
+                      >
+                        —
+                      </span>
+                    )}
+                  </td>
+                  <td>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button
                         type="button"
@@ -363,17 +589,23 @@ export default function InscritosListPage({
           certificado e cancelamento atrás do menu «…». */}
       {inscricoes.length > 0 && (
         <MobileCards label="Lista de inscritos">
-          {inscricoes.map((i) => {
+          {inscricoes.map((i, index) => {
             const compareceu = getCompareceu(i)
             const isPending = loadingId === i.id
+            const posicao = (page - 1) * pageSize + index + 1
 
             return (
               <MobileCard key={i.id}>
                 <MobileCardHead
-                  title={i.nome}
+                  title={filtroEstado === 'lista_espera' ? `${posicao}. ${i.nome}` : i.nome}
                   meta={i.email}
                   status={
                     <>
+                      {i.status === 'lista_espera' && (
+                        <span style={BADGE_ESPERA} title="À espera de uma vaga">
+                          Lista de espera
+                        </span>
+                      )}
                       {i.status === 'cancelada' && (
                         <span className="admin-badge admin-badge-archived">Cancelada</span>
                       )}
@@ -392,6 +624,13 @@ export default function InscritosListPage({
                       value: i.created_at
                         ? new Date(i.created_at).toLocaleDateString('pt-PT')
                         : '—',
+                    },
+                    {
+                      label: 'Presença',
+                      value:
+                        i.status === 'confirmada'
+                          ? PRESENCA_LABEL[getPresenca(i)] || 'Pendente'
+                          : '—',
                     },
                   ]}
                 />
@@ -414,6 +653,29 @@ export default function InscritosListPage({
                     Compareceu
                   </button>
                 </div>
+
+                {i.status === 'confirmada' && (
+                  <div style={{ marginTop: 8 }}>
+                    <label
+                      htmlFor={`presenca-${i.id}`}
+                      style={{ display: 'block', fontSize: 12, color: '#6b7280', marginBottom: 4 }}
+                    >
+                      Presença
+                    </label>
+                    <select
+                      id={`presenca-${i.id}`}
+                      className="admin-input"
+                      style={{ width: '100%', fontSize: 13, padding: '6px 8px' }}
+                      value={getPresenca(i)}
+                      disabled={presencaLoadingId === i.id}
+                      onChange={(e) => alterarPresenca(i, e.target.value)}
+                    >
+                      <option value="pendente">Pendente</option>
+                      <option value="confirmou">Confirmou</option>
+                      <option value="nao_vai">Não vai</option>
+                    </select>
+                  </div>
+                )}
 
                 <div className="admin-mcard-actions">
                   <button
