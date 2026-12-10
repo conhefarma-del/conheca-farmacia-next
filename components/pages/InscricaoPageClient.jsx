@@ -18,6 +18,7 @@ export default function InscricaoPageClient({
   eventTitle,
   capacity,
   initialInscriptionCount = 0,
+  registrationClosed = false,
   prefill = null,
 }) {
   const { t } = useContext(LangContext)
@@ -204,6 +205,38 @@ export default function InscricaoPageClient({
   const renderError = (name) => {
     if (!touched[name] || !errors[name]) return null
     return <p className="error-message visible">{errors[name]}</p>
+  }
+
+  // Inscrições fechadas no admin (registration_enabled = false): o servidor
+  // recusa com `registration_closed`, por isso não se mostra o formulário —
+  // mesmo painel do estado «sem evento».
+  if (registrationClosed) {
+    return (
+      <>
+        <nav id="breadcrumb" aria-label="Breadcrumb">
+          <Breadcrumb items={breadcrumbItems} />
+        </nav>
+        <section className="inscription-section bg-brand-bg-alt">
+          <div className="container-center">
+            <div className="inscription-container">
+              <div className="inscription-form-wrapper text-center">
+                <div className="error-icon">🔒</div>
+                <h2 className="error-title">{t('inscricao.closed_title')}</h2>
+                <p className="text-lg text-brand-deep/70 mt-4">
+                  {t('inscricao.closed_message')}
+                </p>
+                <a
+                  href={eventoSlug ? `/${lang}/eventos/${eventoSlug}` : `/${lang}/eventos`}
+                  className="btn btn-primary inscription-btn mt-8"
+                >
+                  {t('inscricao.closed_back')}
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </>
+    )
   }
 
   // No evento slug — show error

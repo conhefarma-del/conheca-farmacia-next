@@ -35,7 +35,7 @@ export default async function InscricaoPage({ params, searchParams }) {
       const supabase = await createClient()
       const { data } = await supabase
         .from('events')
-        .select('id, slug, title, capacity, is_archived, status')
+        .select('id, slug, title, capacity, is_archived, status, registration_enabled')
         .eq('id', eventoId)
         .eq('status', 'published')
         .eq('is_archived', false)
@@ -50,6 +50,13 @@ export default async function InscricaoPage({ params, searchParams }) {
       event = await getEventBySlug(evento, 'pt')
     } catch {}
   }
+
+  // Inscrições fechadas no admin: mostrar o aviso à entrada em vez de um
+  // formulário que o servidor recusa com `registration_closed`. O ramo do
+  // `?evento=<slug>` já traz o campo normalizado por getEventBySlug.
+  const registrationClosed =
+    event != null &&
+    (event.registration_enabled === false || event.registrationEnabled === false)
 
   // Resolve translated title for EN — UUID-stable via event_translations.
   // PT mantém o `event.title` directo.
@@ -100,6 +107,7 @@ export default async function InscricaoPage({ params, searchParams }) {
       eventTitle={eventTitle}
       capacity={event?.capacity || null}
       initialInscriptionCount={initialCount}
+      registrationClosed={registrationClosed}
       prefill={prefill}
     />
   )
