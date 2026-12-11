@@ -7,7 +7,6 @@ import { Pencil, Trash2, Plus, Search, Archive, ArchiveRestore, Calendar, CheckC
 import { escapeHtml } from '@/lib/security'
 import { deleteEvent, toggleEventStatus, toggleEventRegistration, archiveEvent, restoreEvent } from '@/lib/actions/content'
 import AnalyticsCard from '@/components/admin/AnalyticsCard'
-import { getTopEvents } from '@/lib/actions/lists'
 import ConfirmModal from '@/components/admin/ConfirmModal'
 import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
@@ -29,17 +28,23 @@ function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('pt-PT')
 }
 
+function formatNumber(value) {
+  return new Intl.NumberFormat('pt-PT').format(Number(value) || 0)
+}
+
+function formatDays(days) {
+  if (days === null || days === undefined) return '—'
+  if (days < 0) return 'Realizado'
+  if (days === 0) return 'Hoje'
+  if (days === 1) return 'Amanhã'
+  return `${days} dias`
+}
+
 const TYPE_LABELS = {
   online: 'Online',
   presencial: 'Presencial',
   hibrido: 'Híbrido',
 }
-
-const ANALYTICS_METRICS = [
-  { key: 'views', label: 'Visualizações' },
-  { key: 'fill', label: 'Lot.' },
-  { key: 'upcoming', label: 'Prox.' },
-]
 
 export default function EventosListPage({ events = [], stats, lang = 'pt', topEvents = [], currentUserRole }) {
   const router = useRouter()
@@ -146,10 +151,6 @@ export default function EventosListPage({ events = [], stats, lang = 'pt', topEv
     }
   }, [router])
 
-  const handleAnalyticsMetric = useCallback(async (metric) => {
-    return await getTopEvents(metric, 3)
-  }, [])
-
   const safeStats = stats || { total: 0, published: 0, drafts: 0 }
 
   return (
@@ -201,13 +202,25 @@ export default function EventosListPage({ events = [], stats, lang = 'pt', topEv
             </div>
           )}
         </div>
-        <AnalyticsCard
-          metrics={ANALYTICS_METRICS}
-          onMetricChange={handleAnalyticsMetric}
-          initialData={topEvents}
-          initialMetric="views"
-        />
       </div>
+
+      <AnalyticsCard
+        title="Eventos com mais procura"
+        subtitle="Publicados, por visitas"
+        rows={topEvents}
+        columns={[
+          { key: 'views', label: 'Vistas', render: (row) => formatNumber(row.view_count) },
+          {
+            key: 'fill',
+            label: 'Lotação',
+            render: (row) => row.lotacao === null
+              ? '—'
+              : <>{`${row.lotacao} %`}<small>{row.inscritos}/{row.capacity}</small></>,
+          },
+          { key: 'next', label: 'Faltam', render: (row) => formatDays(row.dias) },
+        ]}
+        emptyText="Sem eventos publicados com visitas."
+      />
 
       {/* Filters */}
       <div className="admin-list-filters" style={{ marginBottom: 16 }}>

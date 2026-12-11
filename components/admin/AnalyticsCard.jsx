@@ -1,99 +1,61 @@
-'use client'
-
-import { useState, useCallback } from 'react'
-import { escapeHtml } from '@/lib/security'
-
 /**
- * AnalyticsCard — Client Component
+ * AnalyticsCard — tabela larga de métricas (artigos e eventos)
  *
- * Card de analytics para list pages (top artigos/eventos/lives).
- * Filtros de métrica com toggle.
+ * Mostra as três métricas ao mesmo tempo, numa linha só, sem cliques nem
+ * estado. O cartão ocupa a largura toda e assenta por baixo da grelha de
+ * números.
  *
  * Props:
- *   - metrics: Array<{ key: string, label: string }>
- *   - onMetricChange: (metric: string) => Promise<Array<{ title, slug, [valueKey] }>>
- *   - initialData: Array
- *   - initialMetric: string
- *   - valueFormatter: (value, metric) => string
+ *   - title: título do cartão
+ *   - subtitle: nota curta à direita do título (opcional)
+ *   - columns: Array<{ key, label, render?(row) }>
+ *   - rows: Array de objectos com os dados de cada linha
+ *   - emptyText: frase mostrada quando não há linhas
  */
-
 export default function AnalyticsCard({
-  metrics = [],
-  onMetricChange,
-  initialData = [],
-  initialMetric = 'views',
-  valueFormatter,
+  title,
+  subtitle,
+  columns = [],
+  rows = [],
+  emptyText = 'Sem dados ainda',
 }) {
-  const [activeMetric, setActiveMetric] = useState(initialMetric)
-  const [data, setData] = useState(initialData)
-  const [loading, setLoading] = useState(false)
-
-  const handleMetricChange = useCallback(async (metric) => {
-    if (!onMetricChange || loading) return
-
-    setActiveMetric(metric)
-    setLoading(true)
-
-    try {
-      const result = await onMetricChange(metric)
-      setData(result || [])
-    } catch {
-      // Erro silencioso
-    } finally {
-      setLoading(false)
-    }
-  }, [onMetricChange, loading])
-
-  const defaultFormatter = (value) => String(value || 0)
-  const format = valueFormatter || defaultFormatter
+  const safeColumns = Array.isArray(columns) ? columns : []
+  const safeRows = Array.isArray(rows) ? rows : []
 
   return (
-    <div className="admin-stat-card stat-cyan">
-      <div className="admin-analytics-card">
-        <div className="admin-analytics-filters" id="analytics-filters">
-          {metrics.map(({ key, label }) => (
-            <button
-              key={key}
-              className={`admin-analytics-filter${activeMetric === key ? ' active' : ''}`}
-              onClick={() => handleMetricChange(key)}
-              disabled={loading}
-            >
-              {label}
-            </button>
+    <div className="admin-metrics-card">
+      <div className="admin-metrics-head">
+        <h3>{title}</h3>
+        {subtitle ? <span>{subtitle}</span> : null}
+      </div>
+
+      <div
+        className="admin-metrics-table"
+        style={{ '--metric-cols': safeColumns.length || 1 }}
+      >
+        <div className="admin-metrics-row is-head">
+          <span>Título</span>
+          {safeColumns.map((column) => (
+            <span key={column.key} className="is-num">
+              {column.label}
+            </span>
           ))}
         </div>
-        <div className="admin-analytics-list" id="analytics-list">
-          {loading ? (
-            <p style={{ color: 'var(--admin-text-muted)', fontSize: 13 }}>A carregar...</p>
-          ) : data.length === 0 ? (
-            <p style={{ color: 'var(--admin-text-muted)', fontSize: 13 }}>Sem dados ainda</p>
-          ) : (
-            data.map((item, i) => {
-              const valueKey = activeMetric === 'shares'
-                ? 'share_count'
-                : activeMetric === 'reading'
-                  ? 'total_reading_time'
-                  : activeMetric === 'fill'
-                    ? 'fill_percentage'
-                    : activeMetric === 'access'
-                      ? 'access_count'
-                      : activeMetric === 'downloads'
-                        ? 'download_count'
-                        : 'view_count'
-              return (
-                <div key={item.slug || i} className="admin-analytics-item">
-                  <span className="admin-analytics-rank">{i + 1}</span>
-                  <span className="admin-analytics-title">{escapeHtml(item.title)}</span>
-                  <span className="admin-analytics-value">
-                    {activeMetric === 'fill'
-                      ? `${item[valueKey] || 0}%`
-                      : format(item[valueKey], activeMetric)}
-                  </span>
-                </div>
-              )
-            })
-          )}
-        </div>
+
+        {safeRows.length === 0 ? (
+          <p className="admin-metrics-empty">{emptyText}</p>
+        ) : (
+          safeRows.map((row, index) => (
+            <div key={row.slug || row.title || index} className="admin-metrics-row">
+              <span className="admin-metrics-title">{row.title || 'Sem título'}</span>
+              {safeColumns.map((column) => (
+                <span key={column.key} className="admin-metrics-num">
+                  {column.render ? column.render(row) : (row[column.key] ?? 0)}
+                </span>
+              ))}
+            </div>
+          ))
+        )}
       </div>
     </div>
   )

@@ -398,130 +398,136 @@ html.dark .admin-top-logo--on-green {
     aspect-ratio: auto;
   }
 
-  /* Analytics card — impedir overflow no mobile */
-  .admin-stats-grid-4 > .admin-analytics-card {
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-  }
+}
 
-  .admin-stats-grid-4 .admin-analytics-item {
-    min-width: 0;
-  }
+/* =============================================
+   MÉTRICAS — TABELA LARGA (artigos e eventos)
+   ============================================= */
 
-  .admin-stats-grid-4 .admin-analytics-value {
-    flex-shrink: 0;
-    max-width: 80px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+/* Aqui a grelha de números passou a ter 3 ou 4 cartões e o de métricas
+   saiu para baixo. auto-fit fecha a fila sem deixar célula vazia. */
+@media (min-width: 769px) {
+  .admin-stats-grid.admin-stats-grid-4 {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   }
 }
 
-/* Analytics Card — ocupa o cartão inteiro, sem ícone ao lado. */
-.admin-analytics-card {
-  grid-area: 1 / 1 / -1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  aspect-ratio: auto;
-  overflow: visible;
-  min-width: 0;
-}
-
-.admin-analytics-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.admin-analytics-header .admin-stat-card-label {
-  margin-bottom: 0;
-}
-
-.admin-analytics-filters {
-  display: flex;
-  gap: 4px;
-  background: var(--admin-bg);
+.admin-metrics-card {
+  margin-bottom: 24px;
+  padding: 14px 18px 6px;
+  background: var(--admin-card-bg);
   border: 1px solid var(--admin-border);
-  border-radius: 8px;
-  padding: 3px;
-  flex-wrap: wrap;
+  border-radius: 16px;
 }
 
-.admin-analytics-filter {
-  padding: 5px 12px;
-  border: none;
-  border-radius: 6px;
-  font-size: 11px;
+.admin-metrics-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.admin-metrics-head h3 {
+  margin: 0;
+  font-size: 14px;
   font-weight: 600;
-  font-family: var(--font-sans, inherit);
-  cursor: pointer;
-  background: transparent;
+  letter-spacing: -0.01em;
+  color: var(--admin-text);
+}
+
+.admin-metrics-head span {
+  font-size: 11.5px;
   color: var(--admin-text-muted);
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
-.admin-analytics-filter:hover {
-  color: var(--admin-text);
-  background: var(--admin-card-bg);
-}
-
-.admin-analytics-filter.active {
-  background: var(--admin-card-bg);
-  color: var(--admin-text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-}
-
-.admin-analytics-list {
+.admin-metrics-table {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  flex: 1;
 }
 
-.admin-analytics-item {
-  display: flex;
+.admin-metrics-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--metric-cols, 3), 96px);
+  column-gap: 18px;
   align-items: center;
-  gap: 10px;
-  padding: 8px 0;
+}
+
+.admin-metrics-row.is-head > span {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--admin-border);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+.admin-metrics-row.is-head .is-num {
+  text-align: right;
+}
+
+.admin-metrics-row:not(.is-head) > * {
+  padding: 9px 0;
   border-bottom: 1px solid var(--admin-border);
 }
 
-.admin-analytics-item:last-child {
+.admin-metrics-row:not(.is-head):last-child > * {
   border-bottom: none;
 }
 
-.admin-analytics-rank {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--admin-bg);
-  color: var(--admin-text-muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-.admin-analytics-title {
-  flex: 1;
+.admin-metrics-title {
+  min-width: 0;
   font-size: 13px;
   font-weight: 500;
   color: var(--admin-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
 }
 
-.admin-analytics-value {
+.admin-metrics-num {
   font-size: 13px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
   color: var(--admin-text);
-  flex-shrink: 0;
+}
+
+.admin-metrics-num small {
+  margin-left: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--admin-text-muted);
+}
+
+.admin-metrics-empty {
+  margin: 0;
+  padding: 16px 0 14px;
+  font-size: 12.5px;
+  color: var(--admin-text-muted);
+}
+
+@media (max-width: 768px) {
+  .admin-metrics-card {
+    padding: 12px 14px 4px;
+  }
+
+  .admin-metrics-row {
+    grid-template-columns: minmax(0, 1fr) repeat(var(--metric-cols, 3), 62px);
+    column-gap: 8px;
+  }
+
+  .admin-metrics-title,
+  .admin-metrics-num {
+    font-size: 12px;
+  }
+
+  .admin-metrics-num small {
+    display: block;
+    margin-left: 0;
+  }
 }
 
 .admin-stat-card-actions {
@@ -685,142 +691,184 @@ html.dark .admin-top-logo--on-green {
 }
 
 /* =============================================
-   TIMELINE STYLES
+   ATIVIDADE RECENTE — LISTA EDITORIAL
    ============================================= */
 
-.admin-timeline {
+:root {
+  /* Ação de actualização: nem verde de criação, nem vermelho de remoção. */
+  --admin-tone-edit: #006171;
+}
+
+html.dark {
+  --admin-tone-edit: #5ac8cf;
+}
+
+.admin-activity-head {
   display: flex;
-  flex-direction: column;
-  gap: 0;
-  max-height: 480px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.admin-activity-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.admin-activity-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A coluna ao lado tem números curtos: a lista rola em vez de esticar o cartão
+   e deixar os cartões de números com espaço vazio. */
+.admin-activity-scroll {
+  max-height: 460px;
   overflow-y: auto;
   padding-right: 4px;
 }
 
-.admin-timeline::-webkit-scrollbar {
+.admin-activity-scroll::-webkit-scrollbar {
   width: 4px;
 }
 
-.admin-timeline::-webkit-scrollbar-track {
+.admin-activity-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.admin-timeline::-webkit-scrollbar-thumb {
+.admin-activity-scroll::-webkit-scrollbar-thumb {
   background: var(--admin-border);
   border-radius: 4px;
 }
 
-.admin-timeline-item {
+.admin-activity-day {
+  margin-top: 14px;
+}
+
+.admin-activity-day:first-child {
+  margin-top: 0;
+}
+
+.admin-activity-day-label {
   display: flex;
-  gap: 12px;
-  padding: 12px 0;
-  position: relative;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
 }
 
-.admin-timeline-item:last-child {
-  padding-bottom: 0;
+.admin-activity-day-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--admin-border);
 }
 
-/* Dot + Line */
-.admin-timeline-dot-wrapper {
+.admin-activity-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-activity-row {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: start;
+  padding: 9px 0;
+}
+
+.admin-activity-row.is-add {
+  --activity-tone: var(--admin-success);
+}
+
+.admin-activity-row.is-edit {
+  --activity-tone: var(--admin-tone-edit);
+}
+
+.admin-activity-row.is-remove {
+  --activity-tone: var(--admin-danger);
+}
+
+.admin-activity-dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--activity-tone, var(--admin-success));
+}
+
+.admin-activity-body {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  flex-shrink: 0;
-  width: 32px;
-}
-
-.admin-timeline-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  margin-top: 4px;
-}
-
-/* Line connector */
-.admin-timeline-item:not(:last-child) .admin-timeline-dot-wrapper::after {
-  content: '';
-  display: block;
-  width: 2px;
-  flex: 1;
-  background: var(--admin-border);
-  margin-top: 4px;
-}
-
-/* Dot colors by action - softer pastel tones */
-.admin-timeline-dot.action-create,
-.admin-timeline-dot.action-publish {
-  background: #a7f3d0;
-}
-
-.admin-timeline-dot.action-update {
-  background: #bfdbfe;
-}
-
-.admin-timeline-dot.action-delete,
-.admin-timeline-dot.action-unpublish {
-  background: #fecaca;
-}
-
-/* Content */
-.admin-timeline-content {
-  flex: 1;
+  gap: 3px;
   min-width: 0;
-  padding-left: 8px;
 }
 
-.admin-timeline-text {
+.admin-activity-title {
   font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
   color: var(--admin-text);
-  line-height: 1.4;
-  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.admin-timeline-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* Badges - matching article-tag style: pill, uppercase, bold, small */
-.admin-timeline-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.admin-timeline-badge.badge-type {
-  background: var(--admin-primary);
-  color: white;
-}
-
-.admin-timeline-badge.badge-type.badge-create,
-.admin-timeline-badge.badge-type.badge-publish {
-  background: #d1fae5;
-  color: #065f46;
-}
-
-.admin-timeline-badge.badge-type.badge-update {
-  background: #dbeafe;
-  color: #1e40af;
-}
-
-.admin-timeline-badge.badge-type.badge-delete,
-.admin-timeline-badge.badge-type.badge-unpublish {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.admin-timeline-badge.badge-time {
-  background: var(--admin-bg);
+.admin-activity-title.is-muted {
+  font-weight: 400;
   color: var(--admin-text-muted);
-  border: 1px solid var(--admin-border);
+}
+
+.admin-activity-meta {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--admin-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-activity-verb {
+  font-weight: 600;
+  color: var(--activity-tone, var(--admin-success));
+}
+
+.admin-activity-time {
+  padding-top: 1px;
+  font-size: 11.5px;
+  color: var(--admin-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-activity-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px 0;
+  text-align: center;
+}
+
+.admin-activity-empty strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.admin-activity-empty span {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--admin-text-muted);
 }
 
 .admin-activity-icon svg {

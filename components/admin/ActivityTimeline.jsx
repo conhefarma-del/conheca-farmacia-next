@@ -1,107 +1,161 @@
-import { escapeHtml } from '@/lib/security'
-
 /**
  * ActivityTimeline — Server Component
  *
- * Timeline de atividades recentes (audit_logs).
- * Usa classes CSS do admin.css existente (`.admin-timeline`).
+ * Lista editorial das atividades recentes (audit_logs): dias separados por um
+ * filete, o verbo diz a ação, a linha de apoio diz o tipo e o autor, e a hora
+ * fica à direita.
  *
  * Props: { auditLogs }
  */
 
-const tableLabels = {
+const TIME_ZONE = 'Africa/Luanda'
+
+const TABLE_LABELS = {
   articles: 'Artigo',
   events: 'Evento',
   lives: 'Live',
 }
 
-const actionLabels = {
-  CREATE: 'Criado',
-  UPDATE: 'Atualizado',
-  DELETE: 'Eliminado',
-  PUBLISH: 'Publicado',
-  UNPUBLISH: 'Despublicado',
+const ACTION_LABELS = {
+  CREATE: 'Criou',
+  UPDATE: 'Atualizou',
+  DELETE: 'Eliminou',
+  PUBLISH: 'Publicou',
+  UNPUBLISH: 'Despublicou',
 }
 
-function formatDateTime(dateStr) {
-  const d = new Date(dateStr)
-  const time = d.toLocaleTimeString('pt-PT', {
+const ACTION_TONES = {
+  CREATE: 'is-add',
+  PUBLISH: 'is-add',
+  UPDATE: 'is-edit',
+  DELETE: 'is-remove',
+  UNPUBLISH: 'is-remove',
+}
+
+function dayKey(value) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(value))
+}
+
+function shortDate(value) {
+  return new Intl.DateTimeFormat('pt-PT', {
+    timeZone: TIME_ZONE,
+    day: '2-digit',
+    month: 'short',
+  })
+    .format(new Date(value))
+    .replace('.', '')
+}
+
+function dayLabel(value) {
+  const key = dayKey(value)
+  const today = dayKey(Date.now())
+  const yesterday = dayKey(Date.now() - 86_400_000)
+
+  if (key === today) return `Hoje · ${shortDate(value)}`
+  if (key === yesterday) return `Ontem · ${shortDate(value)}`
+  return shortDate(value)
+}
+
+function timeLabel(value) {
+  return new Intl.DateTimeFormat('pt-PT', {
+    timeZone: TIME_ZONE,
     hour: '2-digit',
     minute: '2-digit',
+  }).format(new Date(value))
+}
+
+/** Título do registo, quando o log o guarda. JSON inválido não derruba a lista. */
+function contentTitle(newValues) {
+  if (!newValues) return ''
+
+  try {
+    const values = typeof newValues === 'string' ? JSON.parse(newValues) : newValues
+    return values?.title || values?.name || ''
+  } catch {
+    return ''
+  }
+}
+
+/** Agrupa por dia, mantendo a ordem descendente que vem da consulta. */
+function groupByDay(auditLogs) {
+  const groups = []
+
+  auditLogs.forEach((item) => {
+    const key = dayKey(item.created_at)
+    const last = groups[groups.length - 1]
+
+    if (last && last.key === key) {
+      last.items.push(item)
+    } else {
+      groups.push({ key, label: dayLabel(item.created_at), items: [item] })
+    }
   })
-  const date = d.toLocaleDateString('pt-PT', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  })
-  return `${time} / ${date}`
+
+  return groups
+}
+
+function ActivityRow({ item }) {
+  const tableLabel = TABLE_LABELS[item.table_name] || item.table_name || 'Registo'
+  const verb = ACTION_LABELS[item.action] || item.action || 'Alterou'
+  const tone = ACTION_TONES[item.action] || 'is-add'
+  const title = contentTitle(item.new_values)
+
+  return (
+    <li className={`admin-activity-row ${tone}`}>
+      <span className="admin-activity-dot" aria-hidden="true" />
+      <span className="admin-activity-body">
+        <span className={`admin-activity-title${title ? '' : ' is-muted'}`}>
+          {title || 'Sem título guardado'}
+        </span>
+        <span className="admin-activity-meta">
+          <span className="admin-activity-verb">{verb}</span>
+          {` · ${tableLabel}`}
+          {item.user_email ? ` · ${item.user_email}` : ''}
+        </span>
+      </span>
+      <time className="admin-activity-time" dateTime={item.created_at}>
+        {timeLabel(item.created_at)}
+      </time>
+    </li>
+  )
 }
 
 export default function ActivityTimeline({ auditLogs = [] }) {
-  if (!auditLogs || auditLogs.length === 0) {
-    return (
-      <div className="admin-activity-card">
-        <h3>Atualizações Recentes</h3>
-        <div className="admin-timeline">
-          <div className="admin-timeline-item">
-            <div className="admin-timeline-dot-wrapper">
-              <div className="admin-timeline-dot action-create" />
-            </div>
-            <div className="admin-timeline-content">
-              <div className="admin-timeline-text">Sem atividades recentes</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  const logs = Array.isArray(auditLogs) ? auditLogs : []
 
   return (
     <div className="admin-activity-card">
-      <h3>Atualizações Recentes</h3>
-      <div className="admin-timeline">
-        {auditLogs.map((item) => {
-          const tableLabel = tableLabels[item.table_name] || item.table_name
-          const actionLabel = actionLabels[item.action] || item.action
-          const actionClass = item.action.toLowerCase()
-          const badgeText = `${tableLabel} ${actionLabel}`
-          const timeText = formatDateTime(item.created_at)
-
-          // Extrair título do conteúdo de new_values
-          let contentTitle = ''
-          if (item.new_values) {
-            const values =
-              typeof item.new_values === 'string'
-                ? JSON.parse(item.new_values)
-                : item.new_values
-            contentTitle = escapeHtml(values.title || values.name || '')
-          }
-
-          return (
-            <div key={item.id} className="admin-timeline-item">
-              <div className="admin-timeline-dot-wrapper">
-                <div className={`admin-timeline-dot action-${actionClass}`} />
-              </div>
-              <div className="admin-timeline-content">
-                <div className="admin-timeline-text">
-                  {badgeText}
-                  {contentTitle ? `: ${contentTitle}` : ''}
-                </div>
-                <div className="admin-timeline-badges">
-                  <span
-                    className={`admin-timeline-badge badge-type badge-${actionClass}`}
-                  >
-                    {badgeText}
-                  </span>
-                  <span className="admin-timeline-badge badge-time">
-                    {timeText}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )
-        })}
+      <div className="admin-activity-head">
+        <h3>Atividade recente</h3>
+        {logs.length > 0 ? (
+          <span className="admin-activity-count">{logs.length} registos</span>
+        ) : null}
       </div>
+
+      {logs.length === 0 ? (
+        <div className="admin-activity-empty">
+          <strong>Sem atividade registada</strong>
+          <span>As alterações aos conteúdos aparecem aqui assim que forem feitas.</span>
+        </div>
+      ) : (
+        <div className="admin-activity-scroll">
+          {groupByDay(logs).map((group) => (
+            <div key={group.key} className="admin-activity-day">
+              <div className="admin-activity-day-label">{group.label}</div>
+              <ul className="admin-activity-list">
+                {group.items.map((item) => (
+                  <ActivityRow key={item.id} item={item} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

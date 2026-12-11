@@ -1,5 +1,5 @@
 import ArtigosListPage from '@/components/admin/ArtigosListPage'
-import { getAllArticlesAdmin, getArticleStats, getTopArticles } from '@/lib/actions/lists'
+import { getAllArticlesAdmin, getArticleStats, getArticleMetrics } from '@/lib/actions/lists'
 import { getCurrentRole } from '@/lib/actions/content'
 
 /**
@@ -14,7 +14,7 @@ export default async function ArtigosPage() {
   const [articles, stats, topArticles, currentUserRole] = await Promise.all([
     getAllArticlesAdmin(),
     getArticleStats(),
-    getTopArticles('views', 3),
+    getArticleMetrics(3),
     getCurrentRole(),
   ])
 

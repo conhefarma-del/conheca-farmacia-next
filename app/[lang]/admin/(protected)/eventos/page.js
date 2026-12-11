@@ -1,5 +1,5 @@
 import EventosListPage from '@/components/admin/EventosListPage'
-import { getAllEventsAdmin, getEventStats, getTopEvents } from '@/lib/actions/lists'
+import { getAllEventsAdmin, getEventStats, getEventMetrics } from '@/lib/actions/lists'
 import { getCurrentRole } from '@/lib/actions/content'
 
 /**
@@ -11,7 +11,7 @@ export default async function EventosPage() {
   const [events, stats, topEvents, currentUserRole] = await Promise.all([
     getAllEventsAdmin(),
     getEventStats(),
-    getTopEvents('views', 3),
+    getEventMetrics(3),
     getCurrentRole(),
   ])
 

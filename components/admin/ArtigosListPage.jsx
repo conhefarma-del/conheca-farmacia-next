@@ -7,7 +7,6 @@ import { Pencil, Trash2, Plus, Search, Archive, ArchiveRestore, FileText, CheckC
 import { escapeHtml } from '@/lib/security'
 import { deleteArticle, toggleArticleStatus, archiveArticle, restoreArticle } from '@/lib/actions/content'
 import AnalyticsCard from '@/components/admin/AnalyticsCard'
-import { getTopArticles } from '@/lib/actions/lists'
 import ConfirmModal from '@/components/admin/ConfirmModal'
 import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
 
@@ -29,18 +28,16 @@ function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('pt-PT')
 }
 
+function formatNumber(value) {
+  return new Intl.NumberFormat('pt-PT').format(Number(value) || 0)
+}
+
 function formatReadingTime(seconds) {
-  if (!seconds) return '0s'
+  if (!seconds) return '—'
   if (seconds >= 3600) return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`
   if (seconds >= 60) return `${Math.floor(seconds / 60)}m ${seconds % 60}s`
   return `${seconds}s`
 }
-
-const ANALYTICS_METRICS = [
-  { key: 'views', label: 'Visualizações' },
-  { key: 'shares', label: 'Partilhas' },
-  { key: 'reading', label: 'Leitura' },
-]
 
 export default function ArtigosListPage({ articles = [], stats, lang = 'pt', topArticles = [], currentUserRole }) {
   const router = useRouter()
@@ -122,11 +119,6 @@ export default function ArtigosListPage({ articles = [], stats, lang = 'pt', top
     }
   }, [router])
 
-  // Analytics callback
-  const handleAnalyticsMetric = useCallback(async (metric) => {
-    return await getTopArticles(metric, 3)
-  }, [])
-
   const safeStats = stats || { total: 0, published: 0, drafts: 0 }
 
   return (
@@ -178,17 +170,19 @@ export default function ArtigosListPage({ articles = [], stats, lang = 'pt', top
             </div>
           )}
         </div>
-        <AnalyticsCard
-          metrics={ANALYTICS_METRICS}
-          onMetricChange={handleAnalyticsMetric}
-          initialData={topArticles}
-          initialMetric="views"
-          valueFormatter={(value, metric) => {
-            if (metric === 'reading') return formatReadingTime(value)
-            return String(value || 0)
-          }}
-        />
       </div>
+
+      <AnalyticsCard
+        title="Artigos com mais alcance"
+        subtitle="Publicados, por visitas"
+        rows={topArticles}
+        columns={[
+          { key: 'views', label: 'Vistas', render: (row) => formatNumber(row.view_count) },
+          { key: 'shares', label: 'Partilhas', render: (row) => formatNumber(row.share_count) },
+          { key: 'reading', label: 'Leitura', render: (row) => formatReadingTime(row.total_reading_time) },
+        ]}
+        emptyText="Sem artigos publicados com visitas."
+      />
 
       {/* Filters */}
       <div className="admin-list-filters" style={{ marginBottom: 16 }}>
