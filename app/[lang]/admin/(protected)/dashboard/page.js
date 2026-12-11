@@ -4,8 +4,7 @@ import DashboardCharts from '@/components/admin/DashboardCharts'
 import {
   getDashboardStats,
   getActivityTimeline,
-  getPageViewsByPeriod,
-  getInscriptionsByPeriod,
+  getDailySeries,
   getCategoryDistribution,
 } from '@/lib/actions/dashboard'
 
@@ -15,21 +14,19 @@ import {
  * Busca TODOS os dados no servidor e passa como props
  * para os componentes visuais.
  *
- * - StatsGrid: Server Component (6 stat cards)
+ * - StatsGrid: Server Component (7 stat cards)
  * - ActivityTimeline: Server Component (audit_logs)
- * - DashboardCharts: Client Component wrapper (Chart.js)
+ * - DashboardCharts: Client Component (KPIs com sparkline, área e barras)
  */
 
 export default async function DashboardPage() {
   // Buscar todos os dados em paralelo no servidor
-  const [stats, auditLogs, pageViews, inscriptions, categoryDistribution] =
-    await Promise.all([
-      getDashboardStats(),
-      getActivityTimeline(10),
-      getPageViewsByPeriod('week'),
-      getInscriptionsByPeriod('week'),
-      getCategoryDistribution(),
-    ])
+  const [stats, auditLogs, series, categoryDistribution] = await Promise.all([
+    getDashboardStats(),
+    getActivityTimeline(10),
+    getDailySeries(7),
+    getCategoryDistribution(),
+  ])
 
   const safeStats = stats || {
     articles: 0,
@@ -56,12 +53,8 @@ export default async function DashboardPage() {
         <ActivityTimeline auditLogs={auditLogs} />
       </div>
 
-      {/* Secção 2: Charts (gráfico categorias + atividade) */}
-      <DashboardCharts
-        initialPageViews={pageViews}
-        initialInscriptions={inscriptions}
-        categoryDistribution={categoryDistribution}
-      />
+      {/* Secção 2: KPIs com sparkline, área por dia e barras por categoria */}
+      <DashboardCharts initialSeries={series} categoryDistribution={categoryDistribution} />
     </>
   )
 }

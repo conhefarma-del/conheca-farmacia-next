@@ -333,7 +333,7 @@ html.dark .admin-top-logo--on-green {
 /* O invólucro do texto dissolve-se: rótulo e número passam a ser linhas
    do próprio cartão, para o rótulo ficar POR CIMA do número (como no
    portal) sem mexer no JSX de cada página. */
-.admin-stat-card > div:last-child:not([class]) {
+.admin-stat-card > div:not([class]) {
   display: contents;
 }
 
@@ -4312,5 +4312,229 @@ html.dark .admin-faq-tab.is-active .admin-faq-tablabel {
 @media (prefers-reduced-motion: reduce) {
   .admin-mcard-details > summary::after {
     transition: none;
+  }
+}
+
+/* =============================================
+   DASHBOARD — SÉRIE DIÁRIA, BARRAS E SPARKLINE
+   ============================================= */
+
+/* Cores das séries. Âmbito fechado à área de conteúdo: as páginas públicas
+   usam o mesmo globals.css e não devem ganhar estas variáveis. */
+.admin-main-content {
+  --chart-1: #0a844f; /* visitas */
+  --chart-2: #ff6c23; /* inscrições */
+  --chart-3: #006171;
+  --chart-4: #7c3aed;
+  --chart-5: #002a32;
+}
+
+html.dark .admin-main-content {
+  --chart-1: #34d399;
+  --chart-2: #ff8a4c;
+}
+
+/* O tooltip dos gráficos cresce fora do cartão: sem isto a última etiqueta
+   e a caixa do rato ficavam cortadas. */
+.admin-dashboard-card {
+  overflow: visible;
+}
+
+/* Dois números de topo com sparkline */
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.admin-sparkline {
+  display: block;
+  width: 100%;
+  grid-area: 3 / 1 / 4 / -1;
+  margin-top: 8px;
+}
+
+.admin-sparkline-empty {
+  display: block;
+  border-radius: 4px;
+  background: var(--admin-bg);
+}
+
+.admin-kpi-delta {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-kpi-delta.is-up {
+  color: var(--admin-success);
+}
+
+.admin-kpi-delta.is-down {
+  color: var(--admin-danger);
+}
+
+/* Gráfico de área */
+.admin-area-chart {
+  position: relative;
+  width: 100%;
+}
+
+.admin-area-chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.admin-area-tick {
+  fill: var(--admin-text-muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+
+.admin-area-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.admin-area-tip {
+  position: absolute;
+  top: 2px;
+  z-index: 5;
+  min-width: 136px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--color-tooltip-bg);
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.admin-area-tip-date {
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.admin-area-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-area-tip-label {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.admin-area-tip-value {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-chart-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--admin-text-muted);
+}
+
+.admin-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 120px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--admin-text-muted);
+}
+
+.admin-chart-loading {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: var(--admin-bg);
+  font-size: 11px;
+  color: var(--admin-text-muted);
+}
+
+/* Barras horizontais por categoria */
+.admin-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 304px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.admin-bars-row {
+  display: grid;
+  grid-template-columns: minmax(0, 116px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-bars-label {
+  font-size: 12.5px;
+  color: var(--admin-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-bars-track {
+  height: 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: 4px;
+  background: var(--admin-bg);
+  overflow: hidden;
+}
+
+.admin-bars-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--chart-1);
+}
+
+.admin-bars-value {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--admin-text);
+}
+
+@media (max-width: 768px) {
+  .admin-kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .admin-bars-row {
+    grid-template-columns: minmax(0, 88px) minmax(0, 1fr) auto;
   }
 }
