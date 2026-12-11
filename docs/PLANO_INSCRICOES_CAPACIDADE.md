@@ -7,6 +7,8 @@
 
 > Este documento é um plano. Nada aqui foi aplicado. As migrações propostas começam em **295** (a última existente é `294_admin_aal2_restrictive.sql`).
 
+> **Actualização 2026-12-08 — eventos pagos.** Com cobrança, o invariante do §1 (`confirmadas <= capacity`) deixa de ser suficiente: não conta reservas e permitiria vender a mesma vaga duas vezes enquanto um pagamento está em curso. O padrão obrigatório para esse caso está em [`PADRAO_RESERVA_VAGA_PAGAMENTO.md`](./PADRAO_RESERVA_VAGA_PAGAMENTO.md) — reservar a vaga **antes** de criar qualquer cobrança. O resto deste documento continua válido para o fluxo gratuito.
+
 ---
 
 ## 1. Resumo executivo
