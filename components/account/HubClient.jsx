@@ -4,6 +4,7 @@ import { useContext, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { LOCATOR_ORIGIN, SITE_ORIGIN } from '@/lib/account-urls'
+import { featureEnabled } from '@/lib/features'
 import { useTheme } from '@/components/providers/ThemeProvider'
 import AvatarEditor from '@/components/account/AvatarEditor'
 import { LangContext } from '@/lib/contexts'
@@ -354,7 +355,10 @@ export default function HubClient({
         </div>
       </section>
 
-      <div className="conta-grid2">
+      <div className={featureEnabled('localizador') ? 'conta-grid2' : undefined}>
+        {/* O Localizador ainda não é público: a caixa e o «ver tudo» não
+            aparecem enquanto a flag estiver desligada. */}
+        {featureEnabled('localizador') && (
         <section className="conta-panel" aria-labelledby="conta-guardados">
           <div className="conta-panel-head">
             <h2 id="conta-guardados" className="conta-panel-title">
@@ -404,6 +408,7 @@ export default function HubClient({
             </ul>
           )}
         </section>
+        )}
 
         <div>
           <section className="conta-panel" aria-labelledby="conta-eventos">

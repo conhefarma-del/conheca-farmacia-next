@@ -21,6 +21,7 @@ import { createClient } from '@/lib/supabase/client'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import { LangContext } from '@/lib/contexts'
 import { ACCOUNT_ORIGIN, LOCATOR_ORIGIN, SITE_ORIGIN } from '@/lib/account-urls'
+import { featureEnabled } from '@/lib/features'
 
 /**
  * Chassi das páginas de conta — a mesma peça no Localizador.
@@ -35,7 +36,7 @@ import { ACCOUNT_ORIGIN, LOCATOR_ORIGIN, SITE_ORIGIN } from '@/lib/account-urls'
  * o que evita que «Visão geral» (`/perfil` em conta.*) e «Perfil de
  * estudante» (`/pt/perfil` no site) se acendam ao mesmo tempo.
  */
-const NAV = [
+const NAV_TODAS = [
   {
     groupKey: 'conta',
     items: [
@@ -144,6 +145,13 @@ const NAV = [
     ],
   },
 ]
+
+// O Localizador ainda não é público: o grupo de navegação (Guardados,
+// Reservas) sai por inteiro enquanto a flag estiver desligada. As rotas e os
+// dados ficam intactos — só os pontos de entrada desaparecem.
+const NAV = NAV_TODAS.filter(
+  (group) => group.groupKey !== 'localizador' || featureEnabled('localizador'),
+)
 
 function iniciais(nome, email) {
   const parts = String(nome || '')
@@ -329,8 +337,12 @@ export default function AccountShell({ user = {}, surface = 'conta', lang = 'pt'
               hosts, para ninguém ficar preso no sítio onde entrou. */}
           <div className="conta-foot-exits">
             <a href={SITE_ORIGIN}>{t('account.nav.site')}</a>
-            <span aria-hidden="true">·</span>
-            <a href={LOCATOR_ORIGIN}>{t('account.nav.locator')}</a>
+            {featureEnabled('localizador') && (
+              <>
+                <span aria-hidden="true">·</span>
+                <a href={LOCATOR_ORIGIN}>{t('account.nav.locator')}</a>
+              </>
+            )}
           </div>
         </div>
       </aside>

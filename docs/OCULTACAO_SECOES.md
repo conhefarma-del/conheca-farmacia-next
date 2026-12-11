@@ -1,6 +1,9 @@
-# Ocultação de secções (Artigos Científicos e Protocolos Clínicos)
+# Ocultação de secções (Científicos, Protocolos e Localizador na conta)
 
-> Estado: **ocultas** (decisão com os parceiros, agosto 2026). Dados e rotas intactos — apenas os pontos de entrada foram removidos. Este documento explica o que foi ocultado, como funciona e **como voltar a ativar** quando a decisão mudar.
+> Estado: **ocultas**. Dados e rotas intactos — apenas os pontos de entrada foram removidos. Este documento explica o que foi ocultado, como funciona e **como voltar a ativar** quando a decisão mudar.
+>
+> - Artigos Científicos e Protocolos Clínicos: decisão com os parceiros, agosto 2026.
+> - Localizador na conta: 2026-12-11, enquanto o produto não é público e a criação de conta passa a ser aberta.
 
 ---
 
@@ -15,7 +18,30 @@
 
 ---
 
-## 2. Pontos de entrada removidos
+## 2. Localizador de Medicamentos na conta
+
+> Estado: **oculto** (2026-12-11). O Localizador ainda não é público e a criação de conta passou a estar aberta — a conta não pode anunciar nem mostrar o Localizador. Favoritos, reservas e tokens ficam na base de dados, e as rotas continuam a responder por URL directa.
+
+| Ponto de entrada | O que sai |
+|---|---|
+| `components/account/AccountShell.jsx` | grupo «Localizador» da sidebar (`/guardados`, `/reservas`) e a porta «Localizador» do rodapé |
+| `components/account/HubClient.jsx` | caixa «Guardados» (lista + «ver tudo»); a grelha do hub passa a uma coluna |
+| `app/(identidade)/perfil/page.js` | não corre `loadSaved` nem lê `localizador.favorites` |
+| `app/(identidade)/perfil/atividade/page.js` | favoritos e reservas saem da linha temporal — fica só «Inscreveu-se», com CTA para eventos |
+| `app/(identidade)/(auth)/layout.js` | porta «Localizador» e o rodapé «Uma conta para o site e para o Localizador» |
+| `components/layout/Header.jsx`, `MobileDrawer.jsx` | **reposta** a entrada «Entrar» (estava oculta desde `de44807` / `16c1ee3`), para a criação de conta ser pública |
+
+**Continua acessível por URL directa** (não há 404, não há redirects):
+
+- `localizador.*/guardados` e `localizador.*/reservas`
+- `localizador.*/reserva/[id]?t=…`, `/medicamento/[id]`, `/farmacia/[slug]`
+- exportação de dados (`/perfil/privacidade/exportar`), que continua a incluir favoritos e reservas — são dados da própria pessoa
+
+**Como reativar:** `localizador: true` em `lib/features.js`. Nada mais é preciso — sem migrações, sem dados a repor, sem links a reescrever. O host do Localizador não foi alterado.
+
+---
+
+## 3. Pontos de entrada removidos
 
 | Ponto de entrada | Científicos | Protocolos |
 |---|---|---|
@@ -31,7 +57,7 @@
 
 ---
 
-## 3. Como funciona — `lib/features.js`
+## 4. Como funciona — `lib/features.js`
 
 A fonte de verdade é **`lib/features.js`** (um ficheiro, sem dependências):
 
@@ -39,6 +65,8 @@ A fonte de verdade é **`lib/features.js`** (um ficheiro, sem dependências):
 export const FEATURES = {
   cientificos: false,   // Artigos Científicos (inclui /autores)
   protocolos: false,    // Protocolos Clínicos
+  competicao: false,    // Competições / quiz entre escolas
+  localizador: false,   // Localizador na conta (guardados, reservas, actividade)
 }
 export const featureEnabled = (key) => FEATURES[key] === true
 ```
@@ -52,10 +80,13 @@ Tudo o que foi ocultado **lê esta flag** em tempo de execução:
 | `app/sitemap.js` | blocos de entries e paths removidos só se desligado |
 | `lib/api/search.js` | queries de protocolos/científicos/autores não correm |
 | `PesquisaPageClient.jsx` | tipos ocultos saem do índice, filtros e destinos |
+| `AccountShell.jsx` | grupo «Localizador» filtrado; porta do rodapé condicional |
+| `HubClient.jsx` | caixa «Guardados» condicional; grelha do hub em 1 ou 2 colunas |
+| `perfil/page.js`, `perfil/atividade/page.js` | queries a `localizador.*` e itens da linha temporal condicionais |
 
 ---
 
-## 4. Como voltar a ativar (2 minutos)
+## 5. Como voltar a ativar (2 minutos)
 
 1. **`lib/features.js`** — mudar para `true`:
 
@@ -67,6 +98,8 @@ Tudo o que foi ocultado **lê esta flag** em tempo de execução:
    ```
 
    Com isto voltam automaticamente: menus (header, drawer, footer), cards da homepage (com o layout de 2/3 + 4 colunas), sitemap (entries estáticas + slugs dinâmicos + autores) e pesquisa (índice + filtros).
+
+   Para o **Localizador na conta** basta `localizador: true` — não há `noindex` nem sitemap a limpar; voltam o grupo da sidebar, a caixa «Guardados», a actividade e a porta «Localizador».
 
 2. **Remover o `noindex`** das 6 rotas (ficou hardcoded no `generateMetadata`, não lê a flag):
    - `app/[lang]/(public)/cientificos/page.js`
@@ -84,7 +117,7 @@ Tudo o que foi ocultado **lê esta flag** em tempo de execução:
 
 ---
 
-## 5. Relacionado — Lives fundidas em Eventos (eliminação, não ocultação)
+## 6. Relacionado — Lives fundidas em Eventos (eliminação, não ocultação)
 
 Em paralelo, a página **`/lives` foi eliminada** (não é ocultação temporária — é uma fusão permanente): as lives/webinares passaram a ser **eventos** (categoria `live`/`webinar`, tipo `online`, com os campos de acesso e o toggle de inscrições). Ver `supabase/migrations/159_lives_merge_eventos.sql`. Links antigos `/lives` e `/lives/{slug}` fazem **redirect 301** para `/eventos` e `/eventos/{slug}`.
 
@@ -94,7 +127,7 @@ Por isso:
 
 ---
 
-## 6. Resumo rápido
+## 7. Resumo rápido
 
 | Pergunta | Resposta |
 |---|---|
@@ -102,4 +135,5 @@ Por isso:
 | Os dados foram apagados? | Não — tudo intacto na BD |
 | Como reativar? | `lib/features.js` → `true` + apagar o `noindex` das 6 rotas |
 | As lives voltam? | Não — foram fundidas em eventos (permanente) |
+| O Localizador na conta volta? | Sim — `localizador: true` em `lib/features.js` |
 | O quiz continua a usar protocolos? | Sim — é conteúdo interno, não afetado |

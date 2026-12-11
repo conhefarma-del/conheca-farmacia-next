@@ -1,21 +1,18 @@
 import Image from 'next/image'
-import { LOCATOR_ORIGIN, SITE_ORIGIN } from '@/lib/account-urls'
+import { SITE_ORIGIN } from '@/lib/account-urls'
 
 /**
  * Chrome das páginas de autenticação da conta (entrar, registar, recuperar).
  *
- * Não é o cabeçalho de nenhum dos dois produtos: sem menu do site, sem
- * utility bar, sem barra do Localizador. Só a marca em ponto pequeno e as
- * duas portas de saída — «Site» e «Localizador» — para ninguém ficar preso
- * aqui depois de entrar.
+ * Não é o cabeçalho dos produtos: sem menu do site, sem utility bar. Só a
+ * marca em ponto pequeno e a porta de saída para o «Site», para ninguém
+ * ficar preso aqui depois de entrar. O Localizador ainda não é público, por
+ * isso não é anunciado nas páginas de entrar/registar.
  *
  * As páginas de perfil NÃO passam por aqui: usam o AccountShell.
  */
 
-const DESTINATIONS = [
-  { href: SITE_ORIGIN, label: 'Site' },
-  { href: LOCATOR_ORIGIN, label: 'Localizador' },
-]
+const DESTINATIONS = [{ href: SITE_ORIGIN, label: 'Site' }]
 
 export default function AuthLayout({ children }) {
   return (
@@ -49,7 +46,7 @@ export default function AuthLayout({ children }) {
 
       <footer className="py-6">
         <div className="container-center text-center text-xs text-brand-deep/40">
-          Uma conta para o site e para o Localizador.
+          Uma conta para o Conheça Farmácia.
         </div>
       </footer>
     </div>

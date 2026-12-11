@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { loadInscricoes } from '@/lib/account-inscricoes'
 import { LOCATOR_ORIGIN, SITE_ORIGIN } from '@/lib/account-urls'
 import { accountLocale, accountTranslator } from '@/lib/account-i18n'
+import { featureEnabled } from '@/lib/features'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,21 +46,30 @@ export default async function AtividadePage() {
   const { lang, t } = accountTranslator(user)
   const locale = accountLocale(lang)
 
-  const localizador = await createLocalizadorClient()
+  // Com o Localizador oculto, a linha temporal mostra só o que é da conta no
+  // site: inscrições. As queries a `localizador.*` nem correm.
+  const localizadorAtivo = featureEnabled('localizador')
+  const localizador = localizadorAtivo ? await createLocalizadorClient() : null
 
   const [favoritos, reservas, inscricoes] = await Promise.all([
     localizador
-      .from('favorites')
-      .select('id, created_at, drugs(id, name), pharmacies(name, slug)')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(40),
+      ? localizador
+          .from('favorites')
+          .select('id, created_at, drugs(id, name), pharmacies(name, slug)')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(40)
+      : { data: [] },
     localizador
-      .from('reservations')
-      .select('id, status, created_at, quantity, access_token, drugs(name), pharmacies(name, slug)')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(40),
+      ? localizador
+          .from('reservations')
+          .select(
+            'id, status, created_at, quantity, access_token, drugs(name), pharmacies(name, slug)',
+          )
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(40)
+      : { data: [] },
     loadInscricoes(createAdminClient(), user, {
       select: 'id, evento_id, created_at, compareceu',
     }),
@@ -130,7 +140,9 @@ export default async function AtividadePage() {
         <div>
           <p className="conta-kicker">{t('account.kicker')}</p>
           <h1 className="conta-title">{t('account.activity.title')}</h1>
-          <p className="conta-sub">{t('account.activity.sub')}</p>
+          <p className="conta-sub">
+            {t(localizadorAtivo ? 'account.activity.sub' : 'account.activity.subHidden')}
+          </p>
         </div>
       </header>
 
@@ -138,11 +150,15 @@ export default async function AtividadePage() {
         <section className="conta-panel">
           <div className="conta-empty">
             <p className="conta-empty-title">{t('account.activity.emptyTitle')}</p>
-            <p className="conta-empty-sub">{t('account.activity.emptySub')}</p>
+            <p className="conta-empty-sub">
+              {t(localizadorAtivo ? 'account.activity.emptySub' : 'account.activity.emptySubHidden')}
+            </p>
             <p className="conta-empty-acts">
-              <Link className="conta-btn conta-btn--primary" href={`${LOCATOR_ORIGIN}/pesquisa`}>
-                {t('account.activity.searchDrug')}
-              </Link>
+              {localizadorAtivo && (
+                <Link className="conta-btn conta-btn--primary" href={`${LOCATOR_ORIGIN}/pesquisa`}>
+                  {t('account.activity.searchDrug')}
+                </Link>
+              )}
               <a className="conta-btn conta-btn--ghost" href={`${SITE_ORIGIN}/${lang}/eventos`}>
                 {t('account.activity.viewEvents')}
               </a>

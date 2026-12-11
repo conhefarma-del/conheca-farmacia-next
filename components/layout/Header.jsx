@@ -297,7 +297,9 @@ export default function Header({ lang, t, onToggleDrawer }) {
                 </div>
               </>
             ) : (
-              <>{/* Login/register hidden */}</>
+              <Link href={`/${lang}/entrar`} className="profile-login-link">
+                <span>Entrar</span>
+              </Link>
             )}
           </div>
 

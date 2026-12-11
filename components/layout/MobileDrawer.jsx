@@ -183,7 +183,10 @@ export default function MobileDrawer({ lang, t, open, onClose }) {
               </button>
             </div>
           ) : (
-            <>{/* Login/register hidden */}</>
+            <Link href={`/${lang}/entrar`} className="drawer-auth-link" onClick={handleClose}>
+              <LogIn size={18} />
+              Entrar
+            </Link>
           )}
           <div className="drawer-footer-row">
             <span className="drawer-brand-mini">Conheça Farmácia</span>

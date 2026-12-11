@@ -5,6 +5,7 @@ import HubClient from '@/components/account/HubClient'
 import { emailsDaConta, loadInscricoes } from '@/lib/account-inscricoes'
 import { LOCATOR_ORIGIN, SITE_ORIGIN } from '@/lib/account-urls'
 import { accountLocale, accountTranslator } from '@/lib/account-i18n'
+import { featureEnabled } from '@/lib/features'
 
 export const dynamic = 'force-dynamic'
 
@@ -160,7 +161,11 @@ export default async function ContaPage() {
       })
     : t('account.overview.accountDefault')
 
-  const saved = await loadSaved(supabase, user.id, { t, lang })
+  // Com o Localizador oculto não se lê nada de `localizador.*` — a caixa
+  // «Guardados» também não é renderizada. Dados intactos.
+  const saved = featureEnabled('localizador')
+    ? await loadSaved(supabase, user.id, { t, lang })
+    : { items: [], total: 0 }
   const eventos = await loadProximaInscricao(supabase, user)
 
   // Preferências que a conta já guarda (nascem todas em `user_metadata`).
