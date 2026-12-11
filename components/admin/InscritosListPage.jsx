@@ -7,7 +7,11 @@ import {
   cancelarInscricaoAdmin,
   emitirCertificado,
 } from '@/lib/actions/content'
-import { pedirConfirmacaoPresenca, definirPresencaAdmin } from '@/lib/actions/inscricoes-rsvp'
+import {
+  pedirConfirmacaoPresenca,
+  pedirConfirmacaoPresencaSelecionados,
+  definirPresencaAdmin,
+} from '@/lib/actions/inscricoes-rsvp'
 import ComprovativoModal from '@/components/admin/ComprovativoModal'
 import CertificadoParticipacao from '@/components/admin/CertificadoParticipacao'
 import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
@@ -57,6 +61,10 @@ export default function InscritosListPage({
   const [cancelandoId, setCancelandoId] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [aviso, setAviso] = useState(null)
+  // Seleção manual para reenviar o pedido de confirmação só a quem o admin
+  // escolher, como no modo manual da newsletter.
+  const [selecionadas, setSelecionadas] = useState(new Set())
+  const [enviandoSelecionadas, setEnviandoSelecionadas] = useState(false)
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const inicio = total === 0 ? 0 : (page - 1) * pageSize + 1
@@ -64,6 +72,9 @@ export default function InscritosListPage({
 
   // Filtros e paginação vivem na URL — o servidor só envia 25 linhas.
   function navegar(next = {}) {
+    // A seleção é da página visível: sem isto, ids de outra página ficavam
+    // marcados sem aparecer na tabela.
+    setSelecionadas(new Set())
     const params = new URLSearchParams()
     const q = next.q !== undefined ? next.q : termo
     const evento = next.evento !== undefined ? next.evento : filtroEvento
@@ -159,6 +170,63 @@ export default function InscritosListPage({
       router.refresh()
     }
     setEnviando(false)
+  }
+
+  const confirmadasNaPagina = inscricoes.filter((i) => i.status === 'confirmada')
+  const todasSelecionadas =
+    confirmadasNaPagina.length > 0 &&
+    confirmadasNaPagina.every((i) => selecionadas.has(i.id))
+
+  function alternarSelecionada(id, checked) {
+    setSelecionadas((prev) => {
+      const next = new Set(prev)
+      if (checked) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  }
+
+  function alternarTodasSelecionadas(checked) {
+    setSelecionadas((prev) => {
+      const next = new Set(prev)
+      for (const i of confirmadasNaPagina) {
+        if (checked) next.add(i.id)
+        else next.delete(i.id)
+      }
+      return next
+    })
+  }
+
+  async function enviarAosSelecionados() {
+    const ids = [...selecionadas]
+    if (ids.length === 0) return
+
+    const confirmar = window.confirm(
+      `Enviar o pedido de confirmação de presença a ${ids.length} ${
+        ids.length === 1 ? 'inscrito selecionado' : 'inscritos selecionados'
+      }?`
+    )
+    if (!confirmar) return
+
+    setErro(null)
+    setAviso(null)
+    setEnviandoSelecionadas(true)
+    const result = await pedirConfirmacaoPresencaSelecionados(ids)
+    if (!result?.success) {
+      setErro(result?.error || 'Não foi possível enviar o pedido de confirmação.')
+    } else {
+      setAviso(
+        `${result.sent} ${result.sent === 1 ? 'email enviado' : 'emails enviados'}` +
+          (result.failed > 0 ? ` · ${result.failed} falharam` : '') +
+          (result.skipped > 0
+            ? ` · ${result.skipped} sem vaga confirmada ou com evento já passado`
+            : '') +
+          '.'
+      )
+      setSelecionadas(new Set())
+      router.refresh()
+    }
+    setEnviandoSelecionadas(false)
   }
 
   /**
@@ -305,6 +373,21 @@ export default function InscritosListPage({
         >
           {enviando ? 'A enviar…' : 'Pedir confirmação de presença'}
         </button>
+        <button
+          type="button"
+          className="admin-btn admin-btn-primary"
+          disabled={selecionadas.size === 0 || enviandoSelecionadas}
+          title={
+            selecionadas.size > 0
+              ? 'Enviar o pedido de confirmação só às inscrições selecionadas'
+              : 'Selecione primeiro os inscritos na tabela'
+          }
+          onClick={enviarAosSelecionados}
+        >
+          {enviandoSelecionadas
+            ? 'A enviar…'
+            : `Pedir confirmação aos selecionados (${selecionadas.size})`}
+        </button>
       </div>
 
       {erro && (
@@ -376,6 +459,17 @@ export default function InscritosListPage({
         <table className="admin-table">
           <thead>
             <tr>
+              <th style={{ width: 36 }}>
+                <input
+                  type="checkbox"
+                  checked={todasSelecionadas}
+                  disabled={confirmadasNaPagina.length === 0}
+                  onChange={(e) => alternarTodasSelecionadas(e.target.checked)}
+                  aria-label="Selecionar todos os confirmados desta página"
+                  title="Selecionar todos os confirmados desta página"
+                  style={{ cursor: 'pointer' }}
+                />
+              </th>
               <th>Nome</th>
               <th>Email</th>
               <th>Evento</th>
@@ -388,7 +482,7 @@ export default function InscritosListPage({
           <tbody>
             {inscricoes.length === 0 && (
               <tr>
-                <td colSpan={7} style={{ textAlign: 'center', padding: 32, color: '#888' }}>
+                <td colSpan={8} style={{ textAlign: 'center', padding: 32, color: '#888' }}>
                   Nenhuma inscrição encontrada.
                 </td>
               </tr>
@@ -400,6 +494,24 @@ export default function InscritosListPage({
 
               return (
                 <tr key={i.id}>
+                  <td style={{ textAlign: 'center' }}>
+                    {i.status === 'confirmada' ? (
+                      <input
+                        type="checkbox"
+                        checked={selecionadas.has(i.id)}
+                        onChange={(e) => alternarSelecionada(i.id, e.target.checked)}
+                        aria-label={`Selecionar ${i.nome} para o pedido de confirmação`}
+                        style={{ cursor: 'pointer' }}
+                      />
+                    ) : (
+                      <span
+                        title="Só as inscrições confirmadas podem receber o pedido"
+                        style={{ color: '#9ca3af' }}
+                      >
+                        —
+                      </span>
+                    )}
+                  </td>
                   <td>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                       {filtroEstado === 'lista_espera' && (
@@ -678,6 +790,16 @@ export default function InscritosListPage({
                 )}
 
                 <div className="admin-mcard-actions">
+                  {i.status === 'confirmada' && (
+                    <label className="admin-mbtn">
+                      <input
+                        type="checkbox"
+                        checked={selecionadas.has(i.id)}
+                        onChange={(e) => alternarSelecionada(i.id, e.target.checked)}
+                      />
+                      Incluir no envio
+                    </label>
+                  )}
                   <button
                     type="button"
                     className="admin-mbtn admin-mbtn-primary"
