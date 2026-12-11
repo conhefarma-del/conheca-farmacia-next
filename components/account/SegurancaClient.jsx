@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { deleteMyAccount, pedirAlteracaoEmail } from '@/lib/actions/account'
 import { AtSign, KeyRound, Loader2, LogOut, ShieldAlert, Trash2 } from 'lucide-react'
 import { LangContext } from '@/lib/contexts'
+import { featureEnabled } from '@/lib/features'
 
 /**
  * Segurança da conta (conta.conhecafarmacia.com/perfil/seguranca).
@@ -304,7 +305,11 @@ export default function SegurancaClient({ email, isInternal }) {
             </div>
             <div className="conta-panel-body">
               <p className="conta-hint" style={{ marginTop: 0 }}>
-                {t('account.security.infoHint')}
+                {t(
+                  featureEnabled('localizador')
+                    ? 'account.security.infoHint'
+                    : 'account.security.infoHintHidden',
+                )}
               </p>
               <p className="conta-hint">
                 <Link href="/perfil" style={{ color: 'var(--color-brand-accent)' }}>
@@ -330,7 +335,11 @@ export default function SegurancaClient({ email, isInternal }) {
               ) : (
                 <>
                   <p className="conta-hint" style={{ marginTop: 0 }}>
-                    {t('account.security.dangerHint')}
+                    {t(
+                      featureEnabled('localizador')
+                        ? 'account.security.dangerHint'
+                        : 'account.security.dangerHintHidden',
+                    )}
                   </p>
 
                   <label style={{ display: 'block', marginTop: '0.75rem' }}>

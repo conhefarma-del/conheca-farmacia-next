@@ -224,7 +224,13 @@ export default function HubClient({
         <div>
           <p className="conta-kicker">{t('account.kicker')}</p>
           <h1 className="conta-title">{displayName}</h1>
-          <p className="conta-sub">{t('account.overview.sub')}</p>
+          <p className="conta-sub">
+            {t(
+              featureEnabled('localizador')
+                ? 'account.overview.sub'
+                : 'account.overview.subHidden',
+            )}
+          </p>
         </div>
         <div className="conta-head-acts">
           <Link href="/perfil/seguranca" className="conta-btn conta-btn--ghost conta-btn--sm">
@@ -489,7 +495,13 @@ export default function HubClient({
                   <Link className="conta-row-title" href="/perfil/atividade">
                     {t('account.overview.activity')}
                   </Link>
-                  <span className="conta-row-meta">{t('account.overview.activitySub')}</span>
+                  <span className="conta-row-meta">
+                    {t(
+                      featureEnabled('localizador')
+                        ? 'account.overview.activitySub'
+                        : 'account.overview.activitySubHidden',
+                    )}
+                  </span>
                 </div>
               </li>
             </ul>

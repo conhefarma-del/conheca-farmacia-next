@@ -5,6 +5,7 @@ import { Loader2, SlidersHorizontal } from 'lucide-react'
 import { guardarPreferencias } from '@/lib/actions/account'
 import { useTheme } from '@/components/providers/ThemeProvider'
 import { LangContext } from '@/lib/contexts'
+import { featureEnabled } from '@/lib/features'
 
 /**
  * Preferências da conta (idioma, aparência, contacto).
@@ -16,7 +17,9 @@ import { LangContext } from '@/lib/contexts'
  *
  * O telefone e o município não são decorativos: o Localizador pré-preenche a
  * reserva com eles (o que estiver no formulário continua a mandar — a reserva
- * grava o que a pessoa escreveu, não o perfil).
+ * grava o que a pessoa escreveu, não o perfil). Enquanto o Localizador estiver
+ * oculto (`lib/features.js`) os campos não aparecem e não são enviados, para
+ * o painel nunca apagar o contacto que a conta já tem.
  */
 
 const IDIOMAS = [
@@ -67,6 +70,7 @@ function Segmented({ label, options, value, onChange, t }) {
 export default function PreferenciasPanel({ lang, theme, phone, municipality }) {
   const { t } = useContext(LangContext)
   const { setMode } = useTheme()
+  const localizadorAtivo = featureEnabled('localizador')
   const [idioma, setIdioma] = useState(lang === 'en' ? 'en' : 'pt')
   const [aparencia, setAparencia] = useState(
     APARENCIAS.some((item) => item.value === theme) ? theme : 'system',
@@ -91,8 +95,7 @@ export default function PreferenciasPanel({ lang, theme, phone, municipality }) 
       const result = await guardarPreferencias({
         lang: idioma,
         theme: aparencia,
-        phone: telefone,
-        municipality: municipio,
+        ...(localizadorAtivo ? { phone: telefone, municipality: municipio } : {}),
       })
       if (result?.ok) {
         setMessage(t('account.preferences.saved'))
@@ -131,31 +134,35 @@ export default function PreferenciasPanel({ lang, theme, phone, municipality }) 
             onChange={chooseAparencia}
           />
 
-          <label>
-            <span className="conta-label">{t('account.preferences.phone')}</span>
-            <input
-              type="tel"
-              inputMode="tel"
-              value={telefone}
-              onChange={(event) => setTelefone(event.target.value)}
-              className="conta-field"
-              placeholder="923 114 500"
-              autoComplete="tel"
-            />
-          </label>
-          <p className="conta-hint">{t('account.preferences.phoneHint')}</p>
+          {localizadorAtivo && (
+            <>
+              <label>
+                <span className="conta-label">{t('account.preferences.phone')}</span>
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  value={telefone}
+                  onChange={(event) => setTelefone(event.target.value)}
+                  className="conta-field"
+                  placeholder="923 114 500"
+                  autoComplete="tel"
+                />
+              </label>
+              <p className="conta-hint">{t('account.preferences.phoneHint')}</p>
 
-          <label>
-            <span className="conta-label">{t('account.preferences.municipality')}</span>
-            <input
-              type="text"
-              value={municipio}
-              onChange={(event) => setMunicipio(event.target.value)}
-              className="conta-field"
-              placeholder="Luanda"
-              autoComplete="address-level2"
-            />
-          </label>
+              <label>
+                <span className="conta-label">{t('account.preferences.municipality')}</span>
+                <input
+                  type="text"
+                  value={municipio}
+                  onChange={(event) => setMunicipio(event.target.value)}
+                  className="conta-field"
+                  placeholder="Luanda"
+                  autoComplete="address-level2"
+                />
+              </label>
+            </>
+          )}
 
           {error && (
             <p className="conta-hint" style={{ color: '#a3231f' }} role="alert">

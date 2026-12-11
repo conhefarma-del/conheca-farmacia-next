@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import PreferenciasPanel from '@/components/account/PreferenciasPanel'
 import { accountTranslator } from '@/lib/account-i18n'
+import { featureEnabled } from '@/lib/features'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,8 +19,8 @@ export async function generateMetadata() {
  * Preferências da conta.
  *
  * A página é a casa do painel que antes vivia na visão geral: idioma,
- * aparência e os dados de contacto (telefone e município) que pré-preenchem
- * formulários no site e no Localizador.
+ * aparência e — enquanto o Localizador estiver visível — os dados de contacto
+ * (telefone e município) que pré-preenchem os formulários dele.
  */
 export default async function PreferenciasPage() {
   const supabase = await createClient()
@@ -38,7 +39,13 @@ export default async function PreferenciasPage() {
         <div>
           <p className="conta-kicker">{t('account.kicker')}</p>
           <h1 className="conta-title">{t('account.preferences.title')}</h1>
-          <p className="conta-sub">{t('account.preferences.sub')}</p>
+          <p className="conta-sub">
+            {t(
+              featureEnabled('localizador')
+                ? 'account.preferences.sub'
+                : 'account.preferences.subHidden',
+            )}
+          </p>
         </div>
       </header>
 

@@ -4,6 +4,7 @@ import { Download, KeyRound, ShieldCheck } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { SITE_ORIGIN } from '@/lib/account-urls'
 import { accountTranslator } from '@/lib/account-i18n'
+import { featureEnabled } from '@/lib/features'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,7 +26,9 @@ export async function generateMetadata() {
  *
  * Nada aqui promete mais do que o código faz: o JSON sai com o perfil, os
  * guardados, as reservas e as inscrições; a conta interna não aparece porque
- * esta área é dos clientes.
+ * esta área é dos clientes. Com o Localizador oculto, as linhas e a cópia que
+ * falavam dele saem, mas a exportação continua a levar esses dados — são da
+ * pessoa e não se apagam por a interface os esconder.
  */
 export default async function PrivacidadePage() {
   const supabase = await createClient()
@@ -36,6 +39,7 @@ export default async function PrivacidadePage() {
   if (!user) redirect('/entrar?next=/perfil/privacidade')
 
   const { lang, t } = accountTranslator(user)
+  const localizadorAtivo = featureEnabled('localizador')
 
   return (
     <main className="conta-page">
@@ -63,18 +67,26 @@ export default async function PrivacidadePage() {
                   <span className="conta-row-meta">{t('account.privacy.storeAccountSub')}</span>
                 </div>
               </li>
-              <li className="conta-row">
-                <div className="conta-row-main">
-                  <span className="conta-row-title">{t('account.privacy.storeSaved')}</span>
-                  <span className="conta-row-meta">{t('account.privacy.storeSavedSub')}</span>
-                </div>
-              </li>
-              <li className="conta-row">
-                <div className="conta-row-main">
-                  <span className="conta-row-title">{t('account.privacy.storeReservations')}</span>
-                  <span className="conta-row-meta">{t('account.privacy.storeReservationsSub')}</span>
-                </div>
-              </li>
+                            {localizadorAtivo && (
+                <>
+                  <li className="conta-row">
+                    <div className="conta-row-main">
+                      <span className="conta-row-title">{t('account.privacy.storeSaved')}</span>
+                      <span className="conta-row-meta">{t('account.privacy.storeSavedSub')}</span>
+                    </div>
+                  </li>
+                  <li className="conta-row">
+                    <div className="conta-row-main">
+                      <span className="conta-row-title">
+                        {t('account.privacy.storeReservations')}
+                      </span>
+                      <span className="conta-row-meta">
+                        {t('account.privacy.storeReservationsSub')}
+                      </span>
+                    </div>
+                  </li>
+                </>
+              )}
               <li className="conta-row">
                 <div className="conta-row-main">
                   <span className="conta-row-title">{t('account.privacy.storeInscriptions')}</span>
@@ -99,7 +111,11 @@ export default async function PrivacidadePage() {
             </div>
             <div className="conta-panel-body">
               <p className="conta-hint" style={{ marginTop: 0 }}>
-                {t('account.privacy.exportHint')}
+                {t(
+                  localizadorAtivo
+                    ? 'account.privacy.exportHint'
+                    : 'account.privacy.exportHintHidden',
+                )}
               </p>
               {/* Route Handler de download, não uma página: `Link` faria uma
                   navegação de cliente e o ficheiro nunca chegava a
@@ -127,7 +143,11 @@ export default async function PrivacidadePage() {
             </div>
             <div className="conta-panel-body">
               <p className="conta-hint" style={{ marginTop: 0 }}>
-                {t('account.privacy.deleteHint')}
+                {t(
+                  localizadorAtivo
+                    ? 'account.privacy.deleteHint'
+                    : 'account.privacy.deleteHintHidden',
+                )}
               </p>
               <Link
                 href="/perfil/seguranca"
