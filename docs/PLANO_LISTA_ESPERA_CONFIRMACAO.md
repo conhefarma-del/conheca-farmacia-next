@@ -82,10 +82,12 @@ encontra o formulário pré-preenchido. Detalhe em
   → sucesso: email 'waitlist_joined' (after()) + «Pedido registado»
 ```
 
-A RPC passou a validar capacidade e data (migração `307_join_waitlist_guards.sql`).
-O formulário de `/inscricao` deixa de ficar com `pointer-events: none` quando o
-evento está cheio — o submit fica desativado mas o botão de espera valida campos
-visíveis.
+A RPC passou a validar capacidade e data (migração `307_join_waitlist_guards.sql`,
+aplicada no projecto `tbqsazriorqzexjwhekw` a 2026-12-11). O formulário de
+`/inscricao` deixa de ficar com `pointer-events: none` quando o evento está
+cheio — o submit fica desativado mas o botão de espera valida campos visíveis.
+A contagem de lotação da página de detalhe deixou de estar em cache de 1 h e o
+primeiro poll corre ao montar (ver §5 do documento acima).
 
 ### 4.1 Pedir confirmação de presença (admin)
 

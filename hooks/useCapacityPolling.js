@@ -53,8 +53,14 @@ export function useCapacityPolling(eventId, initialCount = 0) {
       }, intervalRef.current)
     }
 
-    // Start polling
-    poll()
+    // Primeiro fetch imediato: o `initialCount` vem do render do servidor,
+    // que pode estar desatualizado. Sem isto, a página do evento mostrava
+    // «vagas disponíveis» durante os 30 s do primeiro intervalo.
+    // Num timeout de 0 (e não no corpo do effect) para o `setLoading`
+    // inicial não provocar um render em cascata.
+    timerRef.current = setTimeout(() => {
+      fetchCount().then(poll)
+    }, 0)
 
     // Pause when tab is hidden
     const handleVisibility = () => {

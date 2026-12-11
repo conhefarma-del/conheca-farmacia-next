@@ -8,7 +8,10 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
  * Contagem pública de inscrições confirmadas de um evento.
  *
  * Só devolve um número — nunca PII. O cache curto evita que cada visitante
- * dispare uma Server Action a cada 30 s. O polling do cliente usa esta rota.
+ * dispare uma consulta a cada 30 s. O polling do cliente usa esta rota.
+ *
+ * `stale-while-revalidate` curto (10 s): um evento que enche não pode
+ * continuar a anunciar vagas depois de o primeiro poll já ter acontecido.
  */
 export async function GET(_request, { params }) {
   const { id } = await params
@@ -32,7 +35,7 @@ export async function GET(_request, { params }) {
     { count: count || 0 },
     {
       headers: {
-        'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',
+        'Cache-Control': 'public, s-maxage=5, stale-while-revalidate=10',
       },
     }
   )

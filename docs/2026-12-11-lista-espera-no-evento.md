@@ -18,6 +18,7 @@ Agora:
 3. **RPC com guardas** → a fila só aceita eventos publicados, por acontecer, com inscrições abertas e **realmente cheios**; há vagas livres devolve `not_full`.
 4. **Email de confirmação** → entrar na fila gera um email informativo (novo `kind = waitlist_joined`), para a pessoa ter registo do pedido.
 5. **`/inscricao` deixa de ser um beco sem saída** → com o evento cheio o formulário continua editável (só o submit é desativado), para quem chega pelo link directo conseguir usar o botão de espera.
+6. **Lotação fresca na página de detalhe** → a contagem do servidor deixou de estar em `unstable_cache` de 1 h e o polling faz o primeiro fetch ao montar, não 30 s depois (ver §5).
 
 ---
 
@@ -96,7 +97,26 @@ Continua a validar com `inscriptionFormSchema` e a recusar `registration_closed`
 
 ---
 
-## 5. Traduções
+## 5. Lotação desactualizada na página do evento
+
+Sintoma: `/eventos` já mostrava «Completo», mas `/eventos/[slug]` continuava a mostrar vagas e o botão «Inscrever-me» durante ~30 s.
+
+Duas causas somadas:
+
+1. `getEventInscriptionCount` estava em `unstable_cache` com `revalidate: 3600`. A página é `force-dynamic`, mas o número vinha do cache de 1 h — e a contagem incluía inscrições canceladas/lista de espera.
+2. `useCapacityPolling` só agendava o primeiro fetch para 30 s depois de montar. Nesse intervalo o `initialCount` do servidor era a única verdade.
+
+Correcções:
+
+| Ficheiro | Alteração |
+|---|---|
+| `lib/api/events.js` | `getEventInscriptionCount` passou a função sem cache, a contar só `status = 'confirmada'` |
+| `hooks/useCapacityPolling.js` | primeiro fetch num timeout de 0 ao montar, antes do intervalo de 30 s |
+| `app/api/events/[id]/capacity/route.js` | `s-maxage=5, stale-while-revalidate=10` (era 10/30) |
+
+A página continua `force-dynamic` e a rota pública mantém cache curto para não levar um `count` por visitante a cada poll. O custo é um `count` `head` por render da página de detalhe.
+
+## 6. Traduções
 
 Namespace novo `lista_espera` em PT e EN: `cta`, `full_notice`, `title`, `intro`, `submit`, `submitting`, `close`, `cancel`, `required_note`, `success_title`, `success_message`, `success_done`, `spot_opened_title`, `spot_opened_message`, `spot_opened_cta` e seis erros (`duplicate`, `not_full`, `event_started`, `registration_closed`, `rate_limited`, `validation_failed`) + `error_generic`.
 
@@ -104,19 +124,20 @@ As etiquetas dos campos são reaproveitadas de `inscricao.*` — não há duplic
 
 ---
 
-## 6. Activação (passos do utilizador)
+## 7. Activação
 
-Nada foi aplicado à base de dados nem às Edge Functions.
+| Passo | Estado |
+|---|---|
+| Migração `307_join_waitlist_guards.sql` no projecto `tbqsazriorqzexjwhekw` | **aplicada a 2026-12-11** pela Management API; `join_waitlist` já contém `not_full`, `event_started` e `registration_closed`, `SECURITY DEFINER`, `EXECUTE` só para `service_role` |
+| Migração `306_rsvp_waitlist_promotion.sql` | já estava aplicada (colunas `presenca_estado`/`promovida_em` e `promote_waitlist` existem) |
+| `supabase functions deploy send-event-email` | **pendente** — sem este deploy, entrar na fila funciona mas não sai o email de confirmação (a Edge antiga recusa `waitlist_joined` com `invalid_kind`; a Server Action regista a falha) |
+| `EDGE_INTERNAL_KEY` no Next e na Edge | já era requisito do envio actual; confirmar que existe nos dois lados |
 
-1. Aplicar `supabase/migrations/307_join_waitlist_guards.sql` (SQL Editor ou `supabase db push`).
-2. `supabase functions deploy send-event-email` — sem este deploy, entrar na fila continua a funcionar mas não sai email de confirmação (a Edge antiga recusa `waitlist_joined` com `invalid_kind`, e a Server Action só registra a falha).
-3. Confirmar que `EDGE_INTERNAL_KEY` está definido no projecto Next e na Edge (já era requisito do envio actual).
-
-Até ao passo 1, a página do evento já abre o pop-up, mas a RPC antiga aceita fila em eventos com vagas livres.
+Testes da migração em transacção revertida: evento passado → `event_started`; evento cheio → `ok` (1 linha, revertida); repetido → `duplicate`; uuid inexistente → `event_not_found`; evento com capacidade aumentada → `not_full`; sem resíduos `teste-307-*` na tabela.
 
 ---
 
-## 7. Verificação
+## 8. Verificação
 
 ### Automática
 
@@ -145,9 +166,9 @@ npx --no-install eslint components/content/WaitlistModal.jsx \
 
 ---
 
-## 8. Riscos e não-objectivos
+## 9. Riscos e não-objectivos
 
-- **Migração e Edge não aplicadas** — o código assume a 307 e o template novo; ver §6.
+- **Edge não publicada** — o template `waitlist_joined` só funciona depois do deploy; ver §7.
 - **Duplicação de caminhos** — a lista de espera continua acessível por `/inscricao`; o pop-up é a via principal, não a única. Não se redirecciona a página para não quebrar links antigos.
 - **Promoção continua a ser feita pela RPC** (`promote_waitlist`), por ordem de chegada; este trabalho não mostrou a posição na fila nem alterou a promoção.
 - **Sem captcha** — mantém-se o rate limit por email/IP e o honeypot da inscrição não se aplica ao pop-up (não há campo oculto). Abuso continua limitado pela RPC e pelo `check_rate_limit` da inscrição.
