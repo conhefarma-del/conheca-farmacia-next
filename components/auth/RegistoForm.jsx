@@ -47,7 +47,11 @@ export default function RegistoClient({
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}${confirmPath}`,
+          // `next` viaja no próprio link: o cookie é curto e a confirmação
+          // por email pode chegar depois de ele expirar.
+          emailRedirectTo: nextUrl
+            ? `${window.location.origin}${confirmPath}?next=${encodeURIComponent(nextUrl)}`
+            : `${window.location.origin}${confirmPath}`,
           data: {
             display_name: email.split('@')[0],
           },
@@ -57,6 +61,12 @@ export default function RegistoClient({
       if (signUpError) {
         setError(signUpError.message || 'Erro ao criar conta')
         setLoading(false)
+        return
+      }
+
+      // Confirmação de email desligada: já há sessão, volta-se ao destino.
+      if (data.session) {
+        window.location.href = nextUrl || confirmPath
         return
       }
 

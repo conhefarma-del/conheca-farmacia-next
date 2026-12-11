@@ -1,4 +1,7 @@
+import { redirect } from 'next/navigation'
 import { loadTranslations, t, SUPPORTED_LANGS, DEFAULT_LANG } from '@/lib/i18n'
+import { createClient } from '@/lib/supabase/server'
+import { safeNext } from '@/lib/account-next'
 import RegistoClient from '@/components/auth/RegistoForm'
 
 export const dynamic = 'force-dynamic'
@@ -17,8 +20,28 @@ export async function generateMetadata({ params }) {
   }
 }
 
-export default async function RegistoPage({ params }) {
+export default async function RegistoPage({ params, searchParams }) {
   const { lang } = await params
+  const { next } = await searchParams
   const safeLang = SUPPORTED_LANGS.includes(lang) ? lang : DEFAULT_LANG
-  return <RegistoClient lang={safeLang} />
+
+  // `?next=` só existe quando o fluxo tem de voltar a um sítio concreto (a
+  // inscrição). Sem ele mantém-se o destino antigo (`/{lang}/conta-criada`).
+  const nextUrl = typeof next === 'string' ? safeNext(next, null) : null
+
+  if (nextUrl) {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    if (user) redirect(nextUrl)
+  }
+
+  return (
+    <RegistoClient
+      lang={safeLang}
+      nextUrl={nextUrl}
+      {...(nextUrl ? { confirmPath: '/auth/confirm' } : {})}
+    />
+  )
 }

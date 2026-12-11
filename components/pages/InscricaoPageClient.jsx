@@ -7,6 +7,7 @@ import { validateField, submitInscription, checkDuplicate, joinWaitlist } from '
 import { useCapacityPolling } from '@/hooks/useCapacityPolling'
 import Breadcrumb from '@/components/ui/Breadcrumb'
 import InscricaoBilhete from '@/components/pages/InscricaoBilhete'
+import InscricaoContaNudge from '@/components/pages/InscricaoContaNudge'
 import { AlertCircle, Printer, CheckCircle2, Download, Lock } from 'lucide-react'
 
 const RATE_LIMIT_MS = 5000
@@ -22,6 +23,7 @@ export default function InscricaoPageClient({
   capacity,
   initialInscriptionCount = 0,
   registrationClosed = false,
+  hasSession = false,
   prefill = null,
 }) {
   const { t } = useContext(LangContext)
@@ -55,6 +57,7 @@ export default function InscricaoPageClient({
   const [emailSent, setEmailSent] = useState(true)
   const [inscriptionId, setInscriptionId] = useState(null)
   const [shareCode, setShareCode] = useState(null)
+  const [showAccountNudge, setShowAccountNudge] = useState(false)
   // shortRef: zero-padded inscription int8 id, e.g. 85 -> "000085".
   // inscricoes.id is int8 (not UUID), so slice(-8) of "85" = "85" not useful.
   // Use the int8 directly, padded to 6 digits for consistent display.
@@ -63,12 +66,32 @@ export default function InscricaoPageClient({
     [inscriptionId]
   )
 
+  const inscriptionPath = `/${lang}/${lang === 'en' ? 'register' : 'inscricao'}`
+  const backToInscription = eventoId ? `${inscriptionPath}?eventoId=${eventoId}` : inscriptionPath
+  const signupHref = `/${lang}/registo?next=${encodeURIComponent(backToInscription)}`
+
   const breadcrumbItems = [
     { label: t('nav.inicio'), href: `/${lang}` },
     { label: t('nav.eventos'), href: `/${lang}/eventos` },
     ...(eventoSlug && eventTitle ? [{ label: eventTitle, href: `/${lang}/eventos/${eventoSlug}` }] : []),
     { label: t('inscricao.title') },
   ]
+
+  // Recomendar conta a quem não tem sessão. Aparece uma vez por sessão e
+  // fecha-se sem bloquear a inscrição; quem continuar sem conta pode criá-la
+  // depois com o mesmo email e fica com o comprovativo.
+  useEffect(() => {
+    if (hasSession || !eventoId) return
+    const key = `cf_nudge_inscricao_${eventoId}`
+    try { if (sessionStorage.getItem(key)) return } catch {}
+    const timer = setTimeout(() => setShowAccountNudge(true), 800)
+    return () => clearTimeout(timer)
+  }, [hasSession, eventoId])
+
+  const closeAccountNudge = useCallback(() => {
+    setShowAccountNudge(false)
+    try { sessionStorage.setItem(`cf_nudge_inscricao_${eventoId}`, '1') } catch {}
+  }, [eventoId])
 
   // Show redirect button after delay (gives fire-and-forget fetch time to complete)
   useEffect(() => {
@@ -394,6 +417,12 @@ export default function InscricaoPageClient({
         <div className="container-center">
           <div className="inscription-container">
             <div id="form-container" className="inscription-form-wrapper">
+              <InscricaoContaNudge
+                open={showAccountNudge}
+                onClose={closeAccountNudge}
+                signupHref={signupHref}
+                t={t}
+              />
               {/* Header */}
               <div className="inscription-header mb-12">
                 <h1 className="inscription-title" data-i18n="inscricao.heading">{t('inscricao.heading')}</h1>

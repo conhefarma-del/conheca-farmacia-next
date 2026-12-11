@@ -79,12 +79,14 @@ export default async function InscricaoPage({ params, searchParams }) {
   // Quem tem sessão recebe o formulário pré-preenchido com os dados que
   // guardou na conta (`user_metadata.inscricao`). Visitantes entram vazios.
   let prefill = null
+  let hasSession = false
   try {
     const supabase = await createClient()
     const {
       data: { user },
     } = await supabase.auth.getUser()
     if (user?.email) {
+      hasSession = true
       const meta = user.user_metadata || {}
       const dados = meta.inscricao || {}
       prefill = {
@@ -111,6 +113,7 @@ export default async function InscricaoPage({ params, searchParams }) {
       capacity={event?.capacity || null}
       initialInscriptionCount={initialCount}
       registrationClosed={registrationClosed}
+      hasSession={hasSession}
       prefill={prefill}
     />
   )
