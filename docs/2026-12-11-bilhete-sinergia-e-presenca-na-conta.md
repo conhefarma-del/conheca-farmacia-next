@@ -151,28 +151,31 @@ Estados de `presenca_estado`: `pendente | confirmou | nao_vai`. `compareceu` con
 
 ### 4.1 Incidente de produção — PDF a 404
 
-Depois do deploy, o download do comprovativo passou a responder 404 (`Not found`) em produção, com a rota a casar (`X-Matched-Path: /api/comprovativo/[id]/pdf`). Os logs de runtime mostraram a causa:
+Depois do deploy, o download do comprovativo passou a responder 404 (`Not found`) em produção, apesar de a rota casar (`X-Matched-Path: /api/comprovativo/[id]/pdf`). Os logs de runtime deram duas causas, por esta ordem:
 
 ```
-[comprovativo-pdf] generation failed: ENOENT: no such file or directory,
-  open '/var/task/public/images/sinergia_2027/padrao-email-1080x540.jpg'
+1) [comprovativo-pdf] generation failed: ENOENT: no such file or directory,
+     open '/var/task/public/images/sinergia_2027/padrao-email-1080x540.jpg'
+2) [comprovativo-pdf] generation failed: Expected <div> to have explicit
+     "display: flex" … if it has more than one child node.
 ```
 
-O tracing do Next não inclui os ficheiros de `public/` lidos com `fs` e um caminho montado em runtime (`path.join(process.cwd(), 'public', …)`), pelo que a função era deployada sem fontes, logo e padrão. Resultado: o `catch` da rota devolvia o mesmo 404 de «código inválido», o que escondeu o erro.
+**Causa 1 — ficheiro nunca versionado.** `public/images/sinergia_2027/` estava `untracked`: o padrão existia em disco mas nunca chegou ao repositório nem ao deploy. O 404 da rota escondeu o erro, porque o `catch` devolve o mesmo «Not found» de código inválido.
 
-**Correcção:** `outputFileTracingIncludes` em `next.config.mjs`, com o padrão da rota e as três pastas:
+**Causa 2 — nó inválido para o Satori.** O rodapé do bilhete tinha um `<div>` com dois filhos de texto (rótulo + título do evento) sem `display: flex`, o que o Satori recusa. Passou a um único template literal.
 
-```js
-outputFileTracingIncludes: {
-  '/api/comprovativo/[id]/pdf': [
-    './public/fonts/**',
-    './public/logo/**',
-    './public/images/sinergia_2027/**',
-  ],
-}
+```jsx
+// antes
+<div>
+  {en ? 'Registration receipt' : 'Comprovativo de inscrição'}
+  {eventTitle ? ` · ${eventTitle}` : ''}
+</div>
+
+// depois
+<div>{`${en ? 'Registration receipt' : 'Comprovativo de inscrição'}${eventTitle ? ` · ${eventTitle}` : ''}`}</div>
 ```
 
-Isto faz o mesmo para as fontes do bilhete (satori), o logo branco e o padrão — todos lidos com `fs` em `lib/pdf/buildPdf.js` e `app/api/comprovativo/[id]/pdf/route.js`.
+**Nota sobre tracing:** tentou-se `outputFileTracingIncludes` em `next.config.mjs` (`/app/api/comprovativo/[id]/pdf`) para incluir `public/` no bundle da função. **Não tem efeito:** o build usa Turbopack e essa opção é ignorada nesse modo em Next 16 ([next.js#97450](https://github.com/vercel/next.js/issues/97450)). A config ficou revertida; as fontes e o logo já estavam no bundle (referenciados noutros pontos), e o padrão passou a existir por estar versionado.
 
 **Não feito:** build, testes E2E e verificação visual no browser (pedido expresso para não correr build). Os percursos de clique em `/perfil/eventos` ainda não foram exercitados.
 

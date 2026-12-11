@@ -349,8 +349,7 @@ export default function ComprovativoSatori({
             }}
           >
             <div>
-              {en ? 'Registration receipt' : 'Comprovativo de inscrição'}
-              {eventTitle ? ` · ${eventTitle}` : ''}
+              {`${en ? 'Registration receipt' : 'Comprovativo de inscrição'}${eventTitle ? ` · ${eventTitle}` : ''}`}
             </div>
             <div>conhecafarmacia.com</div>
           </div>

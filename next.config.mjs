@@ -21,26 +21,6 @@ const nextConfig = {
   // generation pipeline (app/api/comprovativo/[id]/pdf/route.js).
   serverExternalPackages: ['@resvg/resvg-js'],
 
-  // Assets lidos com `fs` em runtime pela rota do comprovativo: fontes do
-  // bilhete (satori), logo e padrão de fundo. O tracing do Next não os vê
-  // (o caminho é montado com `path.join(process.cwd(), 'public', …)`), por
-  // isso a função era deployada sem eles e a produção respondia 404 com
-  // `ENOENT: /var/task/public/images/sinergia_2027/padrao-email-1080x540.jpg`.
-  // A chave é o caminho da rota; no App Router o Next compara com
-  // `/app/<rota>`, por isso as duas formas ficam declaradas.
-  outputFileTracingIncludes: {
-    '/app/api/comprovativo/[id]/pdf': [
-      './public/fonts/**',
-      './public/logo/**',
-      './public/images/sinergia_2027/**',
-    ],
-    '/api/comprovativo/[id]/pdf': [
-      './public/fonts/**',
-      './public/logo/**',
-      './public/images/sinergia_2027/**',
-    ],
-  },
-
   // SEC-UMN-04 (auditoria "O Sentinela" #7): security headers em todas as
   // rotas. A Content-Security-Policy NÃO é definida aqui — fonte única é o
   // proxy.js (middleware), que gera um nonce por pedido (script-src
