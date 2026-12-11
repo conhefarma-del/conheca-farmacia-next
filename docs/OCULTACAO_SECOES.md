@@ -30,6 +30,13 @@
 | `app/(identidade)/perfil/atividade/page.js` | favoritos e reservas saem da linha temporal — fica só «Inscreveu-se», com CTA para eventos |
 | `app/(identidade)/(auth)/layout.js` | porta «Localizador» e o rodapé «Uma conta para o site e para o Localizador» |
 | `components/layout/Header.jsx`, `MobileDrawer.jsx` | **reposta** a entrada «Entrar» (estava oculta desde `de44807` / `16c1ee3`), para a criação de conta ser pública |
+| `components/account/PreferenciasPanel.jsx` | campos **telemóvel** (preenchido automaticamente nas reservas) e **município** retirados do formulário e fora do payload |
+| `lib/actions/account.js` (`guardarPreferencias`) | só grava `phone`/`municipality` quando vêm no pedido — um formulário sem esses campos deixaria de gravar `null` e apagaria o contacto |
+| `app/(identidade)/perfil/privacidade/page.js` | linhas e dicas sobre guardados/reservas do Localizador (exportação e eliminação) substituídas por versões neutras |
+| `components/account/SegurancaClient.jsx` | dicas de segurança que falavam em favoritos/reservas passam a genéricas |
+| `components/account/HubClient.jsx` | subtítulo do hub e `activitySub` sem menção a guardados |
+
+**Como o texto volta sozinho:** as frases alternativas vivem em chaves i18n `*Hidden` (`account.activity.subHidden`, `emptySubHidden`; `account.preferences.subHidden`; `account.privacy.exportHintHidden`, `deleteHintHidden`; `account.overview.subHidden`, `activitySubHidden`; `account.security.infoHintHidden`, `dangerHintHidden`). Os componentes escolhem `featureEnabled('localizador') ? normal : hidden`; com a flag a `true` os textos originais voltam sem editar nada.
 
 **Continua acessível por URL directa** (não há 404, não há redirects):
 
