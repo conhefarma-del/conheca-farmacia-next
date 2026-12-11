@@ -30,6 +30,23 @@ const BADGE_ESPERA = {
   whiteSpace: 'nowrap',
 }
 
+/** Posição na fila — neutro, para não competir com o pill «Lista de espera». */
+const BADGE_POSICAO = {
+  display: 'inline-block',
+  minWidth: 24,
+  padding: '1px 6px',
+  borderRadius: 10,
+  background: '#f1f5f9',
+  color: '#475569',
+  border: '1px solid #cbd5e1',
+  fontSize: 11,
+  fontWeight: 700,
+  lineHeight: '16px',
+  textAlign: 'center',
+  fontVariantNumeric: 'tabular-nums',
+  whiteSpace: 'nowrap',
+}
+
 /** Resposta ao pedido de confirmação — separada de «compareceu». */
 const PRESENCA_LABEL = {
   pendente: 'Pendente',
@@ -49,6 +66,7 @@ export default function InscritosListPage({
   filtroEvento = '',
   filtroEstado = '',
   resumo = null,
+  esperaPorEvento = {},
 }) {
   const router = useRouter()
 
@@ -69,6 +87,10 @@ export default function InscritosListPage({
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const inicio = total === 0 ? 0 : (page - 1) * pageSize + 1
   const fim = Math.min(page * pageSize, total)
+  // Posição na fila só faz sentido com um evento escolhido e sem busca:
+  // sem evento a ordem mistura filas, e com busca a numeração é a do
+  // subconjunto encontrado, não a da fila real.
+  const mostrarPosicao = filtroEstado === 'lista_espera' && Boolean(filtroEvento) && !busca
 
   // Filtros e paginação vivem na URL — o servidor só envia 25 linhas.
   function navegar(next = {}) {
@@ -319,11 +341,15 @@ export default function InscritosListPage({
           style={{ maxWidth: 300 }}
         >
           <option value="">Todos os eventos</option>
-          {eventos.map((ev) => (
-            <option key={ev.id} value={ev.id}>
-              {ev.title}
-            </option>
-          ))}
+          {eventos.map((ev) => {
+            const emEspera = esperaPorEvento[ev.id] || 0
+            return (
+              <option key={ev.id} value={ev.id}>
+                {ev.title}
+                {emEspera > 0 ? ` — ${emEspera} em espera` : ''}
+              </option>
+            )
+          })}
         </select>
         <select
           value={filtroEstado}
@@ -360,6 +386,29 @@ export default function InscritosListPage({
         >
           Exportar CSV
         </a>
+        <button
+          type="button"
+          className="admin-btn admin-btn-secondary"
+          disabled={
+            !filtroEvento ||
+            filtroEstado === 'lista_espera' ||
+            (resumo?.lista_espera ?? 0) === 0
+          }
+          title={
+            !filtroEvento
+              ? 'Escolha primeiro um evento'
+              : (resumo?.lista_espera ?? 0) === 0
+                ? 'Este evento não tem ninguém em lista de espera'
+                : filtroEstado === 'lista_espera'
+                  ? 'Já está a ver a lista de espera'
+                  : 'Ordenar este evento por ordem de chegada à lista de espera'
+          }
+          onClick={() => navegar({ estado: 'lista_espera', page: 1 })}
+        >
+          {filtroEstado === 'lista_espera'
+            ? 'A ver lista de espera'
+            : `Ver lista de espera${filtroEvento && resumo ? ` (${resumo.lista_espera})` : ''}`}
+        </button>
         <button
           type="button"
           className="admin-btn admin-btn-primary"
@@ -454,6 +503,12 @@ export default function InscritosListPage({
         </div>
       )}
 
+      {filtroEstado === 'lista_espera' && !filtroEvento && (
+        <p style={{ marginBottom: 16, fontSize: 13, color: '#6b7280' }}>
+          Escolha um evento para ver a posição de cada pessoa na fila.
+        </p>
+      )}
+
       {/* Tabela */}
       <div className="admin-table-wrapper admin-desktop-only">
         <table className="admin-table">
@@ -514,12 +569,9 @@ export default function InscritosListPage({
                   </td>
                   <td>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      {filtroEstado === 'lista_espera' && (
-                        <span
-                          style={{ color: 'var(--admin-text-muted)', fontVariantNumeric: 'tabular-nums' }}
-                          title="Posição na lista de espera"
-                        >
-                          {posicao}.
+                      {mostrarPosicao && (
+                        <span style={BADGE_POSICAO} title={`Posição ${posicao} na lista de espera`}>
+                          {posicao}º
                         </span>
                       )}
                       {i.nome}
@@ -709,7 +761,7 @@ export default function InscritosListPage({
             return (
               <MobileCard key={i.id}>
                 <MobileCardHead
-                  title={filtroEstado === 'lista_espera' ? `${posicao}. ${i.nome}` : i.nome}
+                  title={mostrarPosicao ? `${posicao}º ${i.nome}` : i.nome}
                   meta={i.email}
                   status={
                     <>

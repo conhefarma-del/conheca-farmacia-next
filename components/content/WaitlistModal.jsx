@@ -179,7 +179,7 @@ export default function WaitlistModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="waitlist-title"
-        className="max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl border border-brand-divider bg-card shadow-2xl sm:max-w-lg sm:rounded-2xl"
+        className="max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl border border-brand-divider bg-brand-card shadow-2xl sm:max-w-lg sm:rounded-2xl"
       >
         <div className="flex items-start justify-between gap-4 px-6 pt-6">
           <div className="flex items-center gap-3">

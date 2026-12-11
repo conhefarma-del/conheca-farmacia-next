@@ -1,4 +1,9 @@
-import { getInscricoesAdmin, getAllEventsForFilter, getInscricoesResumo } from '@/lib/actions/lists'
+import {
+  getInscricoesAdmin,
+  getAllEventsForFilter,
+  getInscricoesResumo,
+  getWaitlistPorEvento,
+} from '@/lib/actions/lists'
 import { getCurrentRole } from '@/lib/actions/content'
 import InscritosListPage from '@/components/admin/InscritosListPage'
 
@@ -19,11 +24,12 @@ export default async function InscritosPage({ params, searchParams }) {
       ? sp.estado
       : ''
 
-  const [{ rows, total }, eventos, currentUserRole, resumo] = await Promise.all([
+  const [{ rows, total }, eventos, currentUserRole, resumo, esperaPorEvento] = await Promise.all([
     getInscricoesAdmin({ page, pageSize: PAGE_SIZE, q, eventoId, estado }),
     getAllEventsForFilter(),
     getCurrentRole(),
     getInscricoesResumo(eventoId),
+    getWaitlistPorEvento(),
   ])
 
   return (
@@ -38,6 +44,7 @@ export default async function InscritosPage({ params, searchParams }) {
       filtroEstado={estado}
       eventos={eventos}
       resumo={resumo}
+      esperaPorEvento={esperaPorEvento}
       currentUserRole={currentUserRole}
     />
   )

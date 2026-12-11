@@ -44,7 +44,7 @@ export default function InscricaoContaNudge({ open, onClose, signupHref, t }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="conta-nudge-title"
-        className="w-full max-w-lg rounded-2xl bg-card border border-brand-divider shadow-2xl overflow-hidden"
+        className="w-full max-w-lg rounded-2xl bg-brand-card border border-brand-divider shadow-2xl overflow-hidden"
       >
         <div className="flex items-start justify-between gap-4 px-6 pt-6">
           <div className="flex items-center gap-3">
