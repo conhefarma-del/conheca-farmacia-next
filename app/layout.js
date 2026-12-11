@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { headers } from 'next/headers'
-import { Inter, Fraunces } from 'next/font/google'
+import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import ThemeProvider from '@/components/providers/ThemeProvider'
@@ -10,18 +10,31 @@ import '@/styles/globals.css'
 // para a conta ter uma só cara nos três hosts.
 import '@/styles/conta.css'
 
-const inter = Inter({
-  subsets: ['latin'],
+// Fontes self-hosted (public/fonts). Antes vinham via next/font/google, o
+// que fazia o build depender de um fetch a fonts.googleapis.com e falhava
+// quando a rede do CI/ambiente bloqueava o pedido. Os mesmos ficheiros
+// servem também o PDF do comprovativo (lib/pdf/buildPdf.js).
+const inter = localFont({
+  src: [
+    { path: '../public/fonts/inter-latin-400-normal.woff', weight: '400', style: 'normal' },
+    { path: '../public/fonts/inter-latin-500-normal.woff', weight: '500', style: 'normal' },
+    { path: '../public/fonts/inter-latin-600-normal.woff', weight: '600', style: 'normal' },
+    { path: '../public/fonts/inter-latin-700-normal.woff', weight: '700', style: 'normal' },
+  ],
   display: 'swap',
-  adjustFontFallback: true,
   variable: '--font-inter',
+  fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
 })
 
-const fraunces = Fraunces({
-  subsets: ['latin'],
+const fraunces = localFont({
+  src: [
+    { path: '../public/fonts/fraunces-latin-400-normal.woff', weight: '400', style: 'normal' },
+    { path: '../public/fonts/fraunces-latin-600-normal.woff', weight: '600', style: 'normal' },
+    { path: '../public/fonts/fraunces-latin-700-normal.woff', weight: '700', style: 'normal' },
+  ],
   display: 'swap',
-  adjustFontFallback: true,
   variable: '--font-fraunces',
+  fallback: ['Georgia', 'serif'],
 })
 
 export const metadata = {
