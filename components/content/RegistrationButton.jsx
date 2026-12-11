@@ -1,20 +1,35 @@
 'use client'
 
-import { useContext } from 'react'
+import { useCallback, useContext, useState } from 'react'
 import { LangContext } from '@/lib/contexts'
 import { useCapacityPolling } from '@/hooks/useCapacityPolling'
 import Link from 'next/link'
+import WaitlistModal from '@/components/content/WaitlistModal'
 
 /**
  * Botão de inscrição que se atualiza em tempo real consoante a capacidade do evento.
- * Quando o evento fica completo, o botão é desativado automaticamente.
+ * Quando o evento está completo, o botão passa a abrir o pop-up de lista de
+ * espera — a página `/inscricao` deixa de ser o único caminho para a fila.
  * Usa `eventId` (UUID) em vez de slug — o slug é tradutível (PT ↔ EN divergem) e
  * quebrar a navegação para `/inscricao?evento=<slug-en>` quando o InscricaoPage
  * faz lookup pelo slug PT.
  */
-export default function RegistrationButton({ eventId, capacity, initialCount = 0, isPast, lang, registrationEnabled = true, accessLink = null }) {
+export default function RegistrationButton({
+  eventId,
+  eventoSlug = null,
+  eventTitle = null,
+  capacity,
+  initialCount = 0,
+  isPast,
+  lang,
+  registrationEnabled = true,
+  accessLink = null,
+  prefill = null,
+}) {
   const { t } = useContext(LangContext)
   const { inscriptionCount } = useCapacityPolling(eventId, initialCount)
+  const [waitlistOpen, setWaitlistOpen] = useState(false)
+  const closeWaitlist = useCallback(() => setWaitlistOpen(false), [])
   const isFull = capacity && inscriptionCount >= capacity
 
   if (isPast) {
@@ -44,12 +59,30 @@ export default function RegistrationButton({ eventId, capacity, initialCount = 0
 
   if (isFull) {
     return (
-      <button
-        className="btn btn-primary btn-lg btn-inscrever btn-disabled"
-        disabled
-      >
-        {t('evento_detail.full_btn') || 'Evento Completo'}
-      </button>
+      <div className="flex flex-col items-start gap-3">
+        <button
+          type="button"
+          className="btn btn-primary btn-lg btn-inscrever"
+          onClick={() => setWaitlistOpen(true)}
+          aria-haspopup="dialog"
+        >
+          {t('lista_espera.cta') || 'Entrar na lista de espera'}
+        </button>
+        <p className="text-sm text-brand-deep/60">
+          {t('evento_detail.event_full') || 'Evento completo'}
+        </p>
+        <WaitlistModal
+          open={waitlistOpen}
+          onClose={closeWaitlist}
+          lang={lang}
+          eventoId={eventId}
+          eventoSlug={eventoSlug}
+          eventTitle={eventTitle}
+          capacity={capacity}
+          inscriptionCount={inscriptionCount}
+          prefill={prefill}
+        />
+      </div>
     )
   }
 

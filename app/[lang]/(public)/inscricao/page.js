@@ -3,6 +3,7 @@ import { getEventBySlug, getEventInscriptionCount } from '@/lib/api/events'
 import { getTranslationByEntityId } from '@/lib/api/translations'
 import { createClient } from '@/lib/supabase/server'
 import InscricaoPageClient from '@/components/pages/InscricaoPageClient'
+import { getInscricaoPrefill } from '@/lib/inscricao-prefill'
 
 export const dynamic = 'force-dynamic'
 
@@ -78,28 +79,7 @@ export default async function InscricaoPage({ params, searchParams }) {
 
   // Quem tem sessão recebe o formulário pré-preenchido com os dados que
   // guardou na conta (`user_metadata.inscricao`). Visitantes entram vazios.
-  let prefill = null
-  let hasSession = false
-  try {
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (user?.email) {
-      hasSession = true
-      const meta = user.user_metadata || {}
-      const dados = meta.inscricao || {}
-      prefill = {
-        nome: dados.nome || meta.full_name || meta.display_name || '',
-        email: user.email,
-        telefone: dados.telefone || '',
-        genero: dados.genero || '',
-        faixa_etaria: dados.faixa_etaria || '',
-        profissao: dados.profissao || '',
-        nivel_escolaridade: dados.nivel_escolaridade || '',
-      }
-    }
-  } catch {}
+  const { hasSession, prefill } = await getInscricaoPrefill()
 
   return (
     <InscricaoPageClient

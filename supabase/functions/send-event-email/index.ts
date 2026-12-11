@@ -4,7 +4,7 @@
 //
 //   POST /functions/v1/send-event-email
 //   x-internal-key: EDGE_INTERNAL_KEY
-//   { kind: "rsvp_request" | "waitlist_promoted",
+//   { kind: "rsvp_request" | "waitlist_promoted" | "waitlist_joined",
 //     destinatarios: [{ id: string, token?: string }] }   // máx. 25
 //
 //   → 200 { sent_ids: string[], failed: number }
@@ -45,7 +45,7 @@ const TOKEN_REGEX = /^[A-Za-z0-9_.-]{16,512}$/;
 const SHARE_CODE_REGEX = /^[0-9a-f]{32}$/i;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type Kind = "rsvp_request" | "waitlist_promoted";
+type Kind = "rsvp_request" | "waitlist_promoted" | "waitlist_joined";
 
 interface Destinatario {
   id: string;
@@ -133,6 +133,28 @@ function templatePromovido(
   });
 }
 
+/** Confirmação de entrada na lista de espera. Informativo, sem acção. */
+function templateNaEspera(nome: string, evento: Evento, eventoUrl: string | null): string {
+  const body =
+    saudacao(nome, "pt") +
+    paragrafo(
+      "O evento está completo, por isso o seu pedido ficou registado na <strong>lista de espera</strong>.",
+    ) +
+    blocoEvento(evento, "pt", "Não precisa de fazer nada agora.") +
+    (eventoUrl ? acoes(botao("Página do evento", eventoUrl)) : "") +
+    nota(
+      "Se abrir uma vaga, o seu lugar fica confirmado automaticamente e avisamos por email. Se entretanto já não puder ir, responda a este email para sair da lista.",
+    );
+
+  return renderEmail({
+    selo: "Lista de espera",
+    evento,
+    body,
+    lang: "pt",
+    motivo: `Recebeu este email porque entrou na lista de espera do ${evento.title}.`,
+  });
+}
+
 function linkConfirmacao(token: string): string {
   return `${SITE_URL}/pt/confirmar-presenca?t=${encodeURIComponent(token)}`;
 }
@@ -155,7 +177,7 @@ serve(async (req: Request) => {
   try {
     const body = await req.json().catch(() => ({}));
     const kind = body.kind as Kind;
-    if (kind !== "rsvp_request" && kind !== "waitlist_promoted") {
+    if (kind !== "rsvp_request" && kind !== "waitlist_promoted" && kind !== "waitlist_joined") {
       return new Response(JSON.stringify({ error: "invalid_kind" }), { status: 400, headers });
     }
 
@@ -209,9 +231,11 @@ serve(async (req: Request) => {
         continue;
       }
 
-      // Só inscrições confirmadas recebem estes emails. Uma linha que mudou
-      // de estado entre o pedido e o envio é ignorada (não é erro).
-      if (row.status !== "confirmada") continue;
+      // Cada email exige o estado certo: pedido/promoção só para
+      // confirmadas; confirmação da fila só para quem ainda está em espera.
+      // Uma linha que mudou de estado entre o pedido e o envio é ignorada.
+      const statusEsperado = kind === "waitlist_joined" ? "lista_espera" : "confirmada";
+      if (row.status !== statusEsperado) continue;
 
       if (typeof row.email !== "string" || !EMAIL_REGEX.test(row.email) || row.email.length > 254) {
         failed += 1;
@@ -235,12 +259,16 @@ serve(async (req: Request) => {
       const htmlContent =
         kind === "rsvp_request"
           ? templateRsvp(row.nome, evento, linkConfirmacao(destinatario.token!))
-          : templatePromovido(row.nome, evento, comprovativoUrl, eventoUrl);
+          : kind === "waitlist_promoted"
+            ? templatePromovido(row.nome, evento, comprovativoUrl, eventoUrl)
+            : templateNaEspera(row.nome, evento, eventoUrl);
 
       const subject =
         kind === "rsvp_request"
           ? assuntoEmail("Confirme a sua presença", evento.title)
-          : assuntoEmail("Vaga aberta", evento.title);
+          : kind === "waitlist_promoted"
+            ? assuntoEmail("Vaga aberta", evento.title)
+            : assuntoEmail("Lista de espera", evento.title);
 
       try {
         await sendViaBrevo({
@@ -249,7 +277,7 @@ serve(async (req: Request) => {
           subject,
           htmlContent,
           replyTo: CONTACTO,
-          tags: kind === "rsvp_request" ? ["rsvp_request"] : ["waitlist_promoted"],
+          tags: [kind],
         });
         sentIds.push(destinatario.id);
       } catch (err) {

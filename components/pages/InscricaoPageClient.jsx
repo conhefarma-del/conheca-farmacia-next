@@ -216,15 +216,24 @@ export default function InscricaoPageClient({
         setStatus('waitlist')
         return
       }
+      const code = result?.code
+      const comMensagem = [
+        'duplicate',
+        'not_full',
+        'event_started',
+        'registration_closed',
+        'rate_limited',
+        'validation_failed',
+      ]
       setStatus('error')
       setErrorMsg(
-        result?.code === 'duplicate'
-          ? 'Já existe uma inscrição ou pedido de lista de espera para este e-mail.'
-          : 'Não foi possível entrar na lista de espera. Tente novamente.'
+        comMensagem.includes(code)
+          ? t(`lista_espera.error_${code}`)
+          : t('lista_espera.error_generic')
       )
     } catch {
       setStatus('error')
-      setErrorMsg('Não foi possível entrar na lista de espera. Tente novamente.')
+      setErrorMsg(t('lista_espera.error_generic'))
     }
   }
 
@@ -443,7 +452,7 @@ export default function InscricaoPageClient({
                   color: '#dc2626', fontSize: 15, fontWeight: 500,
                 }}>
                   <AlertCircle size={20} />
-                  <span style={{ flex: 1 }}>Evento completo — sem vagas disponíveis</span>
+                  <span style={{ flex: 1 }}>{t('lista_espera.full_notice')}</span>
                   {status !== 'waitlist' && (
                     <button
                       type="button"
@@ -452,7 +461,7 @@ export default function InscricaoPageClient({
                       disabled={status === 'waiting'}
                       style={{ padding: '8px 14px', fontSize: 14 }}
                     >
-                      {status === 'waiting' ? 'A enviar…' : 'Entrar na lista de espera'}
+                      {status === 'waiting' ? t('lista_espera.submitting') : t('lista_espera.cta')}
                     </button>
                   )}
                 </div>
@@ -464,7 +473,7 @@ export default function InscricaoPageClient({
                   background: 'rgba(10, 132, 79, 0.08)', border: '1px solid rgba(10, 132, 79, 0.25)',
                   color: '#0a844f', fontSize: 15, fontWeight: 500,
                 }}>
-                  Pedido registado na lista de espera. Avisaremos se abrir uma vaga.
+                  {t('lista_espera.success_message')}
                 </div>
               )}
 
@@ -473,7 +482,6 @@ export default function InscricaoPageClient({
                 className="inscription-form"
                 onSubmit={handleSubmit}
                 noValidate
-                style={isEventFull ? { opacity: 0.5, pointerEvents: 'none' } : undefined}
               >
                 {/* Honeypot */}
                 <input

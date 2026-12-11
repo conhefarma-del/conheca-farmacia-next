@@ -4,6 +4,7 @@ import { buildEventSchema, buildBreadcrumbSchema } from '@/lib/seo'
 import { EVENT_CATEGORY_COLORS, SITE_URL } from '@/lib/constants'
 import { BLUR_PLACEHOLDER } from '@/lib/images'
 import { createClient } from '@/lib/supabase/server'
+import { getInscricaoPrefill } from '@/lib/inscricao-prefill'
 import { findTranslationByEntityId } from '@/lib/api/translations'
 import { formatEventType } from '@/lib/utils/event-type'
 import Breadcrumb from '@/components/ui/Breadcrumb'
@@ -128,6 +129,11 @@ export default async function EventDetailPage({ params }) {
   } catch {}
 
   const isFull = event.capacity && inscriptionCount >= event.capacity
+
+  // Quem tem sessão encontra o pop-up de lista de espera pré-preenchido.
+  // Só é lido quando o evento está cheio, para não pagar o getUser() em
+  // todas as visitas à página.
+  const { prefill } = isFull ? await getInscricaoPrefill() : { prefill: null }
 
   // Similar events
   let similarEvents = []
@@ -406,6 +412,9 @@ export default async function EventDetailPage({ params }) {
                 <div className="mt-12">
                   <RegistrationButton
                     eventId={event.id}
+                    eventoSlug={event.slug}
+                    eventTitle={event.title}
+                    prefill={prefill}
                     capacity={event.capacity}
                     initialCount={inscriptionCount}
                     isPast={isPast}

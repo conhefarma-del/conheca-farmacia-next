@@ -45,7 +45,7 @@ presenca_estado = 'pendente' | 'confirmou' | 'nao_vai'
 | Capacidade | `297_set_event_capacity.sql` + `298_guard_event_capacity.sql` | RPC com `p_force`; trigger impede `confirmadas > capacity` |
 | Cancelamento | `300_cancel_inscription.sql` | marca `cancelada`, promove **uma** pessoa da espera, devolve `promoted_id` |
 | Lista de espera | `301_join_waitlist.sql` | entra só quando o evento está cheio; não ocupa vaga |
-| UI pública | `components/pages/InscricaoPageClient.jsx` | «Evento completo» → «Entrar na lista de espera» |
+| UI pública | `components/pages/InscricaoPageClient.jsx`, `components/content/RegistrationButton.jsx` | «Evento completo» → pop-up de lista de espera na página do evento (implementado a 2026-12-11, ver §4.0) |
 | Email | `supabase/functions/send-inscription-email`, `send-cancellation-email` | Brevo, `_shared/brevo.ts`, idempotência e logs sem PII |
 | Listagem admin | `InscritosListPage.jsx` | filtro por evento, busca, CSV, presença, certificado, cancelamento |
 
@@ -63,6 +63,29 @@ presenca_estado = 'pendente' | 'confirmou' | 'nao_vai'
 ---
 
 ## 4. Fluxos
+
+### 4.0 Entrar na lista de espera (público) — implementado a 2026-12-11
+
+O botão de espera vive na **página do evento** e abre um pop-up com os campos
+obrigatórios (nome, email, telefone, faixa etária, profissão). Quem tem sessão
+encontra o formulário pré-preenchido. Detalhe em
+[`2026-12-11-lista-espera-no-evento.md`](./2026-12-11-lista-espera-no-evento.md).
+
+```
+/[lang]/eventos/[slug] (cheio)
+  → botão «Entrar na lista de espera»
+  → pop-up: dados → apiJoinWaitlist → RPC join_waitlist
+      • não cheio  → 'not_full'  (inscrever em vez de esperar)
+      • passado    → 'event_started'
+      • fechado    → 'registration_closed'
+      • duplicado  → 'duplicate'
+  → sucesso: email 'waitlist_joined' (after()) + «Pedido registado»
+```
+
+A RPC passou a validar capacidade e data (migração `307_join_waitlist_guards.sql`).
+O formulário de `/inscricao` deixa de ficar com `pointer-events: none` quando o
+evento está cheio — o submit fica desativado mas o botão de espera valida campos
+visíveis.
 
 ### 4.1 Pedir confirmação de presença (admin)
 
