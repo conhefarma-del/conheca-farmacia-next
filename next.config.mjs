@@ -26,7 +26,14 @@ const nextConfig = {
   // (o caminho é montado com `path.join(process.cwd(), 'public', …)`), por
   // isso a função era deployada sem eles e a produção respondia 404 com
   // `ENOENT: /var/task/public/images/sinergia_2027/padrao-email-1080x540.jpg`.
+  // A chave é o caminho da rota; no App Router o Next compara com
+  // `/app/<rota>`, por isso as duas formas ficam declaradas.
   outputFileTracingIncludes: {
+    '/app/api/comprovativo/[id]/pdf': [
+      './public/fonts/**',
+      './public/logo/**',
+      './public/images/sinergia_2027/**',
+    ],
     '/api/comprovativo/[id]/pdf': [
       './public/fonts/**',
       './public/logo/**',
