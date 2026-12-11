@@ -149,6 +149,31 @@ Estados de `presenca_estado`: `pendente | confirmou | nao_vai`. `compareceu` con
 - Colunas e RPCs da migração 306 confirmadas na base de dados via Management API.
 - Edge Functions `send-event-email`, `send-cancellation-email` e `send-inscription-email` estão `ACTIVE`, com deploy de 2026-12-11 11:14 (hora local), posterior à última alteração dos ficheiros (11:10) — não foi necessário redeploy.
 
+### 4.1 Incidente de produção — PDF a 404
+
+Depois do deploy, o download do comprovativo passou a responder 404 (`Not found`) em produção, com a rota a casar (`X-Matched-Path: /api/comprovativo/[id]/pdf`). Os logs de runtime mostraram a causa:
+
+```
+[comprovativo-pdf] generation failed: ENOENT: no such file or directory,
+  open '/var/task/public/images/sinergia_2027/padrao-email-1080x540.jpg'
+```
+
+O tracing do Next não inclui os ficheiros de `public/` lidos com `fs` e um caminho montado em runtime (`path.join(process.cwd(), 'public', …)`), pelo que a função era deployada sem fontes, logo e padrão. Resultado: o `catch` da rota devolvia o mesmo 404 de «código inválido», o que escondeu o erro.
+
+**Correcção:** `outputFileTracingIncludes` em `next.config.mjs`, com o padrão da rota e as três pastas:
+
+```js
+outputFileTracingIncludes: {
+  '/api/comprovativo/[id]/pdf': [
+    './public/fonts/**',
+    './public/logo/**',
+    './public/images/sinergia_2027/**',
+  ],
+}
+```
+
+Isto faz o mesmo para as fontes do bilhete (satori), o logo branco e o padrão — todos lidos com `fs` em `lib/pdf/buildPdf.js` e `app/api/comprovativo/[id]/pdf/route.js`.
+
 **Não feito:** build, testes E2E e verificação visual no browser (pedido expresso para não correr build). Os percursos de clique em `/perfil/eventos` ainda não foram exercitados.
 
 ### Nota sobre as CLIs
