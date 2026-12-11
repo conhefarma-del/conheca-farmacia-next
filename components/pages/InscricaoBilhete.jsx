@@ -2,34 +2,28 @@
 
 import { useState, useEffect } from 'react'
 
-function formatEventDate(startAt, lang) {
-  if (!startAt) return null
-  const d = new Date(startAt)
-  if (isNaN(d.getTime())) return null
+function dateParts(value, lang) {
+  if (!value) return {}
+  const iso = value instanceof Date ? value.toISOString() : String(value)
+  const [year, month, day] = iso.slice(0, 10).split('-')
+  if (!year || !month || !day) return {}
+  let monthLabel = month
   try {
-    return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'pt-PT', {
-      day: '2-digit',
+    monthLabel = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'pt-PT', {
       month: 'short',
-      year: 'numeric',
-    }).format(d)
-  } catch {
-    return d.toISOString().slice(0, 10)
-  }
+      timeZone: 'UTC',
+    })
+      .format(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))))
+      .replace('.', '')
+      .toUpperCase()
+  } catch {}
+  return { day, month: monthLabel, year }
 }
 
-function formatEventTime(startAt, lang) {
-  if (!startAt) return null
-  const d = new Date(startAt)
-  if (isNaN(d.getTime())) return null
-  try {
-    return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'pt-PT', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: lang === 'en',
-    }).format(d)
-  } catch {
-    return d.toISOString().slice(11, 16)
-  }
+function eventTimeLabel(eventMeta) {
+  if (eventMeta?.time) return String(eventMeta.time).slice(0, 5)
+  if (eventMeta?.startAt) return String(eventMeta.startAt).slice(11, 16) || null
+  return null
 }
 
 function formatSubmittedAt(date, lang) {
@@ -53,24 +47,20 @@ function formatSubmittedAt(date, lang) {
   }
 }
 
-function modalityLabel(modality, t) {
-  if (!modality) return null
-  const key = `inscricao_success.comprovativo_modalidade_${modality}`
-  const translated = t(key)
-  if (translated && translated !== key) return translated
-  return modality
-}
-
 /**
- * InscricaoBilhete — estilo boarding pass horizontal
- * Renderiza um cartão A4 landscape (1 página) com:
- *   - Canhoto esquerdo (gradient verde-escuro): logo + ref + QR + tagline
- *   - Corpo direito (branco): badge + título + nome evento + meta (data/hora/local/modalidade) + grid dados + assinatura
+ * InscricaoBilhete — bilhete/comprovativo 200 × 80 mm (2,5:1).
  *
- * Reutilizado tanto no fluxo de inscrição (InscricaoPageClient) como no modal
- * de comprovativo do CMS (ComprovativoModal).
+ * Identidade do modelo `docs/bilhete-sinergia-2027/bilhete-200x80-verde.html`:
+ * fundo verde com o padrão do evento, canhoto com logo/ref/QR, corpo com
+ * selo, título (última palavra em menta), caixas da data, hora, local,
+ * inscrito e emissão. No ecrã as medidas escalam com o contentor (cqw);
+ * a impressão fixa o papel em 200 × 80 mm.
+ *
+ * Reutilizado no fluxo de inscrição (InscricaoPageClient) e no modal do CMS
+ * (ComprovativoModal) — o PDF do servidor segue o mesmo modelo.
  */
-export default function InscricaoBilhete({ lang, formData, profLabel, eventTitle, eventMeta, shortRef, inscriptionDate, logoSrc, t }) {
+export default function InscricaoBilhete({ lang, formData, eventTitle, eventMeta, shortRef, inscriptionDate, logoSrc, t }) {
+  const en = lang === 'en'
   const validationUrl = shortRef
     ? `https://conhecafarmacia.com/validar?ref=${shortRef}`
     : 'https://conhecafarmacia.com'
@@ -95,146 +85,142 @@ export default function InscricaoBilhete({ lang, formData, profLabel, eventTitle
     return () => { cancelled = true }
   }, [shortRef, validationUrl])
 
-  const eventDate = formatEventDate(eventMeta?.startAt, lang)
-  const eventTime = formatEventTime(eventMeta?.startAt, lang)
+  const parts = dateParts(eventMeta?.date || eventMeta?.startAt, lang)
+  const eventTime = eventTimeLabel(eventMeta)
   const eventLocation = eventMeta?.location || null
-  const eventModality = modalityLabel(eventMeta?.modality, t)
   const submittedAtStr = formatSubmittedAt(inscriptionDate, lang)
 
+  const title = String(eventTitle || '').trim()
+  const words = title.split(/\s+/).filter(Boolean)
+  const hasAccent = words.length > 1
+  const kicker = `${en ? 'Registration' : 'Inscrição'}${parts.year ? ` · ${parts.year}` : ''}`
+
   return (
+    <div className="comprovativo-frame">
     <div
       id="comprovativo-bilhete"
       className="comprovativo-bilhete"
       role="document"
       aria-label={t ? t('inscricao_success.comprovativo') : 'Comprovativo de Inscrição'}
     >
-      {/* CANHOTO — gradient verde-escuro */}
-      <div className="comprovativo-stub">
-        <div className="comprovativo-stub-brand">
-          <img
-            src={logoSrc}
-            alt="Conheça Farmácia"
-            className="comprovativo-stub-logo"
-          />
-        </div>
+      {/* CANHOTO */}
+      <aside className="comprovativo-stub">
+        <img
+          src={logoSrc}
+          alt="Conheça Farmácia"
+          className="comprovativo-stub-logo"
+        />
+
         <div className="comprovativo-stub-ref">
           <div className="comprovativo-stub-label">
             {t ? t('inscricao_success.comprovativo') : 'Comprovativo'}
           </div>
           <div className="comprovativo-stub-refcode">{shortRef || '—'}</div>
         </div>
-        {qrDataUrl && (
-          <div className="comprovativo-stub-qr">
-            <img src={qrDataUrl} alt="QR code" />
-          </div>
-        )}
-        <div className="comprovativo-stub-tagline">
-          {t ? t('inscricao_success.comprovativo_stub_tagline') : 'Conheça Farmácia'}
-        </div>
-      </div>
 
-      {/* CORPO — branco */}
+        <div className="comprovativo-stub-qr">
+          {qrDataUrl && (
+            <div className="comprovativo-stub-qr-tile">
+              <img src={qrDataUrl} alt={en ? 'Ticket validation QR' : 'QR para validar o bilhete'} />
+            </div>
+          )}
+          <div className="comprovativo-stub-qr-note">
+            {en ? 'Validate online' : 'Validar online'}
+          </div>
+        </div>
+
+        <div className="comprovativo-stub-foot">
+          <div>{en ? 'Personal and non-transferable.' : 'Documento pessoal e intransmissível.'}</div>
+          <div>{en ? 'Present it at the event entrance.' : 'Apresente à entrada do evento.'}</div>
+        </div>
+      </aside>
+
+      {/* CORPO */}
       <div className="comprovativo-main">
         <div className="comprovativo-top">
           <span className="comprovativo-badge">
-            {t ? t('inscricao_success.comprovativo_badge') : 'CONFIRMADO'}
+            {t ? t('inscricao_success.comprovativo_badge') : 'Inscrição Confirmada'}
           </span>
         </div>
-        <h3 className="comprovativo-title">
-          {t ? t('inscricao_success.comprovativo') : 'Comprovativo de Inscrição'}
-        </h3>
-        <p className="comprovativo-subtitle">
-          {t ? t('inscricao_success.comprovativo_doc_sub') : 'Documento de confirmação de inscrição'}
-        </p>
 
-        {eventTitle && (
-          <div className="comprovativo-event">
-            <div className="comprovativo-label">
-              {t ? t('inscricao_success.comprovativo_label_evento') : 'Evento'}
-            </div>
-            <div className="comprovativo-event-name">{eventTitle}</div>
-          </div>
-        )}
+        <div className="comprovativo-head">
+          <div className="comprovativo-kicker">{kicker}</div>
+          <h3 className={`comprovativo-title${title.length > 26 ? ' comprovativo-title--long' : ''}`}>
+            {words.map((word, index) => (
+              <span
+                key={`${word}-${index}`}
+                className={hasAccent && index === words.length - 1 ? 'is-accent' : undefined}
+              >
+                {word}
+              </span>
+            ))}
+          </h3>
 
-        {(eventDate || eventTime || eventLocation || eventModality) && (
-          <div className="comprovativo-meta">
-            {eventDate && (
-              <div className="comprovativo-meta-cell">
-                <div className="comprovativo-label">
-                  {t ? t('inscricao_success.comprovativo_label_data') : 'Data'}
+          {(parts.day || eventTime || eventLocation) && (
+            <div className="comprovativo-meta">
+              {parts.day && (
+                <div className="comprovativo-date-boxes">
+                  <span className="comprovativo-date-box">{parts.day}</span>
+                  <span className="comprovativo-date-box">{parts.month}</span>
+                  <span className="comprovativo-date-box">{parts.year}</span>
                 </div>
-                <div className="comprovativo-value">{eventDate}</div>
-              </div>
-            )}
-            {eventTime && (
-              <div className="comprovativo-meta-cell">
-                <div className="comprovativo-label">
-                  {t ? t('inscricao_success.comprovativo_label_hora') : 'Hora'}
-                </div>
-                <div className="comprovativo-value">{eventTime}</div>
-              </div>
-            )}
-            {eventModality && (
-              <div className="comprovativo-meta-cell">
-                <div className="comprovativo-label">
-                  {t ? t('inscricao_success.comprovativo_label_modalidade') : 'Modalidade'}
-                </div>
-                <div className="comprovativo-value">{eventModality}</div>
-              </div>
-            )}
-            {eventLocation && (
-              <div className="comprovativo-meta-cell comprovativo-meta-cell--full">
-                <div className="comprovativo-label">
-                  {t ? t('inscricao_success.comprovativo_label_local') : 'Local'}
-                </div>
-                <div className="comprovativo-value">{eventLocation}</div>
-              </div>
-            )}
-          </div>
-        )}
+              )}
 
-        <div className="comprovativo-divider" />
+              {eventTime && (
+                <>
+                  <div className="comprovativo-meta-sep" />
+                  <div className="comprovativo-meta-cell">
+                    <div className="comprovativo-label">
+                      {t ? t('inscricao_success.comprovativo_label_hora') : 'Hora'}
+                    </div>
+                    <div className="comprovativo-value">{eventTime}</div>
+                  </div>
+                </>
+              )}
 
-        <div className="comprovativo-data">
-          <div className="comprovativo-field">
-            <div className="comprovativo-label">
-              {t ? t('inscricao_success.comprovativo_label_nome') : 'Nome'}
-            </div>
-            <div className="comprovativo-value">{formData.nome}</div>
-          </div>
-          <div className="comprovativo-field">
-            <div className="comprovativo-label">
-              {t ? t('inscricao_success.comprovativo_label_email') : 'Email'}
-            </div>
-            <div className="comprovativo-value">{formData.email}</div>
-          </div>
-          <div className="comprovativo-field">
-            <div className="comprovativo-label">
-              {t ? t('inscricao_success.comprovativo_label_telefone') : 'Telefone'}
-            </div>
-            <div className="comprovativo-value">{formData.telefone}</div>
-          </div>
-          {profLabel && (
-            <div className="comprovativo-field">
-              <div className="comprovativo-label">
-                {t ? t('inscricao_success.comprovativo_label_profissao') : 'Profissão'}
-              </div>
-              <div className="comprovativo-value">{profLabel}</div>
+              {eventLocation && (
+                <>
+                  <div className="comprovativo-meta-sep" />
+                  <div className="comprovativo-meta-cell comprovativo-meta-cell--local">
+                    <div className="comprovativo-label">
+                      {t ? t('inscricao_success.comprovativo_label_local') : 'Local'}
+                    </div>
+                    <div className="comprovativo-value comprovativo-value--sm">{eventLocation}</div>
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
 
-        <div className="comprovativo-footer">
+        <div className="comprovativo-attendee">
+          <div>
+            <div className="comprovativo-label">
+              {en ? 'Attendee' : 'Inscrito'}
+            </div>
+            <div className="comprovativo-attendee-name">{formData.nome}</div>
+            <div className="comprovativo-attendee-mail">{formData.email}</div>
+          </div>
+
           {submittedAtStr && (
             <div className="comprovativo-issued">
-              <div className="comprovativo-label">
-                {t ? t('inscricao_success.comprovativo_label_inscricao') : 'Inscrição realizada em'}
-              </div>
-              <div className="comprovativo-value">{submittedAtStr}</div>
+              <strong>{en ? 'Issued on' : 'Emitido a'}</strong>
+              {submittedAtStr}
             </div>
           )}
         </div>
+
+        <div className="comprovativo-foot">
+          <span>
+            {t ? t('inscricao_success.comprovativo') : 'Comprovativo de inscrição'}
+            {title ? (
+              <> · <span className="comprovativo-foot-brand">{title}</span></>
+            ) : null}
+          </span>
+          <span>conhecafarmacia.com</span>
+        </div>
       </div>
+    </div>
     </div>
   )
 }

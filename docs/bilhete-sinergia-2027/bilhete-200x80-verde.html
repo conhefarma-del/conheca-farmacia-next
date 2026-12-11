@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<title>Bilhete · Sinergia Clínica 2027 · 200 × 80 mm (verde)</title>
+<style>
+  /* 1500 × 600 px = 200 × 80 mm a 190 dpi. Print: @page 200mm 80mm. */
+  @font-face{font-family:Inter;src:url("../../public/fonts/inter-latin-400-normal.woff") format("woff");font-weight:400}
+  @font-face{font-family:Inter;src:url("../../public/fonts/inter-latin-500-normal.woff") format("woff");font-weight:500}
+  @font-face{font-family:Inter;src:url("../../public/fonts/inter-latin-600-normal.woff") format("woff");font-weight:600}
+  @font-face{font-family:Inter;src:url("../../public/fonts/inter-latin-700-normal.woff") format("woff");font-weight:700}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#062a20}
+  body{font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+
+  .ticket{
+    width:1500px;height:600px;display:flex;overflow:hidden;position:relative;
+    color:#ffffff;
+    background-color:#062a20;
+    background-image:linear-gradient(115deg,rgba(6,42,32,.16) 0%,rgba(4,33,26,.70) 58%,rgba(4,33,26,.86) 100%),
+                     url("../../public/images/sinergia_2027/padrao-email-1080x540.jpg");
+    background-size:cover;background-position:center;
+  }
+
+  /* ---------- canhoto ---------- */
+  .stub{
+    width:404px;flex:0 0 404px;height:600px;padding:36px 34px 30px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    border-right:2px dashed rgba(255,255,255,.28);
+  }
+  .stub-logo{width:188px;height:auto;display:block}
+  .stub-ref-label{
+    font-size:12.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+    color:#07dca8;
+  }
+  .stub-ref{
+    font-size:56px;font-weight:700;letter-spacing:.04em;line-height:1;
+    margin-top:8px;color:#ffffff;
+  }
+  .stub-qr{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+  .stub-qr-tile{width:172px;height:172px;background:#ffffff;padding:9px;border-radius:2px}
+  .stub-qr-tile img{width:100%;height:100%;display:block}
+  .stub-qr-note{
+    font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.62);
+  }
+  .stub-foot{font-size:12px;line-height:1.5;color:rgba(255,255,255,.55)}
+
+  /* ---------- corpo ---------- */
+  .main{
+    flex:1;height:600px;padding:38px 48px 30px;
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .badge{
+    display:inline-block;border:1px solid rgba(255,255,255,.55);color:#ffffff;
+    font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+    padding:8px 12px;line-height:1;
+  }
+
+  .kicker{
+    font-size:12.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+    color:#07dca8;margin-bottom:8px;
+  }
+  .title{
+    font-size:82px;line-height:.98;font-weight:700;letter-spacing:-.035em;color:#ffffff;
+  }
+  .title span{color:#07dca8}
+
+  .meta{display:flex;align-items:center;margin-top:24px}
+  .date-boxes{display:flex;gap:7px}
+  .dbox{
+    min-width:60px;height:58px;padding:0 10px;display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,.42);font-size:25px;font-weight:700;letter-spacing:.01em;
+  }
+  .meta-sep{width:1px;height:44px;background:rgba(255,255,255,.2);margin:0 26px}
+  .meta-cell--local{max-width:440px}
+  .meta-label{
+    font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.55);margin-bottom:5px;
+  }
+  .meta-value{font-size:23px;font-weight:600;color:#ffffff;line-height:1.2}
+  .meta-value--sm{font-size:17px;font-weight:500;line-height:1.35;color:rgba(255,255,255,.9)}
+
+  .attendee{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+  .attendee-label{
+    font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.55);margin-bottom:6px;
+  }
+  .attendee-name{font-size:34px;font-weight:600;line-height:1.05;color:#ffffff}
+  .attendee-mail{font-size:16px;color:rgba(255,255,255,.68);margin-top:6px}
+  .issued{text-align:right;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.6);white-space:nowrap}
+  .issued strong{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+
+  .foot{
+    display:flex;align-items:baseline;justify-content:space-between;
+    padding-top:12px;border-top:1px solid rgba(255,255,255,.18);
+    font-size:12.5px;color:rgba(255,255,255,.58);
+  }
+  .foot-brand{color:rgba(255,255,255,.85);font-weight:600}
+
+  @page{size:200mm 80mm;margin:0}
+  @media print{
+    html,body{width:200mm;height:80mm}
+    .ticket{width:200mm;height:80mm}
+  }
+</style>
+</head>
+<body>
+  <div class="ticket" role="document" aria-label="Comprovativo de inscrição — Sinergia Clínica 2027">
+
+    <!-- Canhoto -->
+    <aside class="stub">
+      <img class="stub-logo" src="../../public/logo/logo-principal-branco.png" alt="Conheça Farmácia">
+
+      <div>
+        <div class="stub-ref-label">Comprovativo</div>
+        <div class="stub-ref">000097</div>
+      </div>
+
+      <div class="stub-qr">
+        <div class="stub-qr-tile"><img src="./qr-validar.png" alt="QR para validar o bilhete"></div>
+        <div class="stub-qr-note">Validar online</div>
+      </div>
+
+      <div class="stub-foot">Documento pessoal e intransmissível.<br>Apresente à entrada do evento.</div>
+    </aside>
+
+    <!-- Corpo -->
+    <main class="main">
+      <div><span class="badge">Inscrição confirmada</span></div>
+
+      <div>
+        <div class="kicker">Seminário · 2027</div>
+        <h1 class="title">Sinergia <span>Clínica</span></h1>
+
+        <div class="meta">
+          <div class="date-boxes">
+            <span class="dbox">05</span>
+            <span class="dbox">FEV</span>
+            <span class="dbox">2027</span>
+          </div>
+          <div class="meta-sep"></div>
+          <div class="meta-cell">
+            <div class="meta-label">Hora</div>
+            <div class="meta-value">08:00</div>
+          </div>
+          <div class="meta-sep"></div>
+          <div class="meta-cell meta-cell--local">
+            <div class="meta-label">Local</div>
+            <div class="meta-value meta-value--sm">Universidade UCAN, Edifício Michael L. Kennedy</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="attendee">
+        <div>
+          <div class="attendee-label">Inscrito</div>
+          <div class="attendee-name">Ana Manuel Domingos</div>
+          <div class="attendee-mail">ana.domingos@exemplo.com</div>
+        </div>
+        <div class="issued">
+          <strong>Emitido a</strong>
+          10 dez 2026 · 14:32
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>Comprovativo de inscrição · <span class="foot-brand">Seminário Sinergia Clínica 2027</span></span>
+        <span>conhecafarmacia.com</span>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

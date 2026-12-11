@@ -24,6 +24,17 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendViaBrevo } from "../_shared/brevo.ts";
 import { hashEmail } from "../_shared/hash.ts";
+import {
+  CONTACTO,
+  acoes,
+  assuntoEmail,
+  blocoEvento,
+  botao,
+  nota,
+  paragrafo,
+  renderEmail,
+  saudacao,
+} from "../_shared/email-template.ts";
 
 const SITE_URL = "https://conhecafarmacia.com";
 const INTERNAL_KEY = Deno.env.get("EDGE_INTERNAL_KEY");
@@ -57,15 +68,6 @@ function corsHeaders(origin: string | null): Record<string, string> {
   };
 }
 
-function escapeHtml(value: unknown): string {
-  return String(value ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
 function igualSeguro(a: string | null, b: string | null): boolean {
   if (!a || !b) return false;
   if (a.length !== b.length) return false;
@@ -74,110 +76,30 @@ function igualSeguro(a: string | null, b: string | null): boolean {
   return diff === 0;
 }
 
-/** `YYYY-MM-DD` → «quinta-feira, 12 de dezembro de 2026». */
-function dataLegivel(date: string | null): string {
-  if (!date) return "";
-  const parsed = new Date(`${date}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return date;
-  return parsed.toLocaleDateString("pt-PT", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
-function horaLegivel(time: string | null): string {
-  if (!time) return "";
-  return time.slice(0, 5);
-}
-
-function blocoEvento(evento: Evento, rodape?: string): string {
-  const data = dataLegivel(evento.date);
-  const hora = horaLegivel(evento.time);
-  return `
-            <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f9f9f9;border-left:4px solid #00493a;margin-bottom:24px;">
-              <tr>
-                <td style="padding:20px;">
-                  <p style="margin:0 0 12px 0;font-weight:700;color:#00493a;font-size:14px;text-transform:uppercase;letter-spacing:0.5px;">Evento</p>
-                  <p style="margin:0 0 12px 0;font-weight:600;font-size:16px;color:#333333;">${escapeHtml(evento.title)}</p>
-                  ${data ? `<p style="margin:0 0 6px 0;font-size:14px;color:#666666;">Data: <strong>${escapeHtml(data)}</strong></p>` : ""}
-                  ${hora ? `<p style="margin:0 0 6px 0;font-size:14px;color:#666666;">Hora: <strong>${escapeHtml(hora)}</strong></p>` : ""}
-                  ${evento.location ? `<p style="margin:0;font-size:14px;color:#666666;">Local: <strong>${escapeHtml(evento.location)}</strong></p>` : ""}
-                  ${rodape ? `<p style="margin:12px 0 0 0;font-size:13px;color:#777777;">${rodape}</p>` : ""}
-                </td>
-              </tr>
-            </table>`;
-}
-
-function moldura(tituloPagina: string, corpo: string): string {
-  return `<!DOCTYPE html>
-<html lang="pt-PT">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escapeHtml(tituloPagina)} - Conheça Farmácia</title>
-</head>
-<body style="margin:0;padding:0;background:#f5f5f5;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;">
-  <tr>
-    <td align="center" style="padding:40px 20px;">
-      <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1);overflow:hidden;">
-        <tr>
-          <td style="background:linear-gradient(135deg,#00493a 0%,#0a844f 100%);padding:40px 20px;text-align:center;">
-            <h1 style="margin:0;color:#ffffff;font-size:28px;font-weight:700;letter-spacing:-0.5px;">Conheça Farmácia</h1>
-            <p style="margin:8px 0 0 0;color:rgba(255,255,255,0.9);font-size:14px;font-weight:300;">Excelência no Cuidado Farmacêutico</p>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:40px 30px;">
-${corpo}
-          </td>
-        </tr>
-        <tr>
-          <td style="background-color:#f9f9f9;padding:24px 30px;border-top:1px solid #e0e0e0;text-align:center;">
-            <p style="margin:0 0 12px 0;font-size:13px;color:#999999;"><strong style="color:#333333;">Conheça Farmácia</strong></p>
-            <p style="margin:0 0 16px 0;font-size:12px;color:#999999;">Conhecimento que conecta. Formação que transforma. Saúde que evolui.</p>
-            <p style="margin:0;font-size:12px;color:#999999;">
-              <a href="mailto:contato@conhecafarmacia.com" style="color:#0a844f;text-decoration:none;">contato@conhecafarmacia.com</a>
-              ·
-              <a href="https://wa.me/244925696002" style="color:#0a844f;text-decoration:none;">+244 925 696 002</a>
-            </p>
-            <p style="margin:16px 0 0 0;font-size:11px;color:#bbbbbb;">© 2026 Conheça Farmácia. Todos os direitos reservados.</p>
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-</table>
-</body>
-</html>`;
+/** Pedido de confirmação de presença. `link` já vem assinado do Next. */
+function corpoRsvp(nome: string, evento: Evento, link: string): string {
+  return (
+    saudacao(nome, "pt") +
+    paragrafo(
+      "Falta pouco para o evento e precisamos de saber com quem contar. Confirme se vai poder estar presente — leva menos de dez segundos.",
+    ) +
+    blocoEvento(evento, "pt") +
+    acoes(botao("Confirmar presença", link)) +
+    paragrafo(
+      'Se entretanto já não puder ir, abra a mesma página e responda <strong style="color:#04211A;">«Não posso»</strong>. A sua vaga passa para a primeira pessoa da lista de espera e o lugar não fica vazio.',
+      true,
+    )
+  );
 }
 
 function templateRsvp(nome: string, evento: Evento, link: string): string {
-  const corpo = `
-            <p style="margin:0 0 20px 0;font-size:16px;color:#333333;font-weight:600;">Olá <strong>${escapeHtml(nome)}</strong>,</p>
-            <p style="margin:0 0 24px 0;font-size:15px;color:#555555;line-height:1.6;">
-              Falta pouco para o evento e precisamos de saber com quem contar. Confirme a sua presença:
-            </p>
-${blocoEvento(evento)}
-            <table width="100%" cellpadding="0" cellspacing="0" style="margin:32px 0;">
-              <tr>
-                <td align="center">
-                  <a href="${escapeHtml(link)}" style="display:inline-block;background-color:#00493a;color:#ffffff;padding:14px 32px;text-decoration:none;border-radius:6px;font-size:15px;font-weight:600;">Confirmar presença</a>
-                </td>
-              </tr>
-            </table>
-            <p style="margin:0 0 24px 0;font-size:14px;color:#666666;line-height:1.6;">
-              Na página pode responder <strong>«Sim, vou»</strong> ou <strong>«Não posso»</strong>.
-              Se não responder, o seu lugar fica reservado — mas quem avisa que não pode
-              liberta a vaga para a lista de espera.
-            </p>
-            <p style="margin:24px 0 0 0;font-size:13px;color:#888888;line-height:1.6;border-top:1px solid #e0e0e0;padding-top:20px;">
-              Se o botão não abrir, copie este endereço para o navegador:<br>
-              <span style="word-break:break-all;color:#00493a;">${escapeHtml(link)}</span>
-            </p>`;
-  return moldura("Confirme a sua presença", corpo);
+  return renderEmail({
+    selo: "Confirme a sua presença",
+    evento,
+    body: corpoRsvp(nome, evento, link),
+    lang: "pt",
+    motivo: `Recebeu este email porque está inscrito no ${evento.title}.`,
+  });
 }
 
 function templatePromovido(
@@ -187,35 +109,28 @@ function templatePromovido(
   eventoUrl: string | null,
 ): string {
   const botoes = [
-    comprovativoUrl
-      ? `<a href="${escapeHtml(comprovativoUrl)}" style="display:inline-block;background-color:#00493a;color:#ffffff;padding:14px 32px;text-decoration:none;border-radius:6px;font-size:15px;font-weight:600;margin:0 6px 10px 6px;">Ver comprovativo</a>`
-      : "",
-    eventoUrl
-      ? `<a href="${escapeHtml(eventoUrl)}" style="display:inline-block;background-color:transparent;color:#00493a;border:2px solid #00493a;padding:12px 30px;text-decoration:none;border-radius:6px;font-size:15px;font-weight:600;margin:0 6px 10px 6px;">Ver evento</a>`
-      : "",
-  ]
-    .filter(Boolean)
-    .join("");
+    comprovativoUrl ? botao("Ver comprovativo", comprovativoUrl) : "",
+    eventoUrl ? botao("Página do evento", eventoUrl, comprovativoUrl ? "secundario" : "primario") : "",
+  ].filter(Boolean).join(" ");
 
-  const corpo = `
-            <p style="margin:0 0 20px 0;font-size:16px;color:#333333;font-weight:600;">Olá <strong>${escapeHtml(nome)}</strong>,</p>
-            <p style="margin:0 0 24px 0;font-size:15px;color:#555555;line-height:1.6;">
-              Abriu uma vaga no evento abaixo e, por estar em lista de espera, o seu lugar
-              ficou <strong>confirmado</strong>. Não precisa de fazer nada.
-            </p>
-${blocoEvento(evento, "A sua inscrição passou de lista de espera para confirmada.")}
-            ${
-              botoes
-                ? `<table width="100%" cellpadding="0" cellspacing="0" style="margin:32px 0;">
-              <tr><td align="center">${botoes}</td></tr>
-            </table>`
-                : ""
-            }
-            <p style="margin:24px 0 0 0;font-size:14px;color:#666666;line-height:1.6;">
-              Se entretanto já não puder comparecer, responda a este email ou fale connosco
-              para libertarmos a vaga a quem está à espera.
-            </p>`;
-  return moldura("A sua vaga está confirmada", corpo);
+  const body =
+    saudacao(nome, "pt") +
+    paragrafo(
+      "Abriu uma vaga e, por estar em lista de espera, o seu lugar ficou <strong>confirmado</strong>. Não precisa de fazer nada.",
+    ) +
+    blocoEvento(evento, "pt", "A sua inscrição passou de lista de espera para confirmada.") +
+    (botoes ? acoes(botoes) : "") +
+    nota(
+      `Se entretanto já não puder comparecer, responda a este email ou diga-nos em <a href="${SITE_URL}/pt/confirmar-presenca" style="color:#027A5C;">confirmar-presenca</a> para libertarmos a vaga a quem está à espera.`,
+    );
+
+  return renderEmail({
+    selo: "Vaga aberta",
+    evento,
+    body,
+    lang: "pt",
+    motivo: `Recebeu este email porque estava em lista de espera para o ${evento.title}.`,
+  });
 }
 
 function linkConfirmacao(token: string): string {
@@ -324,8 +239,8 @@ serve(async (req: Request) => {
 
       const subject =
         kind === "rsvp_request"
-          ? "Confirme a sua presenca - Conheca Farmacia"
-          : "Abriu uma vaga - a sua presenca esta confirmada";
+          ? assuntoEmail("Confirme a sua presença", evento.title)
+          : assuntoEmail("Vaga aberta", evento.title);
 
       try {
         await sendViaBrevo({
@@ -333,7 +248,7 @@ serve(async (req: Request) => {
           sender: "inscricao@conhecafarmacia.com",
           subject,
           htmlContent,
-          replyTo: "contato@conhecafarmacia.com",
+          replyTo: CONTACTO,
           tags: kind === "rsvp_request" ? ["rsvp_request"] : ["waitlist_promoted"],
         });
         sentIds.push(destinatario.id);

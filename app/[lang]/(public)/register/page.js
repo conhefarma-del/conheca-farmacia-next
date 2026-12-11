@@ -35,7 +35,7 @@ export default async function RegisterPage({ params, searchParams }) {
       const supabase = await createClient()
       const { data } = await supabase
         .from('events')
-        .select('id, slug, title, capacity, is_archived, status')
+        .select('id, slug, title, date, time, location, capacity, is_archived, status')
         .eq('id', eventoId)
         .eq('status', 'published')
         .eq('is_archived', false)
@@ -98,6 +98,9 @@ export default async function RegisterPage({ params, searchParams }) {
       eventoId={event?.id || null}
       eventoSlug={event?.slug || null}
       eventTitle={eventTitle}
+      eventDate={event?.date || null}
+      eventTime={event?.time || null}
+      eventLocation={event?.location || null}
       capacity={event?.capacity || null}
       initialInscriptionCount={initialCount}
       prefill={prefill}

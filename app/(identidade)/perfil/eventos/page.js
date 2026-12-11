@@ -7,7 +7,7 @@ import { loadInscricoes } from '@/lib/account-inscricoes'
 import { getEvents } from '@/lib/api/events'
 import { SITE_ORIGIN } from '@/lib/account-urls'
 import { accountLocale, accountTranslator } from '@/lib/account-i18n'
-import CancelInscriptionButton from '@/components/account/CancelInscriptionButton'
+import EventPresenceActions from '@/components/account/EventPresenceActions'
 import InscriptionDetailsForm from '@/components/account/InscriptionDetailsForm'
 
 export const dynamic = 'force-dynamic'
@@ -61,7 +61,7 @@ export default async function EventosPage() {
   // Lê pelo `user_id` e por todos os e-mails da conta: uma troca de endereço
   // não pode esconder as inscrições antigas.
   const inscricoes = await loadInscricoes(admin, user, {
-    select: 'id, created_at, compareceu, share_code, evento_id, status, cancelada_em',
+    select: 'id, created_at, compareceu, share_code, evento_id, status, presenca_estado, cancelada_em',
   })
   const inscricoesError = null
 
@@ -91,6 +91,8 @@ export default async function EventosPage() {
       id: json(row.id),
       shareCode: row.share_code || '',
       compareceu: Boolean(row.compareceu),
+      presenca: row.presenca_estado || 'pendente',
+      naListaEspera: row.status === 'lista_espera',
       evento,
       passado: !evento?.date || evento.date < hoje,
       arquivado: evento?.is_archived === true,
@@ -134,9 +136,15 @@ export default async function EventosPage() {
       : null
 
   const estado = (item) => {
-    if (!item.passado) return { label: t('account.events.confirmed'), tone: 'ok' }
-    if (item.compareceu) return { label: t('account.events.attended'), tone: 'ok' }
-    return { label: t('account.events.past'), tone: '' }
+    if (item.passado) {
+      if (item.compareceu) return { label: t('account.events.attended'), tone: 'ok' }
+      return { label: t('account.events.past'), tone: '' }
+    }
+    if (item.naListaEspera) return { label: t('account.events.waitlist'), tone: 'wait' }
+    if (item.presenca === 'confirmou') {
+      return { label: t('account.events.presenceConfirmed'), tone: 'ok' }
+    }
+    return { label: t('account.events.presencePending'), tone: 'ok' }
   }
 
   return (
@@ -198,7 +206,7 @@ export default async function EventosPage() {
                     <a className="conta-btn conta-btn--ghost conta-btn--sm" href={hrefEvento(item.evento)}>
                       {t('account.common.viewEvent')}
                     </a>
-                    {comprovativo(item) && (
+                    {comprovativo(item) && !item.naListaEspera && (
                       <a
                         className="conta-btn conta-btn--ghost conta-btn--sm"
                         href={comprovativo(item)}
@@ -208,7 +216,11 @@ export default async function EventosPage() {
                         {t('account.common.receipt')}
                       </a>
                     )}
-                    <CancelInscriptionButton id={item.id} />
+                    <EventPresenceActions
+                      id={item.id}
+                      presenca={item.presenca}
+                      naListaEspera={item.naListaEspera}
+                    />
                   </div>
                 </li>
               )
@@ -321,7 +333,7 @@ export default async function EventosPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Comprovativo
+                      {t('account.common.receipt')}
                     </a>
                   )}
                 </div>

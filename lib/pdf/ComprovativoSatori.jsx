@@ -1,315 +1,359 @@
-// Comprovativo (boarding pass style) rendered to PDF via Satori.
+// Comprovativo (ticket) rendered to PDF via Satori.
 //
-// This is a server-only React component (no 'use client', no hooks, no
-// context) consumed by `lib/pdf/buildPdf.js`. It receives all strings
-// already translated — Satori does not run inside Next.js's i18n layer.
+// Server-only React component (no 'use client', no hooks, no context),
+// consumed by `lib/pdf/buildPdf.js`.
 //
-// Layout: 1100x450 (2.44:1) — matches the proportions of A4 landscape
-// (297x210mm). The page rectangle is set to that size in buildPdf.js; the
-// full image is drawn into it with `cover` fit.
+// Layout: 1500x600 px = 200x80 mm (2.5:1) — the ticket format, not A4.
+// buildPdf.js sets the PDF page to exactly 200x80 mm, so the image fills
+// the page without letterboxing.
 //
-// Design notes vs the on-screen InscricaoBilhete:
-//   - `::after` perforated edge is replaced with a simple dashed border
-//     (Satori does not support pseudo-elements)
-//   - flexbox is used the same way; Satori has good support
-//   - no images served via URL — logo and QR are passed as data URLs
+// Identity: follows the Sinergia Clínica poster — deep green ground, icon
+// pattern, bold sans title with the last word in mint, date boxes.
+//
+// Satori constraints respected here:
+//   - no pseudo-elements: the perforation is a dashed right border;
+//   - no CSS grid, only flexbox;
+//   - no <br>: line breaks are separate divs;
+//   - images arrive as data URLs (logo, pattern, QR);
+//   - background is built from explicit layers (img + gradient div) instead
+//     of a multi-layer `background-image` shorthand.
+//
+// The title is split on its last space so the final word gets the mint
+// accent, same rule as the event emails. Long titles step down in size.
 
 export default function ComprovativoSatori({
   logoDataUrl,
+  patternDataUrl,
   qrDataUrl,
   shortRef,
   eventTitle,
-  eventDate,
+  eventDay,       // "05"
+  eventMonth,     // "FEV"
+  eventYear,      // "2027"
+  eventTime,      // "08:00"
   eventLocation,
-  modality,        // 'presential' | 'online' | 'hybrid'
-  modalityLabel,   // i18n string
   attendeeName,
   attendeeEmail,
-  attestationCode, // e.g. "1 de 1" / "Slot confirmado"
-  inscriptionDate, // e.g. "21 jun 2026"
-  eventBadge,      // i18n string for the badge
-  docSubtitle,     // i18n string for the subtitle
-  stubTagline,     // i18n string for the stub footer
-  lang,            // 'pt' | 'en'
+  inscriptionDate,
+  eventBadge,     // i18n: "Inscrição Confirmada" / "Registration Confirmed"
+  lang,           // 'pt' | 'en'
 }) {
+  const en = lang === 'en'
+
+  const title = String(eventTitle || '').trim()
+  const words = title.split(/\s+/).filter(Boolean)
+  const titleSize = title.length <= 22 ? 82 : title.length <= 36 ? 62 : 46
+
+  const MUTED = 'rgba(255,255,255,0.58)'
+  const LABEL = 'rgba(255,255,255,0.55)'
+  const RULE = 'rgba(255,255,255,0.18)'
+  const BOX = 'rgba(255,255,255,0.42)'
+
   return (
     <div
       style={{
-        width: 1300,
-        height: 920,
+        width: 1500,
+        height: 600,
         display: 'flex',
-        flexDirection: 'row',
-        backgroundColor: '#ffffff',
+        position: 'relative',
+        backgroundColor: '#062a20',
         fontFamily: 'Inter',
-        color: '#002a32',
+        color: '#ffffff',
       }}
     >
-      {/* LEFT: Canhoto (stub) */}
+      {/* Pattern + overlay, as explicit layers */}
+      <img
+        src={patternDataUrl}
+        width={1500}
+        height={600}
+        style={{ position: 'absolute', top: 0, left: 0, objectFit: 'cover' }}
+      />
       <div
         style={{
-          width: 380,
-          height: 920,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: 48,
-          backgroundColor: '#00493a',
-          color: '#ffffff',
-          // dashed right border (Satori equivalent of perforated edge)
-          borderRight: '3px dashed rgba(255,255,255,0.35)',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: 1500,
+          height: 600,
+          backgroundImage:
+            'linear-gradient(115deg, rgba(6,42,32,0.16) 0%, rgba(4,33,26,0.70) 58%, rgba(4,33,26,0.86) 100%)',
         }}
-      >
-        {/* Logo */}
-        <div style={{ display: 'flex' }}>
+      />
+
+      <div style={{ display: 'flex', flexDirection: 'row', width: 1500, height: 600, position: 'relative' }}>
+
+        {/* ---------- canhoto ---------- */}
+        <div
+          style={{
+            width: 404,
+            height: 600,
+            padding: '36px 34px 30px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            borderRight: '2px dashed rgba(255,255,255,0.28)',
+          }}
+        >
           <img
             src={logoDataUrl}
-            width={220}
-            height={72}
+            width={188}
+            height={64}
             style={{ objectFit: 'contain' }}
           />
-        </div>
 
-        {/* Reference */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div
-            style={{
-              fontSize: 18,
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              opacity: 0.7,
-              fontWeight: 500,
-            }}
-          >
-            {lang === 'pt' ? 'Comprovativo' : 'Receipt'}
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div
+              style={{
+                fontSize: 12.5,
+                fontWeight: 700,
+                letterSpacing: '0.22em',
+                textTransform: 'uppercase',
+                color: '#07dca8',
+              }}
+            >
+              {en ? 'Receipt' : 'Comprovativo'}
+            </div>
+            <div
+              style={{
+                fontSize: 56,
+                fontWeight: 700,
+                letterSpacing: '0.04em',
+                lineHeight: 1,
+                marginTop: 8,
+              }}
+            >
+              {shortRef}
+            </div>
           </div>
-          <div
-            style={{
-              fontFamily: 'Inter',
-              fontSize: 56,
-              fontWeight: 700,
-              letterSpacing: '0.04em',
-            }}
-          >
-            {shortRef}
-          </div>
-        </div>
 
-        {/* QR */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 14,
-          }}
-        >
-          <div
-            style={{
-              width: 220,
-              height: 220,
-              backgroundColor: '#ffffff',
-              padding: 10,
-              display: 'flex',
-            }}
-          >
-            <img
-              src={qrDataUrl}
-              width={200}
-              height={200}
-              style={{ objectFit: 'contain' }}
-            />
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div
+              style={{
+                width: 172,
+                height: 172,
+                backgroundColor: '#ffffff',
+                padding: 9,
+                display: 'flex',
+              }}
+            >
+              <img
+                src={qrDataUrl}
+                width={154}
+                height={154}
+                style={{ objectFit: 'contain' }}
+              />
+            </div>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
+                color: 'rgba(255,255,255,0.62)',
+                marginTop: 10,
+              }}
+            >
+              {en ? 'Validate online' : 'Validar online'}
+            </div>
           </div>
-          <div
-            style={{
-              fontSize: 14,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              opacity: 0.7,
-              textAlign: 'center',
-            }}
-          >
-            {lang === 'pt' ? 'Validar online' : 'Validate online'}
+
+          <div style={{ display: 'flex', flexDirection: 'column', fontSize: 12, lineHeight: 1.5, color: 'rgba(255,255,255,0.55)' }}>
+            <div>{en ? 'Personal and non-transferable.' : 'Documento pessoal e intransmissível.'}</div>
+            <div>{en ? 'Present it at the event entrance.' : 'Apresente à entrada do evento.'}</div>
           </div>
         </div>
 
-        {/* Tagline */}
+        {/* ---------- corpo ---------- */}
         <div
           style={{
-            fontSize: 14,
-            fontStyle: 'italic',
-            opacity: 0.65,
-            lineHeight: 1.4,
-          }}
-        >
-          {stubTagline}
-        </div>
-      </div>
-
-      {/* RIGHT: Main panel */}
-      <div
-        style={{
-          flex: 1,
-          height: 920,
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '64px 72px',
-        }}
-      >
-        {/* Top: badge + attestation */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: 24,
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              padding: '10px 18px',
-              backgroundColor: '#e6f0ed',
-              color: '#00493a',
-              fontSize: 16,
-              fontWeight: 600,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
-            }}
-          >
-            {eventBadge}
-          </div>
-          <div
-            style={{
-              fontSize: 16,
-              color: '#5a5650',
-              letterSpacing: '0.06em',
-            }}
-          >
-            {attestationCode}
-          </div>
-        </div>
-
-        {/* Title */}
-        <div
-          style={{
-            fontFamily: 'Fraunces',
-            fontSize: 72,
-            fontWeight: 700,
-            lineHeight: 1.05,
-            marginBottom: 12,
-            color: '#002a32',
-          }}
-        >
-          {lang === 'pt' ? 'Comprovativo' : 'Receipt'}
-        </div>
-        <div
-          style={{
-            fontSize: 22,
-            color: '#5a5650',
-            marginBottom: 36,
-          }}
-        >
-          {docSubtitle}
-        </div>
-
-        {/* Event block */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-            paddingBottom: 28,
-            borderBottom: '2px solid #e0dcd4',
-            marginBottom: 28,
-          }}
-        >
-          <div
-            style={{
-              fontSize: 16,
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              color: '#5a5650',
-              fontWeight: 500,
-            }}
-          >
-            {lang === 'pt' ? 'Evento' : 'Event'}
-          </div>
-          <div
-            style={{
-              fontFamily: 'Fraunces',
-              fontSize: 44,
-              fontWeight: 600,
-              lineHeight: 1.15,
-              color: '#002a32',
-            }}
-          >
-            {eventTitle}
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              gap: 28,
-              fontSize: 20,
-              color: '#5a5650',
-              marginTop: 8,
-            }}
-          >
-            {eventDate && <div>{eventDate}</div>}
-            {eventLocation && <div>{eventLocation}</div>}
-            {modalityLabel && <div>{`• ${modalityLabel}`}</div>}
-          </div>
-        </div>
-
-        {/* Attendee */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
             flex: 1,
-          }}
-        >
-          <div
-            style={{
-              fontSize: 16,
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              color: '#5a5650',
-              fontWeight: 500,
-            }}
-          >
-            {lang === 'pt' ? 'Inscrito' : 'Attendee'}
-          </div>
-          <div
-            style={{
-              fontSize: 32,
-              fontWeight: 600,
-              color: '#002a32',
-              lineHeight: 1.2,
-            }}
-          >
-            {attendeeName}
-          </div>
-          <div style={{ fontSize: 18, color: '#5a5650' }}>{attendeeEmail}</div>
-        </div>
-
-        {/* Footer line */}
-        <div
-          style={{
+            height: 600,
+            padding: '38px 48px 30px',
             display: 'flex',
+            flexDirection: 'column',
             justifyContent: 'space-between',
-            alignItems: 'center',
-            paddingTop: 24,
-            borderTop: '2px solid #e0dcd4',
-            fontSize: 14,
-            color: '#5a5650',
-            letterSpacing: '0.06em',
           }}
         >
-          <div>
-            {`${lang === 'pt' ? 'Emitido em' : 'Issued on'} ${inscriptionDate || ''}`}
+          {/* selo */}
+          <div style={{ display: 'flex' }}>
+            <div
+              style={{
+                border: '1px solid rgba(255,255,255,0.55)',
+                padding: '8px 12px',
+                fontSize: 13,
+                fontWeight: 700,
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
+                lineHeight: 1,
+              }}
+            >
+              {eventBadge}
+            </div>
           </div>
-          <div>conhecafarmacia.com</div>
+
+          {/* titulo + meta */}
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div
+              style={{
+                fontSize: 12.5,
+                fontWeight: 700,
+                letterSpacing: '0.22em',
+                textTransform: 'uppercase',
+                color: '#07dca8',
+                marginBottom: 8,
+              }}
+            >
+              {`${en ? 'Registration' : 'Inscrição'} · ${eventYear || ''}`}
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                fontSize: titleSize,
+                fontWeight: 700,
+                letterSpacing: '-0.035em',
+                lineHeight: 0.98,
+                color: '#ffffff',
+              }}
+            >
+              {words.map((word, index) => (
+                <span
+                  key={`${word}-${index}`}
+                  style={{
+                    color: index === words.length - 1 ? '#07dca8' : '#ffffff',
+                    marginRight: '0.26em',
+                  }}
+                >
+                  {word}
+                </span>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginTop: 24 }}>
+              {/* caixas da data */}
+              <div style={{ display: 'flex', flexDirection: 'row' }}>
+                {[eventDay, eventMonth, eventYear].filter(Boolean).map((value, index) => (
+                  <div
+                    key={`${value}-${index}`}
+                    style={{
+                      minWidth: 60,
+                      height: 58,
+                      padding: '0 10px',
+                      marginLeft: index === 0 ? 0 : 7,
+                      border: `1px solid ${BOX}`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 25,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {value}
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ width: 1, height: 44, backgroundColor: RULE, marginLeft: 26, marginRight: 26 }} />
+
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: 700,
+                    letterSpacing: '0.18em',
+                    textTransform: 'uppercase',
+                    color: LABEL,
+                  }}
+                >
+                  {en ? 'Time' : 'Hora'}
+                </div>
+                <div style={{ fontSize: 23, fontWeight: 600, lineHeight: 1.2, marginTop: 5 }}>{eventTime}</div>
+              </div>
+
+              <div style={{ width: 1, height: 44, backgroundColor: RULE, marginLeft: 26, marginRight: 26 }} />
+
+              <div style={{ display: 'flex', flexDirection: 'column', width: 430 }}>
+                <div
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: 700,
+                    letterSpacing: '0.18em',
+                    textTransform: 'uppercase',
+                    color: LABEL,
+                  }}
+                >
+                  {en ? 'Location' : 'Local'}
+                </div>
+                <div
+                  style={{
+                    fontSize: 17,
+                    fontWeight: 500,
+                    lineHeight: 1.35,
+                    color: 'rgba(255,255,255,0.90)',
+                    marginTop: 5,
+                  }}
+                >
+                  {eventLocation}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* inscrito + emissao */}
+          <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  letterSpacing: '0.18em',
+                  textTransform: 'uppercase',
+                  color: LABEL,
+                }}
+              >
+                {en ? 'Attendee' : 'Inscrito'}
+              </div>
+              <div style={{ fontSize: 34, fontWeight: 600, lineHeight: 1.05, marginTop: 6 }}>{attendeeName}</div>
+              <div style={{ fontSize: 16, color: 'rgba(255,255,255,0.68)', marginTop: 6 }}>{attendeeEmail}</div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', fontSize: 12.5, lineHeight: 1.5, color: 'rgba(255,255,255,0.60)' }}>
+              <div
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: '0.16em',
+                  textTransform: 'uppercase',
+                  color: 'rgba(255,255,255,0.85)',
+                }}
+              >
+                {en ? 'Issued on' : 'Emitido a'}
+              </div>
+              <div>{inscriptionDate}</div>
+            </div>
+          </div>
+
+          {/* rodape */}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              paddingTop: 12,
+              borderTop: `1px solid ${RULE}`,
+              fontSize: 12.5,
+              color: MUTED,
+            }}
+          >
+            <div>
+              {en ? 'Registration receipt' : 'Comprovativo de inscrição'}
+              {eventTitle ? ` · ${eventTitle}` : ''}
+            </div>
+            <div>conhecafarmacia.com</div>
+          </div>
         </div>
       </div>
     </div>

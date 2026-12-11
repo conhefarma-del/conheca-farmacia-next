@@ -16,6 +16,9 @@ export default function InscricaoPageClient({
   eventoId,
   eventoSlug,
   eventTitle,
+  eventDate = null,
+  eventTime = null,
+  eventLocation = null,
   capacity,
   initialInscriptionCount = 0,
   registrationClosed = false,
@@ -274,8 +277,9 @@ export default function InscricaoPageClient({
     const profLabel = form.profissao ? t('inscricao.prof_' + profKey) : ''
     const backUrl = eventoSlug ? '/' + lang + '/eventos/' + eventoSlug : '/' + lang + '/eventos'
     const submittedAt = new Date()
-    // eventMeta é derivado (defaults vazios se schema não tem colunas) — render condicional no InscricaoBilhete
-    const eventMeta = { startAt: null, location: null, modality: null }
+    // Data/hora/local do evento vêm do servidor (events.date/time/location)
+    // — o bilhete reflete-os no ecrã, tal como o PDF.
+    const eventMeta = { date: eventDate, time: eventTime, location: eventLocation }
 
     return (
       <>
@@ -298,12 +302,13 @@ export default function InscricaoPageClient({
                     </p>
                   </div>
 
-                  {/* Comprovativo (estilo boarding pass) — wrapper branco isolado */}
+                  {/* Comprovativo — bilhete 200x80 mm (identidade do evento) */}
                   <div
                     style={{
                       background: '#ffffff',
                       borderRadius: 16,
-                      padding: 16,
+                      padding: 0,
+                      overflow: 'hidden',
                       marginTop: 8,
                       marginBottom: 8,
                     }}

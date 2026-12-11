@@ -1,18 +1,36 @@
 // Client Component that renders the public validation receipt.
-// Receives already-masked data from app/validar/[ref]/page.js — never
+// Receives already-masked data from app/validar/page.js — never
 // the raw attendee email or full name.
+//
+// Same 200x80 mm ticket identity as InscricaoBilhete/PDF: green ground,
+// pattern, stub with reference, date boxes and mint accent on the title.
+
+function dateParts(value) {
+  if (!value) return {}
+  const iso = value instanceof Date ? value.toISOString() : String(value)
+  const [year, month, day] = iso.slice(0, 10).split('-')
+  if (!year || !month || !day) return {}
+  let monthLabel = month
+  try {
+    monthLabel = new Intl.DateTimeFormat('pt-PT', {
+      month: 'short',
+      timeZone: 'UTC',
+    })
+      .format(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))))
+      .replace('.', '')
+      .toUpperCase()
+  } catch {}
+  return { day, month: monthLabel, year }
+}
 
 export default function ValidarBilhete({ data }) {
   const { ref, attendeePartial, attendeeEmailMasked, issuedAt, event } = data
 
-  const eventDateLabel = event?.date
-    ? new Intl.DateTimeFormat('pt-PT', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(new Date(event.date))
-    : ''
-  const eventTimeLabel = event?.time ? `${event.time}` : ''
+  const parts = dateParts(event?.date)
+  const eventTime = event?.time ? String(event.time).slice(0, 5) : null
+  const title = String(event?.title || '').trim()
+  const words = title.split(/\s+/).filter(Boolean)
+  const hasAccent = words.length > 1
 
   return (
     <div className="validar-page">
@@ -38,80 +56,106 @@ export default function ValidarBilhete({ data }) {
         </p>
       </header>
 
+      <div className="comprovativo-frame">
       <article className="comprovativo-bilhete" aria-label="Comprovativo">
         {/* CANHOTO */}
         <aside className="comprovativo-stub">
-          <div className="comprovativo-stub-brand">
-            <img
-              src="/logo/logo-principal-branco.png"
-              alt="Conheça Farmácia"
-              className="comprovativo-stub-logo"
-            />
-          </div>
+          <img
+            src="/logo/logo-principal-branco.png"
+            alt="Conheça Farmácia"
+            className="comprovativo-stub-logo"
+          />
+
           <div className="comprovativo-stub-ref">
             <div className="comprovativo-stub-label">Referência</div>
             <div className="comprovativo-stub-refcode">{ref}</div>
           </div>
-          <div className="comprovativo-stub-tagline">
-            Validado em {new Date().toLocaleDateString('pt-PT')}
+
+          <div className="comprovativo-stub-foot">
+            <div>Validado em {new Date().toLocaleDateString('pt-PT')}</div>
+            <div>Documento pessoal e intransmissível.</div>
           </div>
         </aside>
 
-        {/* MAIN */}
+        {/* CORPO */}
         <div className="comprovativo-main">
-          {event && (
-            <section className="comprovativo-event">
-              <div className="comprovativo-event-label">Evento</div>
-              <h2 className="comprovativo-event-name">{event.title}</h2>
-              {(eventDateLabel || event.location) && (
-                <div className="comprovativo-meta" style={{ marginTop: 12 }}>
-                  {eventDateLabel && (
-                    <div className="comprovativo-meta-cell">
-                      <strong>Data</strong>
-                      <span>{eventDateLabel}</span>
-                    </div>
-                  )}
-                  {eventTimeLabel && (
-                    <div className="comprovativo-meta-cell">
-                      <strong>Hora</strong>
-                      <span>{eventTimeLabel}</span>
-                    </div>
-                  )}
-                  {event.location && (
-                    <div className="comprovativo-meta-cell comprovativo-meta-cell--full">
-                      <strong>Local</strong>
-                      <span>{event.location}</span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </section>
-          )}
+          <div className="comprovativo-top">
+            <span className="comprovativo-badge">Inscrição validada</span>
+          </div>
 
-          <section className="comprovativo-event">
-            <div className="comprovativo-event-label">Inscrito</div>
-            <div className="comprovativo-event-name" style={{ fontFamily: 'var(--font-sans)' }}>
-              {attendeePartial}
+          <div className="comprovativo-head">
+            <div className="comprovativo-kicker">
+              Validação{parts.year ? ` · ${parts.year}` : ''}
             </div>
-            <div
-              style={{
-                marginTop: 6,
-                fontSize: 14,
-                color: 'var(--color-brand-deep, #002a32)',
-                opacity: 0.75,
-                fontFamily: 'ui-monospace, monospace',
-              }}
-            >
-              {attendeeEmailMasked}
-            </div>
-          </section>
+            <h2 className={`comprovativo-title${title.length > 26 ? ' comprovativo-title--long' : ''}`}>
+              {words.map((word, index) => (
+                <span
+                  key={`${word}-${index}`}
+                  className={hasAccent && index === words.length - 1 ? 'is-accent' : undefined}
+                >
+                  {word}
+                </span>
+              ))}
+            </h2>
 
-          <footer className="comprovativo-footer">
-            <div>Emitida em {issuedAt}</div>
-            <div>conhecafarmacia.com</div>
-          </footer>
+            {(parts.day || eventTime || event?.location) && (
+              <div className="comprovativo-meta">
+                {parts.day && (
+                  <div className="comprovativo-date-boxes">
+                    <span className="comprovativo-date-box">{parts.day}</span>
+                    <span className="comprovativo-date-box">{parts.month}</span>
+                    <span className="comprovativo-date-box">{parts.year}</span>
+                  </div>
+                )}
+
+                {eventTime && (
+                  <>
+                    <div className="comprovativo-meta-sep" />
+                    <div className="comprovativo-meta-cell">
+                      <div className="comprovativo-label">Hora</div>
+                      <div className="comprovativo-value">{eventTime}</div>
+                    </div>
+                  </>
+                )}
+
+                {event?.location && (
+                  <>
+                    <div className="comprovativo-meta-sep" />
+                    <div className="comprovativo-meta-cell comprovativo-meta-cell--local">
+                      <div className="comprovativo-label">Local</div>
+                      <div className="comprovativo-value comprovativo-value--sm">{event.location}</div>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="comprovativo-attendee">
+            <div>
+              <div className="comprovativo-label">Inscrito</div>
+              <div className="comprovativo-attendee-name">{attendeePartial}</div>
+              <div className="comprovativo-attendee-mail">{attendeeEmailMasked}</div>
+            </div>
+
+            <div className="comprovativo-issued">
+              <strong>Emitido a</strong>
+              {issuedAt}
+            </div>
+          </div>
+
+          <div className="comprovativo-foot">
+            <span>
+              Comprovativo de inscrição
+              {title ? (
+                <> · <span className="comprovativo-foot-brand">{title}</span></>
+              ) : null}
+            </span>
+            <span>conhecafarmacia.com</span>
+          </div>
         </div>
       </article>
+      </div>
 
       <p className="validar-note">
         Referência validada em {new Date().toLocaleString('pt-PT')}.

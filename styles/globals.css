@@ -2796,7 +2796,8 @@ html.dark .theme-toggle .moon-icon {
   opacity: 0.5;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;}
+  white-space: nowrap;
+}
 
 .profile-dropdown-divider {
   height: 1px;
@@ -6336,23 +6337,37 @@ html.dark .translation-fallback-banner__link:hover {
 }
 
 /* =============================================
-   COMPROVATIVO BILHETE (boarding pass horizontal)
-   - 1 página A4 landscape
-   - Canhoto gradient verde + corpo branco
-   - Capturado por html2canvas para download PDF
+   COMPROVATIVO / BILHETE — identidade Sinergia Clínica
+   200 x 80 mm (2,5:1). Fundo verde + padrão do evento, canhoto com
+   logo/ref/QR, corpo com selo, título (última palavra em menta),
+   caixas da data, hora, local, inscrito e emissão.
+   No ecrã as medidas escalam com a largura do bilhete (container
+   queries, cqw); a impressão fixa o papel em 200 x 80 mm.
    ============================================= */
-.comprovativo-bilhete {
-  display: flex;
+.comprovativo-frame {
+  container-type: inline-size;
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
-  background: var(--color-brand-bg, #ffffff);
-  border: 1px solid var(--color-brand-divider, #e5e7eb);
-  border-radius: 16px;
+}
+
+.comprovativo-bilhete {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 1100px;
+  aspect-ratio: 5 / 2;
+  margin: 0 auto;
   overflow: hidden;
+  border-radius: 14px;
   font-family: var(--font-sans);
-  color: var(--color-brand-deep, #002a32);
-  /* Para impressão: forçar cor exacta do gradient e evitar page-break */
+  color: #ffffff;
+  background-color: #062a20;
+  background-image:
+    linear-gradient(115deg, rgba(6, 42, 32, 0.16) 0%, rgba(4, 33, 26, 0.7) 58%, rgba(4, 33, 26, 0.86) 100%),
+    url('/images/sinergia_2027/padrao-email-1080x540.jpg');
+  background-size: cover;
+  background-position: center;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
   page-break-inside: avoid;
@@ -6360,230 +6375,418 @@ html.dark .translation-fallback-banner__link:hover {
 
 /* ---- CANHOTO ---- */
 .comprovativo-stub {
-  position: relative;
-  width: 260px;
-  flex-shrink: 0;
-  /* Cor sólida — antes era linear-gradient(160deg, ...) que em dark mode
-     ficava com a transição visível entre #00493a e #002a32. Sólido mantém
-     a identidade visual sem o artefacto. */
-  background: #00493a;
-  color: #ffffff;
-  padding: 24px 20px;
+  flex: 0 0 26.93cqw;
+  width: 26.93cqw;
+  padding: 2.4cqw 2.27cqw 2cqw;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-}
-
-/* Linha perfurada à direita do canhoto */
-.comprovativo-stub::after {
-  content: '';
-  position: absolute;
-  right: -8px;
-  top: 0;
-  bottom: 0;
-  width: 16px;
-  background-image: radial-gradient(circle at 0 8px, #ffffff 8px, transparent 8px);
-  background-size: 16px 16px;
-  background-repeat: repeat-y;
-  background-position: left center;
-}
-
-.comprovativo-stub-brand {
-  display: flex;
-  align-items: center;
+  justify-content: space-between;
+  border-right: 2px dashed rgba(255, 255, 255, 0.28);
 }
 
 .comprovativo-stub-logo {
-  width: 150px;
+  width: 12.53cqw;
   height: auto;
-  max-height: 60px;
-  object-fit: contain;
-}
-
-.comprovativo-stub-ref {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: block;
 }
 
 .comprovativo-stub-label {
-  font-size: 10px;
-  letter-spacing: 0.18em;
+  font-size: 0.83cqw;
+  font-weight: 700;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  opacity: 0.7;
-  font-weight: 600;
+  color: #07dca8;
 }
 
 .comprovativo-stub-refcode {
-  font-family: 'Courier New', monospace;
-  font-size: 24px;
-  letter-spacing: 0.18em;
+  margin-top: 0.53cqw;
+  font-size: 3.73cqw;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
   color: #ffffff;
 }
 
 .comprovativo-stub-qr {
-  width: 100px;
-  height: 100px;
-  background: #ffffff;
-  border-radius: 8px;
-  padding: 6px;
-  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.67cqw;
 }
 
-.comprovativo-stub-qr img {
+.comprovativo-stub-qr-tile {
+  width: 11.47cqw;
+  height: 11.47cqw;
+  padding: 0.6cqw;
+  background: #ffffff;
+  border-radius: 2px;
+}
+
+.comprovativo-stub-qr-tile img {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.comprovativo-stub-tagline {
-  font-size: 9px;
-  letter-spacing: 0.12em;
+.comprovativo-stub-qr-note {
+  font-size: 0.73cqw;
+  font-weight: 700;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  opacity: 0.55;
-  margin-top: auto;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.comprovativo-stub-foot {
+  font-size: 0.8cqw;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 /* ---- CORPO ---- */
 .comprovativo-main {
   flex: 1;
-  padding: 24px 28px;
+  min-width: 0;
+  padding: 2.53cqw 3.2cqw 2cqw;
   display: flex;
   flex-direction: column;
-  background: var(--color-brand-bg, #ffffff);
+  justify-content: space-between;
 }
 
 .comprovativo-top {
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  margin-bottom: 8px;
 }
 
 .comprovativo-badge {
   display: inline-block;
-  background: var(--color-brand-accent, #0a844f);
-  color: #ffffff;
-  font-size: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  padding: 0.53cqw 0.8cqw;
+  font-size: 0.87cqw;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  padding: 5px 12px;
-  border-radius: 4px;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.comprovativo-head {
+  display: flex;
+  flex-direction: column;
+}
+
+.comprovativo-kicker {
+  font-size: 0.83cqw;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #07dca8;
+  margin-bottom: 0.53cqw;
 }
 
 .comprovativo-title {
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--color-brand-primary, #00493a);
-  margin: 4px 0 4px 0;
-  line-height: 1.1;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.26em;
+  font-size: 5.47cqw;
+  line-height: 0.98;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: #ffffff;
 }
 
-.comprovativo-subtitle {
-  font-size: 11px;
-  color: var(--color-brand-deep, #002a32);
-  opacity: 0.6;
-  margin: 0 0 14px 0;
-  font-style: italic;
+.comprovativo-title--long {
+  font-size: 4.2cqw;
 }
 
-.comprovativo-event {
-  margin-top: 8px;
-  padding: 10px 14px;
-  background: var(--color-brand-bg-alt, #f9f9f9);
-  border-left: 3px solid var(--color-brand-accent, #0a844f);
-  border-radius: 4px;
-}
-
-.comprovativo-event-name {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--color-brand-deep, #002a32);
+.comprovativo-title .is-accent {
+  color: #07dca8;
 }
 
 .comprovativo-meta {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 10px 16px;
-  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 1.2cqw;
+  margin-top: 1.6cqw;
 }
 
-.comprovativo-meta-cell--full {
-  grid-column: 1 / -1;
+.comprovativo-date-boxes {
+  display: flex;
+  gap: 0.47cqw;
 }
 
-.comprovativo-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-brand-divider, #e5e7eb) 20%, var(--color-brand-divider, #e5e7eb) 80%, transparent);
-  margin: 14px 0;
+.comprovativo-date-box {
+  min-width: 4cqw;
+  height: 3.87cqw;
+  padding: 0 0.67cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  font-size: 1.67cqw;
+  font-weight: 700;
 }
 
-.comprovativo-data {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 24px;
+.comprovativo-meta-sep {
+  width: 1px;
+  height: 2.93cqw;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 0 1.73cqw;
+}
+
+.comprovativo-meta-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.comprovativo-meta-cell--local {
+  max-width: 29cqw;
 }
 
 .comprovativo-label {
-  font-size: 9px;
+  font-size: 0.7cqw;
+  font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-brand-deep, #002a32);
-  opacity: 0.55;
-  margin-bottom: 2px;
-  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 0.33cqw;
 }
 
 .comprovativo-value {
-  font-size: 13px;
+  font-size: 1.53cqw;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.comprovativo-value--sm {
+  font-size: 1.13cqw;
   font-weight: 500;
-  color: var(--color-brand-deep, #002a32);
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.9);
 }
 
-.comprovativo-field {
-  min-width: 0;
-}
-
-.comprovativo-footer {
+.comprovativo-attendee {
   display: flex;
-  justify-content: space-between;
   align-items: flex-end;
-  margin-top: auto;
-  padding-top: 14px;
+  justify-content: space-between;
+  gap: 1.6cqw;
+}
+
+.comprovativo-attendee-name {
+  font-size: 2.27cqw;
+  font-weight: 600;
+  line-height: 1.05;
+  color: #ffffff;
+}
+
+.comprovativo-attendee-mail {
+  margin-top: 0.4cqw;
+  font-size: 1.07cqw;
+  color: rgba(255, 255, 255, 0.68);
+  overflow-wrap: anywhere;
 }
 
 .comprovativo-issued {
-  font-size: 11px;
-  line-height: 1.4;
+  text-align: right;
+  font-size: 0.83cqw;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
 }
 
-/* Dark mode (comprovativo mantém identidade visual — o bilhete é um documento) */
-html.dark .comprovativo-bilhete {
-  background: #ffffff;
-  color: #002a32;
-  border-color: #e5e7eb;
+.comprovativo-issued strong {
+  display: block;
+  font-size: 0.73cqw;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
 }
 
-html.dark .comprovativo-main {
-  background: #ffffff;
+.comprovativo-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.6cqw;
+  padding-top: 0.8cqw;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.83cqw;
+  color: rgba(255, 255, 255, 0.58);
 }
 
-html.dark .comprovativo-event {
-  background: #f9f9f9;
+.comprovativo-foot-brand {
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+}
+
+/* O bilhete é um documento: em dark mode mantém a identidade verde. */
+
+/* ---- Bilhete estreito (telemóvel, modal admin): canhoto em faixa
+   horizontal e corpo por baixo. O limite fica abaixo dos 200 mm de
+   impressão (~756 px) para a impressão manter o formato horizontal. ---- */
+@container (max-width: 740px) {
+  .comprovativo-bilhete {
+    flex-direction: column;
+    aspect-ratio: auto;
+  }
+
+  .comprovativo-stub {
+    flex: none;
+    width: 100%;
+    padding: 16px 18px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    border-right: 0;
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.28);
+  }
+
+  .comprovativo-stub-logo {
+    width: 96px;
+  }
+
+  .comprovativo-stub-ref {
+    min-width: 0;
+  }
+
+  .comprovativo-stub-label {
+    font-size: 9px;
+  }
+
+  .comprovativo-stub-refcode {
+    margin-top: 4px;
+    font-size: 22px;
+  }
+
+  .comprovativo-stub-qr {
+    align-items: flex-end;
+    gap: 0;
+  }
+
+  .comprovativo-stub-qr-tile {
+    width: 56px;
+    height: 56px;
+    padding: 4px;
+  }
+
+  .comprovativo-stub-qr-note {
+    display: none;
+  }
+
+  .comprovativo-stub-foot {
+    display: none;
+  }
+
+  .comprovativo-main {
+    padding: 18px 18px 16px;
+    gap: 18px;
+  }
+
+  .comprovativo-badge {
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  .comprovativo-kicker {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    margin-bottom: 6px;
+  }
+
+  .comprovativo-title {
+    font-size: 30px;
+  }
+
+  .comprovativo-title--long {
+    font-size: 24px;
+  }
+
+  .comprovativo-meta {
+    margin-top: 14px;
+    row-gap: 12px;
+  }
+
+  .comprovativo-date-boxes {
+    gap: 5px;
+  }
+
+  .comprovativo-date-box {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 7px;
+    font-size: 14px;
+  }
+
+  .comprovativo-meta-sep {
+    height: 30px;
+    margin: 0 12px;
+  }
+
+  .comprovativo-meta-cell--local {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .comprovativo-label {
+    font-size: 9px;
+    margin-bottom: 3px;
+  }
+
+  .comprovativo-value {
+    font-size: 14px;
+  }
+
+  .comprovativo-value--sm {
+    font-size: 12.5px;
+  }
+
+  .comprovativo-attendee {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .comprovativo-attendee-name {
+    font-size: 20px;
+  }
+
+  .comprovativo-attendee-mail {
+    font-size: 12px;
+  }
+
+  .comprovativo-issued {
+    text-align: left;
+    white-space: normal;
+    font-size: 11px;
+  }
+
+  .comprovativo-issued strong {
+    font-size: 9px;
+  }
+
+  .comprovativo-foot {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-top: 10px;
+    font-size: 10.5px;
+  }
 }
 
 /* =============================================
    @media print — Imprimir comprovativo = 1 página
    Esconde chrome do site (utility-bar, header, footer, breadcrumb)
-   e força o comprovativo a aparecer sozinho.
+   e imprime o bilhete a 200 x 80 mm, à escala do modelo.
    ============================================= */
 @page {
   size: A4 landscape;
   margin: 12mm;
+}
+
+@page comprovativo {
+  size: 200mm 80mm;
+  margin: 0;
 }
 
 @media print {
@@ -6632,12 +6835,22 @@ html.dark .comprovativo-event {
     box-shadow: none !important;
   }
 
-  /* Comprovativo: força cor exacta (gradient do canhoto) e remove sombras de print */
+  /* Bilhete: uma página de 200 x 80 mm, sem margens nem sombras */
+  .comprovativo-frame {
+    width: 200mm;
+    max-width: none;
+  }
+
   .comprovativo-bilhete {
+    page: comprovativo;
+    width: 200mm;
+    max-width: none;
+    height: 80mm;
+    aspect-ratio: auto;
+    margin: 0 auto !important;
+    border: 0 !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
-    border: 1px solid #e5e7eb !important;
-    margin: 0 !important;
-    max-width: 100% !important;
     page-break-inside: avoid !important;
   }
 
@@ -6652,35 +6865,17 @@ html.dark .comprovativo-event {
   .success-details {
     display: none !important;
   }
-}
 
-/* =============================================
-   Comprovativo — used both by InscricaoPageClient
-   and by the public /validar/[ref] page.
-   ============================================= */
-.comprovativo-event-label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-brand-deep, #002a32);
-  opacity: 0.6;
-  margin-bottom: 6px;
-}
+  /* /validar imprime só o bilhete (sem o cabeçalho da página) */
+  .validar-header {
+    display: none !important;
+  }
 
-.comprovativo-meta-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
-  color: var(--color-brand-deep, #002a32);
-}
-.comprovativo-meta-cell strong {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.6;
+  .validar-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 /* =============================================

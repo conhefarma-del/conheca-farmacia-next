@@ -1,7 +1,7 @@
 // GET /api/comprovativo/[id]/pdf?code=<share_code>&lang=pt|en
 //
-// Gera o PDF do comprovativo de inscrição (A4 landscape, design
-// boarding-pass igual ao do ecrã) via satori → resvg-js → pdf-lib.
+// Gera o PDF do comprovativo de inscrição (bilhete 200x80 mm, identidade
+// do evento) via satori → resvg-js → pdf-lib.
 //
 // Acesso: o PDF contém PII (nome, email). O id é sequencial/previsível,
 // pelo que o endpoint exige `code` = share_code (secreto, aleatório,
@@ -69,19 +69,19 @@ const notFound = () =>
     headers: { 'cache-control': 'no-store' },
   })
 
-function fmtDate(value, locale) {
-  if (!value) return null
-  const d = new Date(value)
-  if (isNaN(d.getTime())) return null
+/** `YYYY-MM-DD` → { day: "05", month: "FEV", year: "2027" }. */
+function dateParts(value, locale) {
+  if (!value) return {}
+  const [year, month, day] = String(value).slice(0, 10).split('-')
+  if (!year || !month || !day) return {}
+  let monthLabel = month
   try {
-    return new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(d)
-  } catch {
-    return d.toISOString().slice(0, 10)
-  }
+    monthLabel = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' })
+      .format(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))))
+      .replace('.', '')
+      .toUpperCase()
+  } catch {}
+  return { day, month: monthLabel, year }
 }
 
 function fmtDateTime(value, locale, hour12) {
@@ -105,24 +105,19 @@ function fmtDateTime(value, locale, hour12) {
   }
 }
 
-// Mesma normalização de profissão que InscricaoPageClient (profKey)
-function profKey(profissao) {
-  switch (profissao) {
-    case 'estudante-saude': return 'estudante'
-    case 'tecnico-medio-saude': return 'tecnico_medio'
-    case 'tecnico-radiologia': return 'tecnico_radio'
-    case 'tecnico-analises-clinicas': return 'tecnico_analises'
-    case 'medico-dentista': return 'dentista'
-    case 'biologo-analista': return 'biologo'
-    default: return profissao
-  }
-}
-
 async function logoDataUrl() {
   const buf = await readFile(
     path.join(process.cwd(), 'public', 'logo', 'logo-principal-branco.png')
   )
   return `data:image/png;base64,${buf.toString('base64')}`
+}
+
+// Padrão de ícones do evento (mesmo recorte usado no email).
+async function patternDataUrl() {
+  const buf = await readFile(
+    path.join(process.cwd(), 'public', 'images', 'sinergia_2027', 'padrao-email-1080x540.jpg')
+  )
+  return `data:image/jpeg;base64,${buf.toString('base64')}`
 }
 
 export const runtime = 'nodejs'
@@ -195,49 +190,30 @@ export async function GET(request, { params }) {
       width: 400,
     })
 
-    // 6. Logo (PNG → data URL)
+    // 6. Logo + padrão (data URLs)
     const logo = await logoDataUrl()
+    const pattern = await patternDataUrl()
 
     // 7. Campos formatados
-    const eventDate = event?.date
-      ? event.time
-        ? `${fmtDate(event.date, locale)} · ${String(event.time).slice(0, 5)}`
-        : fmtDate(event.date, locale)
-      : null
-
-    const modalityLabel = event?.type
-      ? (() => {
-          const key = `inscricao_success.comprovativo_modalidade_${event.type}`
-          const val = tFn(key)
-          return val && val !== key ? val : event.type
-        })()
-      : null
-
-    const profLabel = ins.profissao
-      ? (() => {
-          const key = `inscricao.prof_${profKey(ins.profissao)}`
-          const val = tFn(key)
-          return val && val !== key ? val : ins.profissao
-        })()
-      : null
+    const parts = dateParts(event?.date, locale)
+    const eventTime = event?.time ? String(event.time).slice(0, 5) : null
 
     // 8. JSX → SVG → PNG → PDF
     const element = React.createElement(ComprovativoSatori, {
       logoDataUrl: logo,
+      patternDataUrl: pattern,
       qrDataUrl,
       shortRef: ref6,
       eventTitle,
-      eventDate,
+      eventDay: parts.day || null,
+      eventMonth: parts.month || null,
+      eventYear: parts.year || null,
+      eventTime,
       eventLocation: event?.location || null,
-      modality: event?.type || null,
-      modalityLabel,
       attendeeName: ins.nome,
       attendeeEmail: ins.email,
-      attestationCode: tFn('inscricao_success.referencia') + ' ' + ref6,
       inscriptionDate: fmtDateTime(ins.created_at, locale, hour12),
       eventBadge: tFn('inscricao_success.comprovativo_badge'),
-      docSubtitle: tFn('inscricao_success.comprovativo_doc_sub'),
-      stubTagline: tFn('inscricao_success.comprovativo_stub_tagline'),
       lang,
     })
 
