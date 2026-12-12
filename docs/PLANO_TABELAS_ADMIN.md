@@ -7,6 +7,11 @@ numa caixa com separadores), Protocolos (2 tabelas), Classes, Flashcards (decks 
 cartões), Competições, ranking da Competição e Turmas.
 Inscritos também migrado, com seleção, barra de presenças e ação em lote.
 
+Fase 2 (catálogo clínico) — feita: `InteractionAdminTable` (Interações e Pares)
+e `AlvosAdminPage`. Em falta: `DrugAdminTable` (Interações — fármacos e
+Fármacos), `DimensoesAdminPage` e `DrugTargetRolesAdminPage` (Fármaco ↔ Alvo).
+Cartões de números passam a usar `components/admin/KpiCards.jsx`.
+
 Guia visual: `_temp/design-demos/_shot-artigos.png` (as restantes capturas foram tentadas, mas o Chrome do ambiente não as escreveu)
 
 O modelo mostra as quatro páginas: Artigos, Eventos, Newsletter e Interações.

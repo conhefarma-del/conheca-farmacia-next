@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState, useCallback } from 'react'
+import { Plus, Pencil, Archive, ArchiveRestore, Trash2 } from 'lucide-react'
 import {
   getAllTargetsAdmin,
   archiveTarget,
@@ -9,7 +10,18 @@ import {
 } from '@/lib/actions/alvos'
 import AdminPagination from './AdminPagination'
 import AlvoForm from './AlvoForm'
-import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetSearch,
+  SheetTabs,
+  SheetBar,
+  SheetSort,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from '@/components/admin/AdminTable'
 
 const TYPE_LABELS = {
   cyp450: 'CYP450',
@@ -23,16 +35,18 @@ const TYPE_LABELS = {
 
 const PAGE_SIZE = 25
 
-function statusBadge(status) {
-  if (status === 'published') return <span className="admin-badge admin-badge-success">Publicado</span>
-  if (status === 'draft') return <span className="admin-badge admin-badge-warning">Rascunho</span>
-  return <span className="admin-badge">—</span>
+function estadoDoAlvo(t) {
+  if (t.is_archived) return { tone: 'off', label: 'Arquivado' }
+  if (t.status === 'published') return { tone: 'ok', label: 'Publicado' }
+  if (t.status === 'draft') return { tone: 'draft', label: 'Rascunho' }
+  return { tone: 'off', label: 'Sem estado' }
 }
 
 export default function AlvosAdminPage({ lang, initialTargets, currentUserRole }) {
   const [targets, setTargets] = useState(initialTargets || [])
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState('todos')
+  const [statusFilter, setStatusFilter] = useState('todos')
   const [page, setPage] = useState(1)
   const [message, setMessage] = useState(null)
   const [error, setError] = useState(null)
@@ -65,6 +79,13 @@ export default function AlvosAdminPage({ lang, initialTargets, currentUserRole }
     const termo = search.trim().toLowerCase()
     return (targets || []).filter((t) => {
       if (typeFilter !== 'todos' && t.target_type !== typeFilter) return false
+      if (statusFilter === 'archived') {
+        if (!t.is_archived) return false
+      } else if (statusFilter !== 'todos' && (t.is_archived || t.status !== statusFilter)) {
+        return false
+      } else if (statusFilter === 'todos' && t.is_archived) {
+        return false
+      }
       if (!termo) return true
       return (
         t.name_pt.toLowerCase().includes(termo) ||
@@ -74,7 +95,7 @@ export default function AlvosAdminPage({ lang, initialTargets, currentUserRole }
         (t.aliases || []).some((a) => a.toLowerCase().includes(termo))
       )
     })
-  }, [targets, search, typeFilter])
+  }, [targets, search, typeFilter, statusFilter])
 
   const totalShown = filtered.length
   const totalPages = Math.max(1, Math.ceil(totalShown / PAGE_SIZE))
@@ -82,6 +103,10 @@ export default function AlvosAdminPage({ lang, initialTargets, currentUserRole }
   const start = (safePage - 1) * PAGE_SIZE
   const visible = filtered.slice(start, start + PAGE_SIZE)
   const rangeEnd = Math.min(safePage * PAGE_SIZE, totalShown)
+
+  const publicados = (targets || []).filter((t) => t.status === 'published' && !t.is_archived).length
+  const rascunhos = (targets || []).filter((t) => t.status !== 'published' && !t.is_archived).length
+  const arquivados = (targets || []).filter((t) => t.is_archived).length
 
   const run = async (fn, okText) => {
     const res = await fn()
@@ -91,146 +116,138 @@ export default function AlvosAdminPage({ lang, initialTargets, currentUserRole }
 
   return (
     <div className="admin-alvos">
-      <div className="admin-page-header">
-        <h1>Alvos Moleculares</h1>
-        <p className="admin-page-subtitle">CYP450, COX, transportadores e enzimas — o que são e como explicam as interações.</p>
+      <div className="admin-page-header has-action">
+        <div>
+          <span className="admin-page-kicker">Catálogo clínico</span>
+          <h1 className="admin-page-title">Alvos Moleculares</h1>
+          <p className="admin-page-subtitle">
+            CYP450, COX, transportadores e enzimas — o que são e como explicam as interações.
+          </p>
+          <p className="admin-page-facts">
+            <b>{targets.length}</b> alvos · {publicados} publicados · {rascunhos} rascunhos ·{' '}
+            {arquivados} arquivados
+          </p>
+        </div>
+        <div className="admin-page-actions">
+          <button type="button" className="admin-btn admin-btn-primary" onClick={() => openPanel(null)}>
+            <Plus size={16} />
+            Novo alvo
+          </button>
+        </div>
       </div>
 
       {message && <div className="admin-message admin-success-message">{message}</div>}
       {error && <div className="admin-message admin-error-message">{error}</div>}
 
-      <div className="admin-filters">
-        <input
-          className="admin-filters-search"
-          type="search"
-          placeholder="Procurar por nome, slug ou alias…"
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-        />
-        <select
-          className="admin-dim-input"
-          style={{ maxWidth: 220 }}
-          value={typeFilter}
-          onChange={(e) => { setTypeFilter(e.target.value); setPage(1) }}
-          aria-label="Filtrar por tipo"
-        >
-          <option value="todos">Todos os tipos</option>
-          {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-        <button className="admin-btn admin-btn-primary admin-btn-sm" onClick={() => openPanel(null)}>Novo alvo</button>
-      </div>
+      <Sheet>
+        <SheetHead title="Alvos" subtitle="Nome, tipo e aliases">
+          <SheetSearch
+            value={search}
+            onChange={(value) => { setSearch(value); setPage(1) }}
+            placeholder="Nome, slug ou alias"
+            label="Pesquisar alvos moleculares"
+          />
+        </SheetHead>
 
-      <div className="admin-card">
-        <div className="admin-card-body">
-          {totalShown > 0 && (
-            <p className="admin-filters-count">A mostrar {start + 1}–{rangeEnd} de {totalShown}</p>
-          )}
-          {visible.length === 0 ? (
-            <p className="admin-table-empty">Sem alvos com os filtros atuais.</p>
-          ) : (
-            <div className="admin-table-wrapper admin-desktop-only">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Nome</th>
-                    <th>Tipo</th>
-                    <th>Slug</th>
-                    <th>Aliases</th>
-                    <th>Estado</th>
-                    <th>Ações</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((t) => (
-                    <tr key={t.id} className={t.is_archived ? 'admin-table-row-archived' : ''}>
-                      <td>
-                        <strong>{t.name_pt}</strong>
-                        {t.full_name_pt && <div className="admin-table-sub">{t.full_name_pt}</div>}
+        <SheetTabs
+          label="Filtrar alvos por estado"
+          value={statusFilter}
+          onChange={(value) => { setStatusFilter(value); setPage(1) }}
+          items={[
+            { value: 'todos', label: 'Todos', count: targets.length },
+            { value: 'published', label: 'Publicados', count: publicados },
+            { value: 'draft', label: 'Rascunhos', count: rascunhos },
+            { value: 'archived', label: 'Arquivados', count: arquivados },
+          ]}
+        />
+
+        <SheetBar count={`${visible.length} de ${totalShown}`}>
+          <SheetSort
+            label="Tipo"
+            value={typeFilter}
+            onChange={(value) => { setTypeFilter(value); setPage(1) }}
+            options={[
+              { value: 'todos', label: 'Todos' },
+              ...Object.entries(TYPE_LABELS).map(([k, v]) => ({ value: k, label: v })),
+            ]}
+          />
+        </SheetBar>
+
+        {visible.length === 0 ? (
+          <SheetEmpty>Sem alvos com os filtros atuais.</SheetEmpty>
+        ) : (
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': '2.8fr 1fr 1fr 54px' }}>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Tipo</th>
+                  <th>Estado</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((t) => {
+                  const estado = estadoDoAlvo(t)
+                  return (
+                    <tr key={t.id}>
+                      <td className="admin-dt-main">
+                        <span className="admin-dt-title">{t.name_pt}</span>
+                        <span className="admin-dt-meta">
+                          {[t.full_name_pt || t.slug, (t.aliases || []).join(', ')].filter(Boolean).join(' · ')}
+                        </span>
                       </td>
-                      <td>
-                        <span className="admin-badge">{TYPE_LABELS[t.target_type] || t.target_type}</span>
+                      <td className="admin-dt-cell admin-dt-muted" data-label="Tipo">
+                        {TYPE_LABELS[t.target_type] || t.target_type}
                       </td>
-                      <td><code>{t.slug}</code></td>
-                      <td>{(t.aliases || []).join(', ') || '—'}</td>
-                      <td>{statusBadge(t.is_archived ? null : t.status)}</td>
-                      <td>
-                        <div className="admin-table-actions">
-                          <button className="admin-btn admin-btn-sm" onClick={() => openPanel(t)}>Editar</button>
+                      <td className="admin-dt-cell" data-label="Estado">
+                        <StatusDot tone={estado.tone}>{estado.label}</StatusDot>
+                      </td>
+                      <td className="admin-dt-actions">
+                        <button type="button" className="admin-act admin-act-primary" onClick={() => openPanel(t)}>
+                          <Pencil />
+                          Editar
+                        </button>
+                        <RowMenu>
                           {!t.is_archived ? (
-                            <button className="admin-btn admin-btn-sm" onClick={() => run(() => archiveTarget(t.id), 'Arquivado.')}>Arquivar</button>
+                            <button type="button" onClick={() => run(() => archiveTarget(t.id), 'Arquivado.')}>
+                              <Archive />
+                              Arquivar
+                            </button>
                           ) : (
-                            isSuper && <button className="admin-btn admin-btn-sm" onClick={() => run(() => restoreTarget(t.id), 'Restaurado.')}>Restaurar</button>
+                            isSuper && (
+                              <button type="button" onClick={() => run(() => restoreTarget(t.id), 'Restaurado.')}>
+                                <ArchiveRestore />
+                                Restaurar
+                              </button>
+                            )
                           )}
                           {isSuper && (
-                            <button className="admin-btn admin-btn-sm admin-btn-danger" onClick={() => {
-                              if (window.confirm(`Eliminar "${t.name_pt}"?`)) run(() => deleteTarget(t.id), 'Eliminado.')
-                            }}>Eliminar</button>
+                            <button
+                              type="button"
+                              className="is-danger"
+                              onClick={() => {
+                                if (window.confirm(`Eliminar "${t.name_pt}"?`)) run(() => deleteTarget(t.id), 'Eliminado.')
+                              }}
+                            >
+                              <Trash2 />
+                              Eliminar
+                            </button>
                           )}
-                        </div>
+                        </RowMenu>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-          {visible.length > 0 && (
-            <MobileCards label="Lista de alvos moleculares">
-              {visible.map((t) => (
-                <MobileCard key={t.id}>
-                  <MobileCardHead
-                    title={t.name_pt}
-                    meta={[t.full_name_pt, t.slug].filter(Boolean).join(' · ')}
-                    status={
-                      <>
-                        <span className="admin-badge">{TYPE_LABELS[t.target_type] || t.target_type}</span>
-                        {statusBadge(t.is_archived ? null : t.status)}
-                      </>
-                    }
-                  />
-                  <MobileStats
-                    items={[
-                      { label: 'Slug', value: t.slug || '—' },
-                      { label: 'Aliases', value: (t.aliases || []).join(', ') || '—' },
-                    ]}
-                  />
-                  <div className="admin-mcard-actions">
-                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openPanel(t)}>
-                      Editar
-                    </button>
-                    <MobileMenu>
-                      {!t.is_archived ? (
-                        <button type="button" onClick={() => run(() => archiveTarget(t.id), 'Arquivado.')}>
-                          Arquivar
-                        </button>
-                      ) : (
-                        isSuper && (
-                          <button type="button" onClick={() => run(() => restoreTarget(t.id), 'Restaurado.')}>
-                            Restaurar
-                          </button>
-                        )
-                      )}
-                      {isSuper && (
-                        <button
-                          type="button"
-                          className="admin-mmenu-danger"
-                          onClick={() => {
-                            if (window.confirm(`Eliminar "${t.name_pt}"?`)) run(() => deleteTarget(t.id), 'Eliminado.')
-                          }}
-                        >
-                          Eliminar
-                        </button>
-                      )}
-                    </MobileMenu>
-                  </div>
-                </MobileCard>
-              ))}
-            </MobileCards>
-          )}
+        <SheetFoot count={`A mostrar ${totalShown === 0 ? 0 : start + 1}–${rangeEnd} de ${totalShown} alvos`}>
           <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
-        </div>
-      </div>
+        </SheetFoot>
+      </Sheet>
 
       {panelRendered && (
         <AlvoForm

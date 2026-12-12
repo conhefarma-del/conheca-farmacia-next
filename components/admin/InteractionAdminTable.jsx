@@ -2,14 +2,20 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
+import { Pencil, Archive, ArchiveRestore, Trash2 } from 'lucide-react'
 import AdminPagination from './AdminPagination'
-import { MobileCards, MobileCard, MobileCardHead, MobileMenu } from '@/components/admin/AdminMobileList'
-
-function statusBadge(status) {
-  if (status === 'published') return <span className="admin-badge admin-badge-success">Publicado</span>
-  if (status === 'draft') return <span className="admin-badge admin-badge-warning">Rascunho</span>
-  return <span className="admin-badge">Arquivado</span>
-}
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetSearch,
+  SheetTabs,
+  SheetBar,
+  SheetSort,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from '@/components/admin/AdminTable'
 
 const SEVERITY_LABELS = {
   critical: 'Grave',
@@ -18,13 +24,26 @@ const SEVERITY_LABELS = {
   none: 'Sem relevância',
 }
 
+const SEVERITY_TONE = {
+  critical: 'danger',
+  moderate: 'warning',
+  minor: 'warning',
+  none: 'ok',
+}
+
+function estadoDaInteracao(i) {
+  if (i.is_archived) return { tone: 'off', label: 'Arquivado' }
+  if (i.status === 'published') return { tone: 'ok', label: 'Publicado' }
+  return { tone: 'draft', label: 'Rascunho' }
+}
+
 /**
  * Tabela de interações com filtros (busca, severidade, estado) e paginação.
- *  - `limit` (ex.: 10): modo "visão geral" — só as primeiras N + "Ver todos".
+ *  - `limit` (ex.: 10): modo «visão geral» — só as primeiras N + «Ver todas».
  *  - sem `limit`: modo completo — páginaSize por página com paginação.
  */
 export default function InteractionAdminTable({
-  interactions,
+  interactions = [],
   currentUserRole,
   limit = null,
   pageSize = 25,
@@ -44,7 +63,7 @@ export default function InteractionAdminTable({
 
   const filtered = useMemo(() => {
     const termo = search.trim().toLowerCase()
-    let list = interactions.filter((i) => {
+    const list = interactions.filter((i) => {
       const okBusca =
         !termo ||
         (i.drugAName && i.drugAName.toLowerCase().includes(termo)) ||
@@ -56,8 +75,7 @@ export default function InteractionAdminTable({
       return okBusca && okSev && okStatus
     })
     const order = { critical: 0, moderate: 1, minor: 2, none: 3 }
-    list = [...list].sort((a, b) => (order[a.severity] ?? 9) - (order[b.severity] ?? 9))
-    return list
+    return [...list].sort((a, b) => (order[a.severity] ?? 9) - (order[b.severity] ?? 9))
   }, [interactions, search, severityFilter, statusFilter])
 
   const totalShown = filtered.length
@@ -73,126 +91,119 @@ export default function InteractionAdminTable({
   const rangeStart = limit ? 1 : (safePage - 1) * pageSize + 1
   const rangeEnd = limit ? Math.min(limit, totalShown) : Math.min(safePage * pageSize, totalShown)
 
+  const publicadas = interactions.filter((i) => i.status === 'published' && !i.is_archived).length
+  const rascunhos = interactions.filter((i) => i.status !== 'published' && !i.is_archived).length
+  const arquivadas = interactions.filter((i) => i.is_archived).length
+
   return (
-    <div className="admin-card">
-      <div className="admin-card-header">
-        <h2>Interações</h2>
-        {viewAllHref && (
-          <Link href={viewAllHref} className="admin-btn admin-btn-secondary">
-            {viewAllLabel} →
-          </Link>
-        )}
-      </div>
-
-      <div className="admin-filters">
-        <input
-          className="admin-filters-search"
-          type="search"
-          placeholder="Procurar por fármaco…"
+    <Sheet>
+      <SheetHead title="Interações" subtitle="Par de fármacos, severidade e estado">
+        <SheetSearch
           value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+          onChange={(value) => { setSearch(value); setPage(1) }}
+          placeholder="Procurar por fármaco"
+          label="Pesquisar interações"
         />
-        <select className="admin-filters-select" value={severityFilter} onChange={(e) => { setSeverityFilter(e.target.value); setPage(1) }} aria-label="Filtrar por severidade">
-          <option value="all">Todas as severidades</option>
-          {Object.entries(SEVERITY_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-        <select className="admin-filters-select" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }} aria-label="Filtrar por estado">
-          <option value="all">Todos os estados</option>
-          <option value="published">Publicadas</option>
-          <option value="draft">Rascunhos</option>
-          <option value="archived">Arquivadas</option>
-        </select>
-      </div>
+        {viewAllHref ? (
+          <Link href={viewAllHref} className="admin-btn">
+            {viewAllLabel}
+          </Link>
+        ) : null}
+      </SheetHead>
 
-      <div className="admin-card-body">
-        {totalShown > 0 && (
-          <p className="admin-filters-count">
-            A mostrar {rangeStart}–{rangeEnd} de {totalShown} interações.
-          </p>
-        )}
-        {visible.length === 0 ? (
-          <p className="admin-table-empty">Sem interações com os filtros atuais.</p>
-        ) : (
-          <div className="admin-table-wrapper admin-desktop-only">
-          <table className="admin-table">
+      <SheetTabs
+        label="Filtrar interações por estado"
+        value={statusFilter}
+        onChange={(value) => { setStatusFilter(value); setPage(1) }}
+        items={[
+          { value: 'all', label: 'Todas', count: interactions.length },
+          { value: 'published', label: 'Publicadas', count: publicadas },
+          { value: 'draft', label: 'Rascunhos', count: rascunhos },
+          { value: 'archived', label: 'Arquivadas', count: arquivadas },
+        ]}
+      />
+
+      <SheetBar count={`${visible.length} de ${totalShown}`}>
+        <SheetSort
+          label="Severidade"
+          value={severityFilter}
+          onChange={(value) => { setSeverityFilter(value); setPage(1) }}
+          options={[
+            { value: 'all', label: 'Todas' },
+            ...Object.entries(SEVERITY_LABELS).map(([k, v]) => ({ value: k, label: v })),
+          ]}
+        />
+      </SheetBar>
+
+      {visible.length === 0 ? (
+        <SheetEmpty>Sem interações com os filtros atuais.</SheetEmpty>
+      ) : (
+        <div className="admin-sheet-scroll">
+          <table className="admin-dt" style={{ '--dt-cols': '2.6fr 1fr 1fr 54px' }}>
             <thead>
-              <tr><th>Fármaco A</th><th>Fármaco B</th><th>Severidade</th><th>Estado</th><th>Ações</th></tr>
+              <tr>
+                <th>Par</th>
+                <th>Severidade</th>
+                <th>Estado</th>
+                <th>Ações</th>
+              </tr>
             </thead>
             <tbody>
-              {visible.map((i) => (
-                <tr key={i.id} className={i.is_archived ? 'admin-table-row-archived' : ''}>
-                  <td>{i.drugAName}</td>
-                  <td>{i.drugBName}</td>
-                  <td>
-                    <span className={`admin-badge ${i.severity === 'critical' ? 'admin-badge-danger' : i.severity === 'moderate' ? 'admin-badge-warning' : i.severity === 'minor' ? 'admin-badge-warning' : 'admin-badge-success'}`}>
-                      {SEVERITY_LABELS[i.severity] || i.severity}
-                    </span>
-                  </td>
-                  <td>{statusBadge(i.is_archived ? 'archived' : i.status)}</td>
-                  <td>
-                    <div className="admin-table-actions">
-                      <button className="admin-btn admin-btn-sm" onClick={() => onEdit(i)}>Editar</button>
-                      {!i.is_archived ? (
-                        <button className="admin-btn admin-btn-sm" onClick={() => onArchive(i)}>Arquivar</button>
-                      ) : (
-                        isSuper && (
-                          <button className="admin-btn admin-btn-sm" onClick={() => onRestore(i)}>Restaurar</button>
-                        )
-                      )}
-                      {isSuper && (
-                        <button className="admin-btn admin-btn-sm admin-btn-danger" onClick={() => onDelete(i)}>Eliminar</button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {visible.map((i) => {
+                const estado = estadoDaInteracao(i)
+                return (
+                  <tr key={i.id}>
+                    <td className="admin-dt-main">
+                      <span className="admin-dt-title">
+                        {i.drugAName} × {i.drugBName}
+                      </span>
+                    </td>
+                    <td className="admin-dt-cell" data-label="Severidade">
+                      <StatusDot tone={SEVERITY_TONE[i.severity] || 'off'}>
+                        {SEVERITY_LABELS[i.severity] || i.severity}
+                      </StatusDot>
+                    </td>
+                    <td className="admin-dt-cell" data-label="Estado">
+                      <StatusDot tone={estado.tone}>{estado.label}</StatusDot>
+                    </td>
+                    <td className="admin-dt-actions">
+                      <button type="button" className="admin-act admin-act-primary" onClick={() => onEdit(i)}>
+                        <Pencil />
+                        Editar
+                      </button>
+                      <RowMenu>
+                        {!i.is_archived ? (
+                          <button type="button" onClick={() => onArchive(i)}>
+                            <Archive />
+                            Arquivar
+                          </button>
+                        ) : (
+                          isSuper && (
+                            <button type="button" onClick={() => onRestore(i)}>
+                              <ArchiveRestore />
+                              Restaurar
+                            </button>
+                          )
+                        )}
+                        {isSuper && (
+                          <button type="button" className="is-danger" onClick={() => onDelete(i)}>
+                            <Trash2 />
+                            Eliminar
+                          </button>
+                        )}
+                      </RowMenu>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
-          </div>
-        )}
+        </div>
+      )}
 
-        {visible.length > 0 && (
-          <MobileCards label="Lista de interações">
-            {visible.map((i) => (
-              <MobileCard key={i.id}>
-                <MobileCardHead
-                  title={`${i.drugAName} × ${i.drugBName}`}
-                  status={
-                    <>
-                      <span className={`admin-badge ${i.severity === 'critical' ? 'admin-badge-danger' : i.severity === 'moderate' ? 'admin-badge-warning' : i.severity === 'minor' ? 'admin-badge-warning' : 'admin-badge-success'}`}>
-                        {SEVERITY_LABELS[i.severity] || i.severity}
-                      </span>
-                      {statusBadge(i.is_archived ? 'archived' : i.status)}
-                    </>
-                  }
-                />
-                <div className="admin-mcard-actions">
-                  <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => onEdit(i)}>
-                    Editar
-                  </button>
-                  <MobileMenu>
-                    {!i.is_archived ? (
-                      <button type="button" onClick={() => onArchive(i)}>Arquivar</button>
-                    ) : (
-                      isSuper && (
-                        <button type="button" onClick={() => onRestore(i)}>Restaurar</button>
-                      )
-                    )}
-                    {isSuper && (
-                      <button type="button" className="admin-mmenu-danger" onClick={() => onDelete(i)}>
-                        Eliminar
-                      </button>
-                    )}
-                  </MobileMenu>
-                </div>
-              </MobileCard>
-            ))}
-          </MobileCards>
-        )}
-        {!limit && (
-          <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
-        )}
-      </div>
-    </div>
+      <SheetFoot count={`A mostrar ${rangeStart}–${rangeEnd} de ${totalShown} interações`}>
+        {!limit && <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />}
+      </SheetFoot>
+    </Sheet>
   )
 }
