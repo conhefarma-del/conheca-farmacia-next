@@ -3,18 +3,25 @@
 import { useState, useCallback, useMemo } from 'react'
 import { RotateCcw, Trash2 } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
-import { unsubscribeSubscriber, reactivateSubscriber } from '@/lib/actions/newsletter'
+import { reactivateSubscriber } from '@/lib/actions/newsletter'
 import RemoveSubscriberModal from '@/components/admin/RemoveSubscriberModal'
-import { MobileCards, MobileCard, MobileCardHead, MobileMenu } from '@/components/admin/AdminMobileList'
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetSearch,
+  SheetTabs,
+  SheetBar,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from '@/components/admin/AdminTable'
 
 /**
  * SubscribersTable — Client Component
  *
- * Tabela interativa de subscritores com:
- * - Filtros (all/active/unsubscribed)
- * - Pesquisa por email
- * - Checkboxes para seleção manual (modo "manual" de envio)
- * - Ações: cancelar inscrição, reativar
+ * Caixa única dos subscritores: pesquisa, separadores de estado, seleção
+ * (só no modo «manual») e as ações por linha.
  *
  * Props:
  *   - subscribers: Array
@@ -28,7 +35,7 @@ function formatDate(dateStr) {
   if (!dateStr) return '-'
   return new Date(dateStr).toLocaleDateString('pt-PT', {
     day: '2-digit', month: 'short', year: 'numeric',
-  }).toUpperCase()
+  })
 }
 
 export default function SubscribersTable({
@@ -43,7 +50,6 @@ export default function SubscribersTable({
   const [actionLoading, setActionLoading] = useState(null)
   const [removeTarget, setRemoveTarget] = useState(null)
 
-  // Filtrar subscritores
   const filteredSubscribers = useMemo(() => {
     return subscribers.filter((sub) => {
       if (statusFilter !== 'all' && sub.status !== statusFilter) return false
@@ -55,7 +61,6 @@ export default function SubscribersTable({
     })
   }, [subscribers, statusFilter, searchQuery])
 
-  // Toggle seleção de email
   const handleCheckboxChange = useCallback((email, checked) => {
     const next = new Set(selectedEmails)
     if (checked) next.add(email)
@@ -63,34 +68,16 @@ export default function SubscribersTable({
     onSelectionChange?.(next)
   }, [selectedEmails, onSelectionChange])
 
-  // Select all / deselect all
+  const ativosFiltrados = filteredSubscribers.filter((s) => s.status === 'active')
+
   const handleSelectAll = useCallback((checked) => {
     if (checked) {
-      const allActive = filteredSubscribers
-        .filter(s => s.status === 'active')
-        .map(s => s.email)
-      onSelectionChange?.(new Set(allActive))
+      onSelectionChange?.(new Set(ativosFiltrados.map((s) => s.email)))
     } else {
       onSelectionChange?.(new Set())
     }
-  }, [filteredSubscribers, onSelectionChange])
+  }, [ativosFiltrados, onSelectionChange])
 
-  // Cancelar inscrição (soft delete)
-  const handleUnsubscribe = useCallback(async (id) => {
-    setActionLoading(`unsub-${id}`)
-    try {
-      const result = await unsubscribeSubscriber(id)
-      if (!result.success) alert(result.error)
-      else onRefresh?.()
-    } catch {
-      alert('Erro ao cancelar inscrição.')
-    } finally {
-      setActionLoading(null)
-      setRemoveTarget(null)
-    }
-  }, [onRefresh])
-
-  // Reativar subscritor
   const handleReactivate = useCallback(async (id) => {
     setActionLoading(`reactivate-${id}`)
     try {
@@ -105,173 +92,131 @@ export default function SubscribersTable({
   }, [onRefresh])
 
   const showCheckbox = sendMode === 'manual'
+  const ativos = subscribers.filter((s) => s.status === 'active').length
+  const cancelados = subscribers.filter((s) => s.status !== 'active').length
+  const todasMarcadas = ativosFiltrados.length > 0 && ativosFiltrados.every((s) => selectedEmails.has(s.email))
+  const colunas = showCheckbox ? '34px 2.4fr 1fr 1fr 54px' : '2.4fr 1fr 1fr 54px'
 
   return (
     <>
-      {/* Filtros */}
-      <div className="admin-list-filters" style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
-        {['all', 'active', 'unsubscribed'].map((status) => (
-          <button
-            key={status}
-            className={`filter-btn${statusFilter === status ? ' active' : ''}`}
-            onClick={() => setStatusFilter(status)}
-            style={{
-              padding: '6px 16px', borderRadius: 20, fontSize: 13, cursor: 'pointer',
-              border: '1px solid var(--admin-border)', fontWeight: 500,
-              background: statusFilter === status ? 'var(--admin-primary)' : 'var(--admin-card-bg)',
-              color: statusFilter === status ? 'white' : 'var(--admin-text)',
-            }}
-          >
-            {status === 'all' ? 'Todos' : status === 'active' ? 'Ativos' : 'Cancelados'}
-          </button>
-        ))}
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Pesquisar por email..."
-          className="admin-input"
-          style={{ marginLeft: 'auto', maxWidth: 250 }}
+      <Sheet>
+        <SheetHead title="Subscritores" subtitle="Quem recebe a newsletter">
+          <SheetSearch
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Pesquisar por email"
+            label="Pesquisar subscritores"
+          />
+        </SheetHead>
+
+        <SheetTabs
+          label="Filtrar subscritores por estado"
+          value={statusFilter}
+          onChange={setStatusFilter}
+          items={[
+            { value: 'all', label: 'Todos', count: subscribers.length },
+            { value: 'active', label: 'Ativos', count: ativos },
+            { value: 'unsubscribed', label: 'Cancelados', count: cancelados },
+          ]}
         />
-      </div>
 
-      {/* Tabela */}
-      {filteredSubscribers.length === 0 ? (
-        <p style={{ color: 'var(--admin-text-muted)', textAlign: 'center', padding: 40 }}>
-          Nenhum subscritor encontrado.
-        </p>
-      ) : (
-        <div className="admin-table-wrapper admin-desktop-only">
-          <table className="admin-table" style={{ width: '100%' }}>
-            <thead>
-              <tr>
-                {showCheckbox && (
-                  <th style={{ width: 40, textAlign: 'center' }}>
-                    <input
-                      type="checkbox"
-                      onChange={(e) => handleSelectAll(e.target.checked)}
-                      checked={filteredSubscribers.filter(s => s.status === 'active').every(s => selectedEmails.has(s.email))}
-                      title="Selecionar todos"
-                      style={{ cursor: 'pointer' }}
-                    />
-                  </th>
-                )}
-                <th>Email</th>
-                <th>Estado</th>
-                <th>Data</th>
-                <th style={{ width: 50 }}></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredSubscribers.map((sub) => (
-                <tr key={sub.id}>
-                  {showCheckbox && (
-                    <td style={{ textAlign: 'center' }}>
-                      {sub.status === 'active' && (
-                        <input
-                          type="checkbox"
-                          checked={selectedEmails.has(sub.email)}
-                          onChange={(e) => handleCheckboxChange(sub.email, e.target.checked)}
-                          style={{ cursor: 'pointer' }}
-                        />
-                      )}
-                    </td>
-                  )}
-                  <td style={{ fontSize: 14 }}>{escapeHtml(sub.email)}</td>
-                  <td>
-                    <span style={{
-                      display: 'inline-block', padding: '4px 10px', borderRadius: 12,
-                      fontSize: 12, fontWeight: 600,
-                      background: sub.status === 'active' ? '#dcfce7' : '#fee2e2',
-                      color: sub.status === 'active' ? '#166534' : '#991b1b',
-                    }}>
-                      {sub.status === 'active' ? 'Ativo' : 'Cancelado'}
-                    </span>
-                  </td>
-                  <td style={{ fontSize: 13, color: 'var(--admin-text-muted)' }}>{formatDate(sub.created_at)}</td>
-                  <td style={{ textAlign: 'center', display: 'flex', gap: 4, justifyContent: 'center' }}>
-                    {sub.status === 'unsubscribed' ? (
-                      <>
-                        <button
-                          onClick={() => handleReactivate(sub.id)}
-                          disabled={actionLoading === `reactivate-${sub.id}`}
-                          title="Reativar subscrição"
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--admin-success, #16a34a)', padding: 4 }}
-                        >
-                          <RotateCcw size={16} />
-                        </button>
-                        <button
-                          onClick={() => setRemoveTarget(sub)}
-                          title="Eliminar subscritor"
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--admin-danger, #dc2626)', padding: 4 }}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        onClick={() => setRemoveTarget(sub)}
-                        title="Remover subscritor"
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--admin-text-muted)', padding: 4 }}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Telemóvel: o email é o título, a data vai por baixo. */}
-      {filteredSubscribers.length > 0 && (
-        <MobileCards label="Lista de subscritores">
-          {filteredSubscribers.map((sub) => (
-            <MobileCard key={sub.id}>
-              <MobileCardHead
-                title={escapeHtml(sub.email)}
-                meta={formatDate(sub.created_at)}
-                status={
-                  <span className={`admin-badge ${sub.status === 'active' ? 'admin-badge-success' : 'admin-badge-danger'}`}>
-                    {sub.status === 'active' ? 'Ativo' : 'Cancelado'}
-                  </span>
-                }
+        <SheetBar
+          count={`${filteredSubscribers.length} de ${subscribers.length}${
+            showCheckbox ? ` · ${selectedEmails.size} no envio` : ''
+          }`}
+        >
+          {showCheckbox && ativosFiltrados.length > 0 && (
+            <label className="admin-sheet-sort" style={{ cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={todasMarcadas}
+                onChange={(e) => handleSelectAll(e.target.checked)}
               />
-              <div className="admin-mcard-actions">
-                {showCheckbox && sub.status === 'active' ? (
-                  <label className="admin-mbtn">
-                    <input
-                      type="checkbox"
-                      checked={selectedEmails.has(sub.email)}
-                      onChange={(e) => handleCheckboxChange(sub.email, e.target.checked)}
-                    />
-                    Incluir no envio
-                  </label>
-                ) : null}
-                {sub.status === 'unsubscribed' ? (
-                  <button
-                    type="button"
-                    className="admin-mbtn"
-                    onClick={() => handleReactivate(sub.id)}
-                    disabled={actionLoading === `reactivate-${sub.id}`}
-                  >
-                    <RotateCcw size={14} /> Reativar
-                  </button>
-                ) : null}
-                <MobileMenu>
-                  <button type="button" className="admin-mmenu-danger" onClick={() => setRemoveTarget(sub)}>
-                    <Trash2 size={14} /> Remover
-                  </button>
-                </MobileMenu>
-              </div>
-            </MobileCard>
-          ))}
-        </MobileCards>
-      )}
+              Selecionar todos
+            </label>
+          )}
+        </SheetBar>
 
-      {/* Modal de remoção */}
+        {filteredSubscribers.length === 0 ? (
+          <SheetEmpty>Nenhum subscritor encontrado.</SheetEmpty>
+        ) : (
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': colunas }}>
+              <thead>
+                <tr>
+                  {showCheckbox && <th aria-label="Selecionar" />}
+                  <th>Email</th>
+                  <th>Desde</th>
+                  <th>Estado</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredSubscribers.map((sub) => {
+                  const ativo = sub.status === 'active'
+                  return (
+                    <tr key={sub.id}>
+                      {showCheckbox && (
+                        <td className="admin-ins-check" data-label="Selecionar">
+                          {ativo ? (
+                            <input
+                              type="checkbox"
+                              checked={selectedEmails.has(sub.email)}
+                              onChange={(e) => handleCheckboxChange(sub.email, e.target.checked)}
+                              aria-label={`Incluir ${sub.email} no envio`}
+                            />
+                          ) : null}
+                        </td>
+                      )}
+                      <td className="admin-dt-main">
+                        <span className="admin-dt-title">{escapeHtml(sub.email)}</span>
+                      </td>
+                      <td className="admin-dt-cell admin-dt-muted" data-label="Desde">
+                        {formatDate(sub.created_at)}
+                      </td>
+                      <td className="admin-dt-cell" data-label="Estado">
+                        <StatusDot tone={ativo ? 'ok' : 'off'}>
+                          {ativo ? 'Ativo' : 'Cancelado'}
+                        </StatusDot>
+                      </td>
+                      <td className="admin-dt-actions">
+                        {!ativo && (
+                          <button
+                            type="button"
+                            className="admin-act admin-act-primary"
+                            disabled={actionLoading === `reactivate-${sub.id}`}
+                            onClick={() => handleReactivate(sub.id)}
+                          >
+                            <RotateCcw />
+                            Reativar
+                          </button>
+                        )}
+                        <RowMenu>
+                          <button
+                            type="button"
+                            className="is-danger"
+                            onClick={() => setRemoveTarget(sub)}
+                          >
+                            <Trash2 />
+                            {ativo ? 'Remover' : 'Eliminar'}
+                          </button>
+                        </RowMenu>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <SheetFoot
+          count={`${filteredSubscribers.length} ${
+            filteredSubscribers.length === 1 ? 'subscritor' : 'subscritores'
+          }`}
+        />
+      </Sheet>
+
       <RemoveSubscriberModal
         isOpen={!!removeTarget}
         subscriber={removeTarget}

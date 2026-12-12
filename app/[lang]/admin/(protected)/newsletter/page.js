@@ -153,17 +153,14 @@ export default function NewsletterPage() {
         />
       </div>
 
-      {/* Subscribers Table */}
-      <div className="admin-dashboard-card">
-        <h3 style={{ marginBottom: 16 }}>Subscritores</h3>
-        <SubscribersTable
-          subscribers={subscribers}
-          sendMode={sendMode}
-          selectedEmails={selectedEmails}
-          onSelectionChange={setSelectedEmails}
-          onRefresh={handleRefresh}
-        />
-      </div>
+      {/* Subscritores — a tabela já traz a sua própria caixa */}
+      <SubscribersTable
+        subscribers={subscribers}
+        sendMode={sendMode}
+        selectedEmails={selectedEmails}
+        onSelectionChange={setSelectedEmails}
+        onRefresh={handleRefresh}
+      />
     </>
   )
 }

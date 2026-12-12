@@ -12,6 +12,9 @@ e `AlvosAdminPage`. Em falta: `DrugAdminTable` (Interações — fármacos e
 Fármacos), `DimensoesAdminPage` e `DrugTargetRolesAdminPage` (Fármaco ↔ Alvo).
 Cartões de números passam a usar `components/admin/KpiCards.jsx`.
 
+Fase 3 (pessoas) concluída: Inscritos (já antes) e Subscritores
+(`SubscribersTable`, agora caixa única com separadores e seleção no modo manual).
+
 Guia visual: `_temp/design-demos/_shot-artigos.png` (as restantes capturas foram tentadas, mas o Chrome do ambiente não as escreveu)
 
 O modelo mostra as quatro páginas: Artigos, Eventos, Newsletter e Interações.
