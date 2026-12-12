@@ -12,9 +12,12 @@ com as formas dentro da linha a funcionar), `InteractionAdminTable` (Interaçõe
 e Pares), `DimensoesAdminPage`, `AlvosAdminPage` e `DrugTargetRolesAdminPage`.
 Cartões de números passam a usar `components/admin/KpiCards.jsx`.
 
-Fase 4 (taxonomias e legais) — feitas: Categorias de entrevistas, Categorias
-científicas, Escolas e Quiz (as estatísticas deixaram de usar Tailwind).
-Em falta: Termos, Privacidade e Traduções.
+Fase 4 (taxonomias e legais) concluída: Categorias de entrevistas, Categorias
+científicas, Escolas, Quiz (as estatísticas deixaram de usar Tailwind), Traduções
+(moldura e linhas do padrão) e Termos/Privacidade.
+Nota: Termos e Privacidade não são tabelas — são índices de documento
+(`.admin-doc`). Ficaram com o menu `⋯` partilhado e sem o bloco `<style>`
+que só falava de `.admin-table`.
 
 Fase 3 (pessoas) concluída: Inscritos (já antes) e Subscritores
 (`SubscribersTable`, agora caixa única com separadores e seleção no modo manual).

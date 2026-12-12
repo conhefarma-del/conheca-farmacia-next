@@ -1,16 +1,27 @@
 'use client'
 
 /**
- * BulkTranslateClient — UI para traduzir em massa via autoTranslateEntity.
+ * BulkTranslateClient — traduzir em massa via autoTranslateEntity.
  *
  * Faz pool de workers com concorrência limitada (default 5) e reporta
- * progresso + log em tempo real. Para automaticamente se detectar
- * rate limit (não desperdiça chamadas com 429).
+ * progresso + log em tempo real. Para automaticamente se detectar rate
+ * limit (não desperdiça chamadas com 429).
+ *
+ * A lista segue o padrão único: uma caixa com separadores por tipo.
  */
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Languages } from 'lucide-react'
 import { autoTranslateEntity } from '@/lib/actions/translation'
+import {
+  Sheet,
+  SheetHead,
+  SheetTabs,
+  SheetBar,
+  SheetEmpty,
+  SheetFoot,
+} from '@/components/admin/AdminTable'
 
 const CONCURRENCY = 5
 const TYPE_LABELS = { article: 'Artigos', event: 'Eventos', live: 'Lives' }
@@ -18,14 +29,15 @@ const TYPE_LABELS = { article: 'Artigos', event: 'Eventos', live: 'Lives' }
 export default function BulkTranslateClient({ groups, lang }) {
   const router = useRouter()
   const [running, setRunning] = useState(false)
+  const [activeTab, setActiveTab] = useState('article')
   const [progress, setProgress] = useState({ done: 0, total: 0, failed: 0, current: null })
   const [log, setLog] = useState([])
 
-  const all = [
+  const all = useMemo(() => [
     ...groups.article.map((e) => ({ ...e, type: 'article' })),
     ...groups.event.map((e) => ({ ...e, type: 'event' })),
     ...groups.live.map((e) => ({ ...e, type: 'live' })),
-  ]
+  ], [groups])
 
   async function translateAll() {
     if (typeof window !== 'undefined' && !window.confirm(`Traduzir ${all.length} entidades? Esta acção usa a API OpenRouter.`)) {
@@ -51,7 +63,7 @@ export default function BulkTranslateClient({ groups, lang }) {
             done += 1
             setLog((l) => [`✓ ${item.type}/${item.title}`, ...l])
           } else if (result?.rateLimited) {
-            setLog((l) => [`⛔ Rate limit atingido — parando.`, ...l])
+            setLog((l) => ['⛔ Rate limit atingido — parando.', ...l])
             stop = true
             queue.length = 0
           } else {
@@ -77,105 +89,114 @@ export default function BulkTranslateClient({ groups, lang }) {
     router.refresh()
   }
 
+  const doTipo = groups[activeTab] || []
+
   return (
     <div>
-      <div
-        style={{
-          marginBottom: '24px',
-          display: 'flex',
-          gap: '16px',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-        }}
-      >
-        <button
-          type="button"
-          onClick={translateAll}
-          disabled={running || all.length === 0}
-          style={{
-            background: running ? '#9ca3af' : '#2563eb',
-            color: 'white',
-            border: 'none',
-            padding: '10px 20px',
-            borderRadius: '6px',
-            cursor: running ? 'wait' : 'pointer',
-            fontWeight: 600,
-          }}
+      <Sheet>
+        <SheetHead
+          title="Por traduzir"
+          subtitle="Conteúdos que ainda não têm versão em inglês."
         >
-          {running
-            ? 'A traduzir...'
-            : `✨ Traduzir todos os pendentes (${all.length})`}
-        </button>
-        {running && (
-          <span>
-            {progress.done}/{progress.total} ({progress.failed} erros)
-          </span>
+          <button
+            type="button"
+            className="admin-btn admin-btn-primary"
+            onClick={translateAll}
+            disabled={running || all.length === 0}
+          >
+            <Languages size={16} />
+            {running ? 'A traduzir…' : `Traduzir todos (${all.length})`}
+          </button>
+        </SheetHead>
+
+        <SheetTabs
+          label="Escolher o tipo de conteúdo"
+          value={activeTab}
+          onChange={setActiveTab}
+          items={['article', 'event', 'live'].map((type) => ({
+            value: type,
+            label: TYPE_LABELS[type],
+            count: (groups[type] || []).length,
+          }))}
+        />
+
+        <SheetBar
+          count={
+            running
+              ? `${progress.done}/${progress.total} · ${progress.failed} erros`
+              : `${doTipo.length} ${doTipo.length === 1 ? 'pendente' : 'pendentes'}`
+          }
+        />
+
+        {progress.current && running && (
+          <p className="admin-sheet-count" style={{ padding: '0 0 8px' }}>
+            A traduzir: <strong>{progress.current}</strong>
+          </p>
         )}
-      </div>
 
-      {progress.current && (
-        <p style={{ color: 'var(--admin-text-muted, #6b7280)' }}>
-          A traduzir: <strong>{progress.current}</strong>
-        </p>
-      )}
+        {doTipo.length === 0 ? (
+          <SheetEmpty>
+            {all.length === 0
+              ? 'Tudo traduzido. Não há conteúdos pendentes.'
+              : `Sem ${TYPE_LABELS[activeTab].toLowerCase()} por traduzir.`}
+          </SheetEmpty>
+        ) : (
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': '2.6fr 1.4fr 54px' }}>
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Slug</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {doTipo.map((item) => (
+                  <tr key={item.id}>
+                    <td className="admin-dt-main">
+                      <span className="admin-dt-title">{item.title}</span>
+                    </td>
+                    <td className="admin-dt-cell admin-dt-muted" data-label="Slug">
+                      /{item.slug}
+                    </td>
+                    <td className="admin-dt-actions">
+                      <a
+                        href={`/${lang}/admin/${item.type === 'event' ? 'eventos' : item.type === 'article' ? 'artigos' : 'lives'}/${item.id}`}
+                        className="admin-act admin-act-primary"
+                      >
+                        Abrir
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      {(['article', 'event', 'live']).map((type) => {
-        const items = groups[type]
-        if (!items || items.length === 0) return null
-        return (
-          <section key={type} style={{ marginTop: '32px' }}>
-            <h2 style={{ marginBottom: '12px' }}>
-              {TYPE_LABELS[type]} por traduzir ({items.length})
-            </h2>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {items.map((item) => (
-                <li key={item.id} style={{ marginBottom: '8px' }}>
-                  <a
-                    href={`/${lang}/admin/${type}s/${item.id}`}
-                    style={{ color: 'var(--admin-accent, #2563eb)', textDecoration: 'underline' }}
-                  >
-                    {item.title}
-                  </a>
-                  <span
-                    style={{
-                      color: 'var(--admin-text-muted, #9ca3af)',
-                      marginLeft: '8px',
-                      fontSize: '12px',
-                    }}
-                  >
-                    /{item.slug}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      })}
+        <SheetFoot
+          count={`${doTipo.length} ${doTipo.length === 1 ? 'conteúdo' : 'conteúdos'} de ${TYPE_LABELS[activeTab]}`}
+        />
+      </Sheet>
 
       {log.length > 0 && (
-        <details style={{ marginTop: '32px' }}>
-          <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
-            Log de execução ({log.length} entries)
+        <details style={{ marginTop: 24 }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 13 }}>
+            Log de execução ({log.length})
           </summary>
           <pre
             style={{
-              background: 'var(--admin-input-bg, #f3f4f6)',
-              padding: '12px',
-              borderRadius: '4px',
-              fontSize: '12px',
-              maxHeight: '300px',
+              background: 'var(--admin-bg-alt)',
+              padding: 12,
+              borderRadius: 6,
+              fontSize: 12,
+              maxHeight: 300,
               overflow: 'auto',
             }}
           >
             {log.join('\n')}
           </pre>
         </details>
-      )}
-
-      {all.length === 0 && (
-        <p style={{ color: 'var(--admin-success, #059669)', fontWeight: 600 }}>
-          ✓ Tudo traduzido! Não há entidades pendentes.
-        </p>
       )}
     </div>
   )

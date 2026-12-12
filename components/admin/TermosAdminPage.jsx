@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Save, Trash2, RotateCcw, CheckCircle, XCircle, Edit3 } from 'lucide-react'
 import { createTermsSection, updateTermsSection, archiveTermsSection, restoreTermsSection } from '@/lib/actions/legalContent'
-import { MobileMenu } from '@/components/admin/AdminMobileList'
+import RowMenu from '@/components/admin/RowMenu'
 
 export default function TermosAdminPage({ lang, initialSections, currentUserRole }) {
   const router = useRouter()
@@ -204,7 +204,7 @@ export default function TermosAdminPage({ lang, initialSections, currentUserRole
           <button className="admin-btn admin-btn-sm" onClick={() => openEditPanel(section)}>
             <Edit3 size={14} /> Editar
           </button>
-          <MobileMenu label={isChild ? 'Acções da sub-secção' : 'Acções da secção'}>
+          <RowMenu>
             {!isChild && (
               <button type="button" onClick={() => openCreatePanel(2, section.id)}>
                 <Plus size={14} /> Sub-secção
@@ -216,11 +216,11 @@ export default function TermosAdminPage({ lang, initialSections, currentUserRole
               </button>
             )}
             {!section.is_archived && (
-              <button type="button" className="admin-mmenu-danger" onClick={() => handleArchive(section.id)}>
+              <button type="button" className="is-danger" onClick={() => handleArchive(section.id)}>
                 <Trash2 size={14} /> Arquivar
               </button>
             )}
-          </MobileMenu>
+          </RowMenu>
         </div>
       </div>
       {!isChild && (section.children || []).length > 0 && (
@@ -873,48 +873,6 @@ export default function TermosAdminPage({ lang, initialSections, currentUserRole
           </div>
         </>
       )}
-
-      <style>{`
-        .admin-terms .admin-table th,
-        .admin-terms .admin-table td {
-          padding: 10px 12px;
-          text-align: left;
-          border-bottom: 1px solid var(--admin-border, #e5e7eb);
-        }
-        .admin-terms .admin-table th {
-          font-weight: 600;
-          font-size: 13px;
-          color: #6b7280;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-        }
-        .admin-terms .admin-table td {
-          font-size: 14px;
-        }
-        .admin-terms .admin-table-row-child td {
-          font-size: 13px;
-        }
-        /* Mobile: ações sem wrap (crescem em coluna) e células com quebra
-           controlada — a tabela inteira rola horizontalmente no wrapper. */
-        @media (max-width: 768px) {
-          .admin-terms .admin-table-wrapper {
-            border: none;
-            border-radius: 12px;
-          }
-          .admin-terms .admin-table-actions {
-            flex-wrap: nowrap;
-            flex-direction: column;
-            align-items: stretch;
-          }
-          .admin-terms .admin-table-actions .admin-btn-sm {
-            justify-content: center;
-          }
-          .admin-terms .admin-table td {
-            white-space: normal;
-            word-break: break-word;
-          }
-        }
-      `}</style>
     </div>
   )
 }
