@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState, useCallback } from 'react'
-import { RefreshCw, Search } from 'lucide-react'
+import { RefreshCw, Pencil, Archive, ArchiveRestore, Trash2, CheckCircle2, PenLine } from 'lucide-react'
 import {
   getAllDrugTargetRolesAdmin,
   updateDrugTargetRole,
@@ -11,7 +11,18 @@ import {
   rederiveDrugTargetRoles,
 } from '@/lib/actions/alvos'
 import AdminPagination from './AdminPagination'
-import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetSearch,
+  SheetTabs,
+  SheetBar,
+  SheetSort,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from '@/components/admin/AdminTable'
 
 const ROLE_LABELS = {
   substrate: 'Substrato',
@@ -19,15 +30,25 @@ const ROLE_LABELS = {
   inducer: 'Indutor',
 }
 
-const PAGE_SIZE = 25
-
-function roleBadge(role) {
-  const cls = role === 'substrate' ? 'admin-badge-success' : role === 'inhibitor' ? 'admin-badge-warning' : 'admin-badge-info'
-  return <span className={`admin-badge ${cls}`}>{ROLE_LABELS[role] || role}</span>
+const ROLE_TONE = {
+  substrate: 'ok',
+  inhibitor: 'warning',
+  inducer: 'draft',
 }
 
-// Botão de re-derivar: chama o engine do servidor (ver page.js) — nesta
-// componente apenas avisa que a re-derivação é feita no lado do servidor.
+const PAGE_SIZE = 25
+
+function estadoDaLigacao(r) {
+  if (r.is_archived) return { tone: 'off', label: 'Arquivada' }
+  if (r.status === 'published') return { tone: 'ok', label: 'Publicada' }
+  return { tone: 'draft', label: 'Rascunho' }
+}
+
+/**
+ * Ligações Fármaco ↔ Alvo.
+ * A tabela segue o padrão único; a re-derivação do parse fica num bloco
+ * próprio por baixo, porque é uma ferramenta e não uma linha.
+ */
 export default function DrugTargetRolesAdminPage({
   lang,
   initialRoles,
@@ -36,7 +57,6 @@ export default function DrugTargetRolesAdminPage({
   initialCounts,
 }) {
   const [roles, setRoles] = useState(initialRoles || [])
-  const [drugs] = useState(initialDrugs || [])
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState('todos')
   const [statusFilter, setStatusFilter] = useState('todos')
@@ -69,10 +89,8 @@ export default function DrugTargetRolesAdminPage({
     const termo = search.trim().toLowerCase()
     return (roles || []).filter((r) => {
       if (roleFilter !== 'todos' && r.role !== roleFilter) return false
-      if (statusFilter !== 'todos') {
-        if (statusFilter === 'arquivadas' && !r.is_archived) return false
-        if (statusFilter === 'ativas' && r.is_archived) return false
-      }
+      if (statusFilter === 'arquivadas' && !r.is_archived) return false
+      if (statusFilter === 'ativas' && r.is_archived) return false
       if (!termo) return true
       return (
         (r.drug?.name || '').toLowerCase().includes(termo) ||
@@ -102,8 +120,9 @@ export default function DrugTargetRolesAdminPage({
     refreshAll()
   }
 
-  // Contagens por fármaco (só se vierem do servidor)
   const counts = initialCounts || {}
+  const ativas = (roles || []).filter((r) => !r.is_archived).length
+  const arquivadasCount = (roles || []).filter((r) => r.is_archived).length
 
   const runRederive = async () => {
     setRederiveBusy(true)
@@ -120,251 +139,195 @@ export default function DrugTargetRolesAdminPage({
 
   return (
     <div className="admin-alvos">
-      <div className="admin-page-header">
-        <h1>Ligações Fármaco ↔ Alvo</h1>
-        <p className="admin-page-subtitle">
-          Papéis (substrato / inibidor / indutor) de cada fármaco nos alvos moleculares — derivados do
-          parse dos textos dos alvos e revistos aqui. Use o botão "Re-derivar" no final para comparar
-          com os textos atuais (mostra candidatos novos, sem gravar).
-        </p>
+      <div className="admin-page-header has-action">
+        <div>
+          <span className="admin-page-kicker">Catálogo clínico</span>
+          <h1 className="admin-page-title">Ligações Fármaco ↔ Alvo</h1>
+          <p className="admin-page-subtitle">
+            Papéis (substrato, inibidor, indutor) de cada fármaco nos alvos moleculares.
+          </p>
+          <p className="admin-page-facts">
+            <b>{roles.length}</b> ligações · {ativas} ativas · {arquivadasCount} arquivadas
+          </p>
+        </div>
       </div>
 
       {message && <div className="admin-message admin-success-message">{message}</div>}
       {error && <div className="admin-message admin-error-message">{error}</div>}
 
-      <div className="admin-filters">
-        <div className="admin-filters-search-wrap">
-          <Search size={15} aria-hidden="true" />
-          <input
-            className="admin-filters-search"
-            type="search"
-            placeholder="Procurar fármaco ou alvo…"
+      <Sheet>
+        <SheetHead title="Ligações" subtitle="Fármaco, alvo e fonte">
+          <SheetSearch
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+            onChange={(value) => { setSearch(value); setPage(1) }}
+            placeholder="Fármaco ou alvo"
+            label="Pesquisar ligações fármaco-alvo"
           />
-        </div>
-        <select
-          className="admin-dim-input"
-          style={{ maxWidth: 180 }}
-          value={roleFilter}
-          onChange={(e) => { setRoleFilter(e.target.value); setPage(1) }}
-          aria-label="Filtrar por papel"
-        >
-          <option value="todos">Todos os papéis</option>
-          <option value="substrate">Substrato</option>
-          <option value="inhibitor">Inibidor</option>
-          <option value="inducer">Indutor</option>
-        </select>
-        <select
-          className="admin-dim-input"
-          style={{ maxWidth: 180 }}
+        </SheetHead>
+
+        <SheetTabs
+          label="Filtrar ligações por estado"
           value={statusFilter}
-          onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
-          aria-label="Filtrar por estado"
-        >
-          <option value="todos">Ativas + arquivadas</option>
-          <option value="ativas">Ativas</option>
-          <option value="arquivadas">Arquivadas</option>
-        </select>
-      </div>
+          onChange={(value) => { setStatusFilter(value); setPage(1) }}
+          items={[
+            { value: 'todos', label: 'Todas', count: roles.length },
+            { value: 'ativas', label: 'Ativas', count: ativas },
+            { value: 'arquivadas', label: 'Arquivadas', count: arquivadasCount },
+          ]}
+        />
 
-      <div className="admin-card" style={{ marginBottom: 18 }}>
-        <div className="admin-card-body">
-          <div className="admin-page-header" style={{ marginBottom: 10 }}>
-            <h2 style={{ fontSize: 15 }}>Re-derivar do parse</h2>
-            <p className="admin-page-subtitle">
-              Volta a correr o motor de derivação contra os textos atuais dos alvos e mostra os
-              candidatos <strong>novos</strong> (que ainda não existem na tabela) — não grava nada
-              automaticamente.
-            </p>
-          </div>
-          <button className="admin-btn admin-btn-primary" onClick={runRederive} disabled={rederiveBusy}>
-            <RefreshCw size={14} style={{ marginRight: 6 }} aria-hidden="true" />
-            {rederiveBusy ? 'A derivar…' : 'Re-derivar do parse'}
-          </button>
-          {rederiveResult && rederiveResult.novos && rederiveResult.novos.length > 0 && (
-            <div className="admin-rederive-result" style={{ marginTop: 12 }}>
-              <p className="admin-filters-count">{rederiveResult.novos.length} candidato(s) novo(s):</p>
-              <ul style={{ margin: '8px 0 0 18px', fontSize: 13 }}>
-                {rederiveResult.novos.slice(0, 25).map((n, i) => (
-                  <li key={i}>{n.drug} × {n.target} — <strong>{ROLE_LABELS[n.role] || n.role}</strong></li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      </div>
+        <SheetBar count={`${visible.length} de ${totalShown}`}>
+          <SheetSort
+            label="Papel"
+            value={roleFilter}
+            onChange={(value) => { setRoleFilter(value); setPage(1) }}
+            options={[
+              { value: 'todos', label: 'Todos' },
+              ...Object.entries(ROLE_LABELS).map(([k, v]) => ({ value: k, label: v })),
+            ]}
+          />
+        </SheetBar>
 
-      <div className="admin-card">
-        <div className="admin-card-body">
-          {totalShown > 0 && (
-            <p className="admin-filters-count">A mostrar {start + 1}–{rangeEnd} de {totalShown}</p>
-          )}
-          {visible.length === 0 ? (
-            <p className="admin-table-empty">Sem ligações com os filtros atuais.</p>
-          ) : (
-            <div className="admin-table-wrapper admin-desktop-only">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Fármaco</th>
-                    <th>Alvo</th>
-                    <th>Papel</th>
-                    <th>Fonte</th>
-                    <th>Estado</th>
-                    <th>Ações</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((r) => (
-                    <tr key={r.id} className={r.is_archived ? 'admin-table-row-archived' : ''}>
-                      <td>
-                        <strong>{r.drug?.name || '—'}</strong>
-                        {r.drug?.slug && <div className="admin-table-sub">{r.drug.slug}</div>}
+        {visible.length === 0 ? (
+          <SheetEmpty>Sem ligações com os filtros atuais.</SheetEmpty>
+        ) : (
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': '1.9fr 1fr 1.7fr 1fr 118px' }}>
+              <thead>
+                <tr>
+                  <th>Ligação</th>
+                  <th>Papel</th>
+                  <th>Fonte</th>
+                  <th>Estado</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((r) => {
+                  const estado = estadoDaLigacao(r)
+                  return (
+                    <tr key={r.id}>
+                      <td className="admin-dt-main">
+                        <span className="admin-dt-title">{r.drug?.name || '—'}</span>
+                        <span className="admin-dt-meta">{r.target?.name || '—'}</span>
                       </td>
-                      <td>
-                        {r.target?.name || '—'}
-                        {r.target?.slug && <div className="admin-table-sub">{r.target.slug}</div>}
+                      <td className="admin-dt-cell" data-label="Papel">
+                        <StatusDot tone={ROLE_TONE[r.role] || 'off'}>
+                          {ROLE_LABELS[r.role] || r.role}
+                        </StatusDot>
                       </td>
-                      <td>{roleBadge(r.role)}</td>
-                      <td>
+                      <td className="admin-dt-cell" data-label="Fonte">
                         {editingId === r.id ? (
-                          <div className="admin-inline-edit">
+                          <div style={{ display: 'grid', gap: 6 }}>
                             <input
                               className="admin-dim-input"
                               value={sourceDraft}
                               onChange={(e) => setSourceDraft(e.target.value)}
                               aria-label="Fonte"
                             />
-                            <div className="admin-inline-actions">
-                              <button className="admin-btn admin-btn-sm admin-btn-primary" onClick={() => saveSource(r)}>Guardar</button>
-                              <button className="admin-btn admin-btn-sm" onClick={() => setEditingId(null)}>Cancelar</button>
+                            <div style={{ display: 'flex', gap: 6 }}>
+                              <button type="button" className="admin-act admin-act-primary" onClick={() => saveSource(r)}>
+                                Guardar
+                              </button>
+                              <button type="button" className="admin-act" onClick={() => setEditingId(null)}>
+                                Cancelar
+                              </button>
                             </div>
                           </div>
                         ) : (
-                          <span className="admin-table-sub" style={{ maxWidth: 320, display: 'block' }}>
+                          <span className="admin-dt-muted" style={{ display: 'block', maxWidth: 320 }}>
                             {r.source_pt || '—'}
                           </span>
                         )}
                       </td>
-                      <td>
-                        {r.is_archived
-                          ? <span className="admin-badge">Arquivada</span>
-                          : r.status === 'published'
-                            ? <span className="admin-badge admin-badge-success">Publicada</span>
-                            : <span className="admin-badge admin-badge-warning">Rascunho</span>}
+                      <td className="admin-dt-cell" data-label="Estado">
+                        <StatusDot tone={estado.tone}>{estado.label}</StatusDot>
                       </td>
-                      <td>
-                        <div className="admin-table-actions">
-                          <button className="admin-btn admin-btn-sm" onClick={() => startEdit(r)}>Editar fonte</button>
+                      <td className="admin-dt-actions">
+                        <button type="button" className="admin-act admin-act-primary" onClick={() => startEdit(r)}>
+                          <Pencil />
+                          Fonte
+                        </button>
+                        <RowMenu>
                           {!r.is_archived ? (
                             <>
                               <button
-                                className="admin-btn admin-btn-sm"
-                                onClick={() => run(() => updateDrugTargetRole(r.id, { status: r.status === 'published' ? 'draft' : 'published' }), 'Estado alternado.')}
+                                type="button"
+                                onClick={() => run(
+                                  () => updateDrugTargetRole(r.id, { status: r.status === 'published' ? 'draft' : 'published' }),
+                                  'Estado alternado.'
+                                )}
                               >
+                                {r.status === 'published' ? <PenLine /> : <CheckCircle2 />}
                                 {r.status === 'published' ? 'Pôr em rascunho' : 'Publicar'}
                               </button>
-                              <button className="admin-btn admin-btn-sm" onClick={() => run(() => archiveDrugTargetRole(r.id), 'Arquivada (removida da página).')}>Remover</button>
+                              <button
+                                type="button"
+                                onClick={() => run(() => archiveDrugTargetRole(r.id), 'Ligação removida da página.')}
+                              >
+                                <Archive />
+                                Remover
+                              </button>
                             </>
                           ) : (
-                            <button className="admin-btn admin-btn-sm" onClick={() => run(() => restoreDrugTargetRole(r.id), 'Restaurada.')}>Restaurar</button>
+                            <button type="button" onClick={() => run(() => restoreDrugTargetRole(r.id), 'Restaurada.')}>
+                              <ArchiveRestore />
+                              Restaurar
+                            </button>
                           )}
                           {isSuper && (
-                            <button className="admin-btn admin-btn-sm admin-btn-danger" onClick={() => {
-                              if (window.confirm(`Eliminar esta ligação (${r.drug?.name} × ${r.target?.name})?`)) run(() => deleteDrugTargetRole(r.id), 'Eliminada.')
-                            }}>Eliminar</button>
+                            <button
+                              type="button"
+                              className="is-danger"
+                              onClick={() => {
+                                if (window.confirm(`Eliminar esta ligação (${r.drug?.name} × ${r.target?.name})?`)) {
+                                  run(() => deleteDrugTargetRole(r.id), 'Eliminada.')
+                                }
+                              }}
+                            >
+                              <Trash2 />
+                              Eliminar
+                            </button>
                           )}
-                        </div>
+                        </RowMenu>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-          {visible.length > 0 && (
-            <MobileCards label="Lista de ligações fármaco-alvo">
-              {visible.map((r) => (
-                <MobileCard key={r.id}>
-                  <MobileCardHead
-                    title={r.drug?.name || '—'}
-                    meta={r.target?.name ? `× ${r.target.name}` : null}
-                    status={
-                      <>
-                        {roleBadge(r.role)}
-                        {r.is_archived
-                          ? <span className="admin-badge">Arquivada</span>
-                          : r.status === 'published'
-                            ? <span className="admin-badge admin-badge-success">Publicada</span>
-                            : <span className="admin-badge admin-badge-warning">Rascunho</span>}
-                      </>
-                    }
-                  />
-
-                  {editingId === r.id ? (
-                    <div style={{ marginTop: 10, display: 'grid', gap: 8 }}>
-                      <input
-                        className="admin-dim-input"
-                        value={sourceDraft}
-                        onChange={(e) => setSourceDraft(e.target.value)}
-                        aria-label="Fonte"
-                      />
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => saveSource(r)}>
-                          Guardar
-                        </button>
-                        <button type="button" className="admin-mbtn" onClick={() => setEditingId(null)}>
-                          Cancelar
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <MobileStats items={[{ label: 'Fonte', value: r.source_pt || '—' }]} />
-                  )}
-
-                  <div className="admin-mcard-actions">
-                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => startEdit(r)}>
-                      Editar fonte
-                    </button>
-                    <MobileMenu>
-                      {!r.is_archived ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => run(() => updateDrugTargetRole(r.id, { status: r.status === 'published' ? 'draft' : 'published' }), 'Estado alternado.')}
-                          >
-                            {r.status === 'published' ? 'Pôr em rascunho' : 'Publicar'}
-                          </button>
-                          <button type="button" onClick={() => run(() => archiveDrugTargetRole(r.id), 'Arquivada (removida da página).')}>
-                            Remover
-                          </button>
-                        </>
-                      ) : (
-                        <button type="button" onClick={() => run(() => restoreDrugTargetRole(r.id), 'Restaurada.')}>
-                          Restaurar
-                        </button>
-                      )}
-                      {isSuper && (
-                        <button
-                          type="button"
-                          className="admin-mmenu-danger"
-                          onClick={() => {
-                            if (window.confirm(`Eliminar esta ligação (${r.drug?.name} × ${r.target?.name})?`)) run(() => deleteDrugTargetRole(r.id), 'Eliminada.')
-                          }}
-                        >
-                          Eliminar
-                        </button>
-                      )}
-                    </MobileMenu>
-                  </div>
-                </MobileCard>
-              ))}
-            </MobileCards>
-          )}
+        <SheetFoot count={`A mostrar ${totalShown === 0 ? 0 : start + 1}–${rangeEnd} de ${totalShown} ligações`}>
           <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
-        </div>
+        </SheetFoot>
+      </Sheet>
+
+      {/* Ferramenta: voltar a correr o parse dos textos dos alvos */}
+      <div className="admin-dashboard-card" style={{ marginTop: 24 }}>
+        <h3 style={{ marginBottom: 6 }}>Re-derivar do parse</h3>
+        <p style={{ fontSize: 13, color: 'var(--admin-text-muted)', marginBottom: 12 }}>
+          Volta a correr o motor de derivação contra os textos atuais dos alvos e mostra os candidatos
+          <strong> novos</strong>. Não grava nada.
+          {counts?.total ? ` ${counts.total} ligações na tabela.` : ''}
+        </p>
+        <button type="button" className="admin-btn admin-btn-primary" onClick={runRederive} disabled={rederiveBusy}>
+          <RefreshCw size={14} />
+          {rederiveBusy ? 'A derivar…' : 'Re-derivar do parse'}
+        </button>
+        {rederiveResult?.novos?.length > 0 && (
+          <div style={{ marginTop: 12 }}>
+            <p className="admin-sheet-count">{rederiveResult.novos.length} candidato(s) novo(s):</p>
+            <ul style={{ margin: '8px 0 0 18px', fontSize: 13 }}>
+              {rederiveResult.novos.slice(0, 25).map((n, i) => (
+                <li key={i}>
+                  {n.drug} × {n.target} — <strong>{ROLE_LABELS[n.role] || n.role}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   )
