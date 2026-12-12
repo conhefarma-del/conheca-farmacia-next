@@ -5151,6 +5151,12 @@ html.dark .admin-main-content {
   gap: 2px;
 }
 
+/* As ações não encolhem: um rótulo longo empurra a coluna, não sobe
+   para cima das outras (ex.: «Comprovativo» em Inscritos). */
+.admin-dt-actions > * {
+  flex: 0 0 auto;
+}
+
 .admin-act {
   appearance: none;
   border: 0;

@@ -10,6 +10,7 @@ import {
 } from '@/lib/actions/flashcards'
 import ConfirmModal from '@/components/admin/ConfirmModal'
 import RowMenu from '@/components/admin/RowMenu'
+import KpiCards, { KPI_ICONS } from '@/components/admin/KpiCards'
 import {
   Sheet,
   SheetHead,
@@ -75,16 +76,21 @@ export default function FlashcardsListPage({ decks = [], stats, currentUserRole 
           <span className="admin-page-kicker">Estudo</span>
           <h1 className="admin-page-title">Flashcards</h1>
           <p className="admin-page-subtitle">Decks de repetição espaçada ligados ao banco de Medicamentos.</p>
-          <p className="admin-page-facts">
-            <b>{stats?.decks ?? 0}</b> decks · {stats?.publishedDecks ?? 0} publicados ·{' '}
-            {stats?.cards ?? 0} cartões · {stats?.publishedCards ?? 0} publicados
-          </p>
         </div>
         <Link href="/pt/admin/flashcards/decks/new" className="admin-btn admin-btn-primary">
           <Plus size={16} />
           Novo deck
         </Link>
       </div>
+
+      <KpiCards
+        items={[
+          { key: 'decks', label: 'Decks', value: stats?.decks ?? 0, icon: KPI_ICONS.decks, color: 'stat-blue' },
+          { key: 'publishedDecks', label: 'Decks publicados', value: stats?.publishedDecks ?? 0, icon: KPI_ICONS.published, color: 'stat-green' },
+          { key: 'cards', label: 'Cartões', value: stats?.cards ?? 0, icon: KPI_ICONS.total, color: 'stat-orange' },
+          { key: 'publishedCards', label: 'Cartões publicados', value: stats?.publishedCards ?? 0, icon: KPI_ICONS.published, color: 'stat-cyan' },
+        ]}
+      />
 
       {error && <div className="admin-form-error">{error}</div>}
 

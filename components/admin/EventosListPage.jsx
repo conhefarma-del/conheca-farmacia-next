@@ -3,7 +3,7 @@
 import { useState, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Pencil, Plus, Archive, ArchiveRestore, Trash2, CheckCircle2, PenLine, CalendarPlus, CalendarX } from 'lucide-react'
+import { Pencil, Plus, Archive, ArchiveRestore, Trash2, CheckCircle2, PenLine, Calendar, CalendarPlus, CalendarX } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
 import { deleteEvent, toggleEventStatus, toggleEventRegistration, archiveEvent, restoreEvent } from '@/lib/actions/content'
 import AnalyticsCard from '@/components/admin/AnalyticsCard'
@@ -193,15 +193,55 @@ export default function EventosListPage({ events = [], stats, lang = 'pt', topEv
           <span className="admin-page-kicker">Conteúdo</span>
           <h1 className="admin-page-title">Eventos</h1>
           <p className="admin-page-subtitle">Agenda de eventos, inscrições e presenças.</p>
-          <p className="admin-page-facts">
-            <b>{safeStats.total}</b> eventos · {safeStats.published} publicados · {safeStats.drafts} rascunhos ·{' '}
-            {safeStats.archived ?? 0} arquivados
-          </p>
         </div>
         <Link href={`/${lang}/admin/eventos/new`} className="admin-btn admin-btn-primary">
           <Plus size={16} />
           Novo evento
         </Link>
+      </div>
+
+      {/* Números de topo: total, publicados, rascunhos e arquivados */}
+      <div className={`admin-stats-grid admin-stats-grid-4${searchQuery ? ' admin-search-active' : ''}`} style={{ marginBottom: 24 }}>
+        <div className="admin-stats-scroll">
+          <div className="admin-stat-card stat-purple">
+            <div className="admin-stat-card-icon">
+              <Calendar size={24} />
+            </div>
+            <div>
+              <div className="admin-stat-card-value">{safeStats.total}</div>
+              <div className="admin-stat-card-label">Total</div>
+            </div>
+          </div>
+          <div className="admin-stat-card stat-blue">
+            <div className="admin-stat-card-icon">
+              <CheckCircle2 size={24} />
+            </div>
+            <div>
+              <div className="admin-stat-card-value">{safeStats.published}</div>
+              <div className="admin-stat-card-label">Publicados</div>
+            </div>
+          </div>
+          <div className="admin-stat-card stat-orange">
+            <div className="admin-stat-card-icon">
+              <PenLine size={24} />
+            </div>
+            <div>
+              <div className="admin-stat-card-value">{safeStats.drafts}</div>
+              <div className="admin-stat-card-label">Rascunhos</div>
+            </div>
+          </div>
+          {safeStats.archived > 0 && (
+            <div className="admin-stat-card stat-purple">
+              <div className="admin-stat-card-icon">
+                <Archive size={24} />
+              </div>
+              <div>
+                <div className="admin-stat-card-value">{safeStats.archived}</div>
+                <div className="admin-stat-card-label">Arquivados</div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       <AnalyticsCard

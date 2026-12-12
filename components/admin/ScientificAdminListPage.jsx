@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Pencil, Plus, Archive, ArchiveRestore, Trash2, Tags, CheckCircle2, PenLine } from 'lucide-react'
+import { Pencil, Plus, Archive, ArchiveRestore, Trash2, Tags, CheckCircle2, PenLine, FileText } from 'lucide-react'
+import KpiCards from '@/components/admin/KpiCards'
 import { escapeHtml } from '@/lib/security'
 import {
   deleteScientificArticle,
@@ -148,10 +149,6 @@ export default function ScientificAdminListPage({
           <span className="admin-page-kicker">Conteúdo</span>
           <h1 className="admin-page-title">Artigos Científicos</h1>
           <p className="admin-page-subtitle">Publicações académicas com perfil próprio, separado dos Artigos.</p>
-          <p className="admin-page-facts">
-            <b>{articles.length}</b> artigos · {publicados} publicados · {rascunhos} rascunhos ·{' '}
-            {arquivados} arquivados
-          </p>
         </div>
         <div className="admin-page-actions">
           <Link href={`/${lang}/admin/cientificos/categorias`} className="admin-btn">
@@ -164,6 +161,17 @@ export default function ScientificAdminListPage({
           </Link>
         </div>
       </div>
+
+      {/* Números de topo: total, publicados, rascunhos e arquivados */}
+      <KpiCards
+        className={searchQuery ? 'admin-search-active' : ''}
+        items={[
+          { key: 'total', label: 'Total', value: articles.length, icon: FileText, color: 'stat-green' },
+          { key: 'published', label: 'Publicados', value: publicados, icon: CheckCircle2, color: 'stat-blue' },
+          { key: 'draft', label: 'Rascunhos', value: rascunhos, icon: PenLine, color: 'stat-orange' },
+          { key: 'archived', label: 'Arquivados', value: arquivados, icon: Archive, color: 'stat-purple', hidden: arquivados === 0 },
+        ]}
+      />
 
       <Sheet>
         <SheetHead title="Artigos científicos" subtitle="Com DOI, autores e categoria">

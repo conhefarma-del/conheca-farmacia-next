@@ -1,11 +1,12 @@
 import InterviewsListPage from '@/components/admin/InterviewsListPage'
-import { getAllInterviewsAdmin, getInterviewStats } from '@/lib/actions/lists'
+import { getAllInterviewsAdmin, getInterviewStats, getInterviewMetrics } from '@/lib/actions/lists'
 import { getCurrentRole } from '@/lib/actions/content'
 
 export default async function InterviewsAdminPage() {
-  const [interviews, stats, currentUserRole] = await Promise.all([
+  const [interviews, stats, topInterviews, currentUserRole] = await Promise.all([
     getAllInterviewsAdmin(),
     getInterviewStats(),
+    getInterviewMetrics(3),
     getCurrentRole(),
   ])
 
@@ -13,6 +14,7 @@ export default async function InterviewsAdminPage() {
     <InterviewsListPage
       interviews={interviews}
       stats={stats}
+      topInterviews={topInterviews}
       currentUserRole={currentUserRole}
     />
   )

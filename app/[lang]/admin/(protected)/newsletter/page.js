@@ -2,8 +2,8 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Users, UserCheck, UserX, Mail } from 'lucide-react'
 import { getSubscribers, getNewsletterStats } from '@/lib/actions/newsletter'
+import KpiCards, { KPI_ICONS } from '@/components/admin/KpiCards'
 import SendAlertForm from '@/components/admin/SendAlertForm'
 import SubscribersTable from '@/components/admin/SubscribersTable'
 
@@ -17,15 +17,6 @@ import SubscribersTable from '@/components/admin/SubscribersTable'
  * Stats cards + SendAlertForm + SubscribersTable.
  */
 
-function formatNumber(num) {
-  return new Intl.NumberFormat('pt-PT').format(num)
-}
-
-const STAT_CARDS = [
-  { key: 'total', label: 'Total', icon: Users, color: 'stat-blue' },
-  { key: 'active', label: 'Ativos', icon: UserCheck, color: 'stat-green' },
-  { key: 'unsubscribed', label: 'Cancelados', icon: UserX, color: 'stat-orange' },
-]
 
 const SEND_MODES = [
   { value: 'all', label: 'Todos os subscritores ativos' },
@@ -87,31 +78,15 @@ export default function NewsletterPage() {
         <p className="admin-page-subtitle">Gerir subscritores e enviar alertas de conteúdo</p>
       </div>
 
-      {/* Stats Grid — 4 cards: 3 scroll mobile + 1 full-width below */}
-      <div className="admin-stats-grid admin-stats-grid-4" style={{ marginBottom: 24 }}>
-        <div className="admin-stats-scroll">
-          {STAT_CARDS.map(({ key, label, icon: Icon, color }) => (
-            <div key={key} className={`admin-stat-card ${color}`}>
-              <div className="admin-stat-card-icon">
-                <Icon size={24} />
-              </div>
-              <div>
-                <div className="admin-stat-card-value">{formatNumber(stats[key])}</div>
-                <div className="admin-stat-card-label">{label}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="admin-stat-card stat-cyan">
-          <div className="admin-stat-card-icon">
-            <Mail size={24} />
-          </div>
-          <div>
-            <div className="admin-stat-card-value">{formatNumber(stats.sentThisMonth)}</div>
-            <div className="admin-stat-card-label">Enviados (mês)</div>
-          </div>
-        </div>
-      </div>
+      {/* Números de topo: subscritores e envios */}
+      <KpiCards
+        items={[
+          { key: 'total', label: 'Total', value: stats.total, icon: KPI_ICONS.people, color: 'stat-blue' },
+          { key: 'active', label: 'Ativos', value: stats.active, icon: KPI_ICONS.confirmed, color: 'stat-green' },
+          { key: 'unsubscribed', label: 'Cancelados', value: stats.unsubscribed, icon: KPI_ICONS.cancelled, color: 'stat-orange' },
+          { key: 'sentThisMonth', label: 'Enviados (mês)', value: stats.sentThisMonth, icon: KPI_ICONS.mail, color: 'stat-cyan' },
+        ]}
+      />
 
       {/* Send Alert Card */}
       <div className="admin-dashboard-card" style={{ marginBottom: 24 }}>

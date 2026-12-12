@@ -3,9 +3,10 @@
 import { useState, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Pencil, Plus, Archive, ArchiveRestore, Trash2, Eye, Tags, CheckCircle2, PenLine } from 'lucide-react'
+import { Pencil, Plus, Archive, ArchiveRestore, Trash2, Eye, Tags, CheckCircle2, PenLine, Mic } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
 import { deleteInterview, toggleInterviewStatus, archiveInterview, restoreInterview } from '@/lib/actions/content'
+import AnalyticsCard from '@/components/admin/AnalyticsCard'
 import ConfirmModal from '@/components/admin/ConfirmModal'
 import RowMenu from '@/components/admin/RowMenu'
 import {
@@ -25,6 +26,17 @@ function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('pt-PT')
 }
 
+function formatNumber(value) {
+  return new Intl.NumberFormat('pt-PT').format(Number(value) || 0)
+}
+
+function formatReadingTime(seconds) {
+  if (!seconds) return '—'
+  if (seconds >= 3600) return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`
+  if (seconds >= 60) return `${Math.floor(seconds / 60)}m ${seconds % 60}s`
+  return `${seconds}s`
+}
+
 function estadoDaEntrevista(i) {
   if (i.is_archived) return { tone: 'off', label: 'Arquivado' }
   if (i.status === 'published') return { tone: 'ok', label: 'Publicado' }
@@ -41,7 +53,7 @@ function nomeDoEntrevistado(i) {
   return `${nomes[0]} +${nomes.length - 1}`
 }
 
-export default function InterviewsListPage({ interviews = [], stats, lang = 'pt', currentUserRole }) {
+export default function InterviewsListPage({ interviews = [], stats, topInterviews = [], lang = 'pt', currentUserRole }) {
   const router = useRouter()
   const [sortField, setSortField] = useState('date-desc')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -126,10 +138,6 @@ export default function InterviewsListPage({ interviews = [], stats, lang = 'pt'
           <span className="admin-page-kicker">Conteúdo</span>
           <h1 className="admin-page-title">Entrevistas</h1>
           <p className="admin-page-subtitle">Conversas com profissionais de saúde.</p>
-          <p className="admin-page-facts">
-            <b>{safeStats.total}</b> entrevistas · {safeStats.published} publicadas ·{' '}
-            {safeStats.drafts} rascunhos · {safeStats.archived ?? 0} arquivadas
-          </p>
         </div>
         <div className="admin-page-actions">
           <Link href={`/${lang}/admin/entrevistas/categorias`} className="admin-btn">
@@ -142,6 +150,63 @@ export default function InterviewsListPage({ interviews = [], stats, lang = 'pt'
           </Link>
         </div>
       </div>
+
+      {/* Números de topo: total, publicadas, rascunhos e arquivadas */}
+      <div className={`admin-stats-grid admin-stats-grid-4${searchQuery ? ' admin-search-active' : ''}`} style={{ marginBottom: 24 }}>
+        <div className="admin-stats-scroll">
+          <div className="admin-stat-card stat-blue">
+            <div className="admin-stat-card-icon">
+              <Mic size={24} />
+            </div>
+            <div>
+              <div className="admin-stat-card-value">{safeStats.total}</div>
+              <div className="admin-stat-card-label">Total</div>
+            </div>
+          </div>
+          <div className="admin-stat-card stat-green">
+            <div className="admin-stat-card-icon">
+              <CheckCircle2 size={24} />
+            </div>
+            <div>
+              <div className="admin-stat-card-value">{safeStats.published}</div>
+              <div className="admin-stat-card-label">Publicadas</div>
+            </div>
+          </div>
+          <div className="admin-stat-card stat-orange">
+            <div className="admin-stat-card-icon">
+              <PenLine size={24} />
+            </div>
+            <div>
+              <div className="admin-stat-card-value">{safeStats.drafts}</div>
+              <div className="admin-stat-card-label">Rascunhos</div>
+            </div>
+          </div>
+          {safeStats.archived > 0 && (
+            <div className="admin-stat-card stat-purple">
+              <div className="admin-stat-card-icon">
+                <Archive size={24} />
+              </div>
+              <div>
+                <div className="admin-stat-card-value">{safeStats.archived}</div>
+                <div className="admin-stat-card-label">Arquivadas</div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <AnalyticsCard
+        title="Entrevistas com mais alcance"
+        subtitle="Publicadas, por vistas"
+        rows={topInterviews}
+        columns={[
+          { key: 'views', label: 'Vistas', render: (row) => formatNumber(row.view_count) },
+          { key: 'shares', label: 'Partilhas', render: (row) => formatNumber(row.share_count) },
+          { key: 'reading', label: 'Leitura', render: (row) => formatReadingTime(row.total_reading_time) },
+          { key: 'listens', label: 'Audição', render: (row) => formatNumber(row.listen_count) },
+        ]}
+        emptyText="Sem entrevistas publicadas com visitas."
+      />
 
       <Sheet>
         <SheetHead title="Todas as entrevistas" subtitle="Título, entrevistado e vistas">

@@ -17,6 +17,7 @@ import ComprovativoModal from '@/components/admin/ComprovativoModal'
 import CertificadoParticipacao from '@/components/admin/CertificadoParticipacao'
 import AdminPagination from '@/components/admin/AdminPagination'
 import RowMenu from '@/components/admin/RowMenu'
+import KpiCards, { KPI_ICONS } from '@/components/admin/KpiCards'
 import {
   Sheet,
   SheetHead,
@@ -330,15 +331,6 @@ export default function InscritosListPage({
           <p className="admin-page-subtitle">
             {total} {total === 1 ? 'inscrição registada' : 'inscrições registadas'}
           </p>
-          <p className="admin-page-facts">
-            <b>{total}</b> no total
-            {temResumo ? (
-              <>
-                {' '}· {resumo.confirmadas} confirmadas · {resumo.lista_espera} em lista de espera ·{' '}
-                {resumo.canceladas} canceladas
-              </>
-            ) : null}
-          </p>
         </div>
         <div className="admin-page-actions">
           <a
@@ -365,6 +357,16 @@ export default function InscritosListPage({
           </button>
         </div>
       </div>
+
+      {/* Números de topo: total e, com evento escolhido, o estado das inscrições */}
+      <KpiCards
+        items={[
+          { key: 'total', label: 'Total', value: total, icon: KPI_ICONS.people, color: 'stat-blue' },
+          { key: 'confirmadas', label: 'Confirmadas', value: resumo?.confirmadas ?? 0, icon: KPI_ICONS.confirmed, color: 'stat-green', hidden: !temResumo },
+          { key: 'espera', label: 'Lista de espera', value: resumo?.lista_espera ?? 0, icon: KPI_ICONS.waiting, color: 'stat-orange', hidden: !temResumo },
+          { key: 'canceladas', label: 'Canceladas', value: resumo?.canceladas ?? 0, icon: KPI_ICONS.cancelled, color: 'stat-purple', hidden: !temResumo },
+        ]}
+      />
 
       {erro && <div className="admin-error-message" style={{ display: 'block', marginBottom: 16 }}>{erro}</div>}
       {aviso && <div className="admin-success-message" style={{ display: 'block', marginBottom: 16 }}>{aviso}</div>}
@@ -451,7 +453,9 @@ export default function InscritosListPage({
           </SheetEmpty>
         ) : (
           <div className="admin-sheet-scroll">
-            <table className="admin-dt" style={{ '--dt-cols': '34px 2.5fr 1.7fr 1fr 1fr 54px' }}>
+            {/* A última coluna leva «Comprovativo» + menu: precisa de largura
+                própria, senão o botão sobe para cima do menu. */}
+            <table className="admin-dt" style={{ '--dt-cols': '34px 2.1fr 1.4fr .85fr .85fr 152px' }}>
               <thead>
                 <tr>
                   <th>
