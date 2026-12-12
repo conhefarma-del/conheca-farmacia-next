@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState, useCallback } from 'react'
+import { Plus, Pencil, Archive, ArchiveRestore, Trash2 } from 'lucide-react'
 import {
   getAllClassesAdmin,
   archiveClass,
@@ -9,14 +10,24 @@ import {
 } from '@/lib/actions/classes'
 import AdminPagination from './AdminPagination'
 import ClassForm from './ClassForm'
-import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
+import RowMenu from './RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetSearch,
+  SheetBar,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from './AdminTable'
 
 const PAGE_SIZE = 25
 
-function statusBadge(status) {
-  if (status === 'published') return <span className="admin-badge admin-badge-success">Publicado</span>
-  if (status === 'draft') return <span className="admin-badge admin-badge-warning">Rascunho</span>
-  return <span className="admin-badge">—</span>
+function estadoDaClasse(c) {
+  if (c.is_archived) return { tone: 'off', label: 'Arquivado' }
+  if (c.status === 'published') return { tone: 'ok', label: 'Publicado' }
+  if (c.status === 'draft') return { tone: 'draft', label: 'Rascunho' }
+  return { tone: 'off', label: 'Sem estado' }
 }
 
 export default function ClassesAdminPage({ lang, initialClasses, currentUserRole }) {
@@ -76,129 +87,119 @@ export default function ClassesAdminPage({ lang, initialClasses, currentUserRole
     else showMessage(false, res.error || 'Erro.')
   }
 
+  const publicadas = (classes || []).filter((c) => c.status === 'published' && !c.is_archived).length
+
   return (
     <div className="admin-alvos">
-      <div className="admin-page-header">
-        <h1>Classes Terapêuticas</h1>
-        <p className="admin-page-subtitle">Gerir classes de fármacos, descrições e códigos ATC.</p>
+      <div className="admin-page-header has-action">
+        <div>
+          <span className="admin-page-kicker">Catálogo</span>
+          <h1 className="admin-page-title">Classes Terapêuticas</h1>
+          <p className="admin-page-subtitle">Gerir classes de fármacos, descrições e códigos ATC.</p>
+          <p className="admin-page-facts">
+            <b>{classes.length}</b> classes · {publicadas} publicadas
+          </p>
+        </div>
+        <button className="admin-btn admin-btn-primary" onClick={() => openPanel(null)}>
+          <Plus size={16} />
+          Nova classe
+        </button>
       </div>
 
       {message && <div className="admin-message admin-success-message">{message}</div>}
       {error && <div className="admin-message admin-error-message">{error}</div>}
 
-      <div className="admin-filters">
-        <input
-          className="admin-filters-search"
-          type="search"
-          placeholder="Procurar por nome, slug ou ATC…"
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-        />
-        <button className="admin-btn admin-btn-primary admin-btn-sm" onClick={() => openPanel(null)}>Nova classe</button>
-      </div>
+      <Sheet>
+        <SheetHead title="Classes" subtitle="Agrupam os fármacos por ação terapêutica">
+          <SheetSearch
+            value={search}
+            onChange={(value) => { setSearch(value); setPage(1) }}
+            placeholder="Nome, slug ou ATC"
+            label="Pesquisar classes"
+          />
+        </SheetHead>
 
-      <div className="admin-card">
-        <div className="admin-card-body">
-          {totalShown > 0 && (
-            <p className="admin-filters-count">A mostrar {start + 1}–{rangeEnd} de {totalShown}</p>
-          )}
-          {visible.length === 0 ? (
-            <p className="admin-table-empty">Sem classes com os filtros atuais.</p>
-          ) : (
-            <div className="admin-table-wrapper admin-desktop-only">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Nome</th>
-                    <th>ATC</th>
-                    <th>Fármacos</th>
-                    <th>Estado</th>
-                    <th>Ações</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((c) => (
-                    <tr key={c.id} className={c.is_archived ? 'admin-table-row-archived' : ''}>
-                      <td>
-                        <strong>{c.name_pt}</strong>
-                        <div className="admin-table-sub">{c.name_en}</div>
+        <SheetBar count={`${totalShown} ${totalShown === 1 ? 'classe' : 'classes'}`} />
+
+        {visible.length === 0 ? (
+          <SheetEmpty>Sem classes com os filtros atuais.</SheetEmpty>
+        ) : (
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': '2.6fr .9fr .9fr 1fr 54px' }}>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>ATC</th>
+                  <th>Fármacos</th>
+                  <th>Estado</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((c) => {
+                  const estado = estadoDaClasse(c)
+                  return (
+                    <tr key={c.id}>
+                      <td className="admin-dt-main">
+                        <span className="admin-dt-title">{c.name_pt}</span>
+                        <span className="admin-dt-meta">{c.name_en || c.slug}</span>
                       </td>
-                      <td><code>{c.atc_prefix || '—'}</code></td>
-                      <td>{c.drugCount ?? 0}</td>
-                      <td>{statusBadge(c.is_archived ? null : c.status)}</td>
-                      <td>
-                        <div className="admin-table-actions">
-                          <button className="admin-btn admin-btn-sm" onClick={() => openPanel(c)}>Editar</button>
+                      <td className="admin-dt-cell admin-dt-num" data-label="ATC">
+                        {c.atc_prefix || '—'}
+                      </td>
+                      <td className="admin-dt-cell admin-dt-num" data-label="Fármacos">
+                        {c.drugCount ?? 0}
+                      </td>
+                      <td className="admin-dt-cell" data-label="Estado">
+                        <StatusDot tone={estado.tone}>{estado.label}</StatusDot>
+                      </td>
+                      <td className="admin-dt-actions">
+                        <button type="button" className="admin-act admin-act-primary" onClick={() => openPanel(c)}>
+                          <Pencil />
+                          Editar
+                        </button>
+                        <RowMenu>
                           {!c.is_archived ? (
-                            <button className="admin-btn admin-btn-sm" onClick={() => run(() => archiveClass(c.id), 'Arquivada.')}>Arquivar</button>
+                            <button type="button" onClick={() => run(() => archiveClass(c.id), 'Arquivada.')}>
+                              <Archive />
+                              Arquivar
+                            </button>
                           ) : (
-                            isSuper && <button className="admin-btn admin-btn-sm" onClick={() => run(() => restoreClass(c.id), 'Restaurada.')}>Restaurar</button>
+                            isSuper && (
+                              <button type="button" onClick={() => run(() => restoreClass(c.id), 'Restaurada.')}>
+                                <ArchiveRestore />
+                                Restaurar
+                              </button>
+                            )
                           )}
                           {isSuper && (
-                            <button className="admin-btn admin-btn-sm admin-btn-danger" onClick={() => {
-                              if (window.confirm(`Eliminar "${c.name_pt}"? Os fármacos ficarão sem classe.`)) run(() => deleteClass(c.id), 'Eliminada.')
-                            }}>Eliminar</button>
+                            <button
+                              type="button"
+                              className="is-danger"
+                              onClick={() => {
+                                if (window.confirm(`Eliminar "${c.name_pt}"? Os fármacos ficarão sem classe.`)) {
+                                  run(() => deleteClass(c.id), 'Eliminada.')
+                                }
+                              }}
+                            >
+                              <Trash2 />
+                              Eliminar
+                            </button>
                           )}
-                        </div>
+                        </RowMenu>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-          {visible.length > 0 && (
-            <MobileCards label="Lista de classes terapêuticas">
-              {visible.map((c) => (
-                <MobileCard key={c.id}>
-                  <MobileCardHead
-                    title={c.name_pt}
-                    meta={c.name_en || null}
-                    status={statusBadge(c.is_archived ? null : c.status)}
-                  />
-                  <MobileStats
-                    items={[
-                      { label: 'ATC', value: c.atc_prefix || '—' },
-                      { label: 'Fármacos', value: c.drugCount ?? 0 },
-                    ]}
-                  />
-                  <div className="admin-mcard-actions">
-                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openPanel(c)}>
-                      Editar
-                    </button>
-                    <MobileMenu>
-                      {!c.is_archived ? (
-                        <button type="button" onClick={() => run(() => archiveClass(c.id), 'Arquivada.')}>
-                          Arquivar
-                        </button>
-                      ) : (
-                        isSuper && (
-                          <button type="button" onClick={() => run(() => restoreClass(c.id), 'Restaurada.')}>
-                            Restaurar
-                          </button>
-                        )
-                      )}
-                      {isSuper && (
-                        <button
-                          type="button"
-                          className="admin-mmenu-danger"
-                          onClick={() => {
-                            if (window.confirm(`Eliminar "${c.name_pt}"? Os fármacos ficarão sem classe.`)) run(() => deleteClass(c.id), 'Eliminada.')
-                          }}
-                        >
-                          Eliminar
-                        </button>
-                      )}
-                    </MobileMenu>
-                  </div>
-                </MobileCard>
-              ))}
-            </MobileCards>
-          )}
+        <SheetFoot count={`A mostrar ${totalShown === 0 ? 0 : start + 1}–${rangeEnd} de ${totalShown}`}>
           <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
-        </div>
-      </div>
+        </SheetFoot>
+      </Sheet>
 
       {panelRendered && (
         <ClassForm

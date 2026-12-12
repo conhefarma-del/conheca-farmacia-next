@@ -3,25 +3,37 @@
 import { useState, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Pencil, Trash2, Plus, Search, Archive, ArchiveRestore, FileText, CheckCircle2, PenLine } from 'lucide-react'
+import { Pencil, Plus, Archive, ArchiveRestore, Trash2, CheckCircle2, PenLine } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
 import { deleteArticle, toggleArticleStatus, archiveArticle, restoreArticle } from '@/lib/actions/content'
 import AnalyticsCard from '@/components/admin/AnalyticsCard'
 import ConfirmModal from '@/components/admin/ConfirmModal'
-import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
+import AdminPagination from '@/components/admin/AdminPagination'
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetSearch,
+  SheetTabs,
+  SheetBar,
+  SheetSort,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from '@/components/admin/AdminTable'
 
 /**
  * ArtigosListPage — Client Component
  *
- * Gerencia filtros, ordenação, pesquisa, tabela e ações.
- * Dados recebidos via props do Server Component pai.
+ * Padrão único de tabela (docs/PLANO_TABELAS_ADMIN.md):
+ * uma caixa com pesquisa, separadores, ordenação, linhas e paginação.
+ * Os números que eram cartões passam a uma linha de factos no cabeçalho.
  *
  * Props:
- *   - articles: Array (do server)
- *   - stats: { total, published, drafts }
- *   - lang: string
- *   - topArticles: Array (initial analytics)
+ *   - articles, stats, lang, topArticles, currentUserRole
  */
+
+const PAGE_SIZE = 20
 
 function formatDate(dateStr) {
   if (!dateStr) return '-'
@@ -39,27 +51,32 @@ function formatReadingTime(seconds) {
   return `${seconds}s`
 }
 
+/** Estado do artigo em ponto + palavra. */
+function estadoDoArtigo(article) {
+  if (article.is_archived) return { tone: 'off', label: 'Arquivado' }
+  if (article.status === 'published') return { tone: 'ok', label: 'Publicado' }
+  return { tone: 'draft', label: 'Rascunho' }
+}
+
 export default function ArtigosListPage({ articles = [], stats, lang = 'pt', topArticles = [], currentUserRole }) {
   const router = useRouter()
   const [sortField, setSortField] = useState('date-desc')
   const [statusFilter, setStatusFilter] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [page, setPage] = useState(1)
   const [confirmAction, setConfirmAction] = useState(null) // { type: 'archive' | 'delete', id, title }
   const [actionLoading, setActionLoading] = useState(null)
 
-  // Filtrar e ordenar artigos
   const filteredArticles = useMemo(() => {
-    let filtered = articles.filter((article) => {
-      // Status filter
+    const filtered = articles.filter((article) => {
       if (statusFilter === 'archived') {
         if (!article.is_archived) return false
       } else if (statusFilter !== 'all' && article.status !== statusFilter) {
         return false
       } else if (statusFilter === 'all' && article.is_archived) {
-        return false  // default 'all' esconde arquivados (parity com público)
+        return false // «Todos» esconde arquivados
       }
 
-      // Search filter
       if (searchQuery) {
         const q = searchQuery.toLowerCase()
         const title = (article.title || '').toLowerCase()
@@ -74,13 +91,13 @@ export default function ArtigosListPage({ articles = [], stats, lang = 'pt', top
       return true
     })
 
-    // Sort
     filtered.sort((a, b) => {
       switch (sortField) {
         case 'date-asc': return new Date(a.published_date || 0) - new Date(b.published_date || 0)
         case 'date-desc': return new Date(b.published_date || 0) - new Date(a.published_date || 0)
         case 'title-asc': return (a.title || '').localeCompare(b.title || '', 'pt')
         case 'title-desc': return (b.title || '').localeCompare(a.title || '', 'pt')
+        case 'views-desc': return (b.view_count || 0) - (a.view_count || 0)
         default: return 0
       }
     })
@@ -88,7 +105,12 @@ export default function ArtigosListPage({ articles = [], stats, lang = 'pt', top
     return filtered
   }, [articles, sortField, statusFilter, searchQuery])
 
-  // Toggle status
+  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / PAGE_SIZE))
+  const safePage = Math.min(page, totalPages)
+  const visible = filteredArticles.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const rangeStart = filteredArticles.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1
+  const rangeEnd = Math.min(safePage * PAGE_SIZE, filteredArticles.length)
+
   const handleToggleStatus = useCallback(async (id, currentStatus) => {
     const newLabel = currentStatus === 'published' ? 'Rascunho' : 'Publicado'
     if (!confirm(`Alterar status para "${newLabel}"?`)) return
@@ -105,71 +127,44 @@ export default function ArtigosListPage({ articles = [], stats, lang = 'pt', top
     }
   }, [router])
 
-  // Delete
-  const handleDelete = useCallback(async (id) => {
-    setActionLoading(`delete-${id}`)
+  const handleRestore = useCallback(async (id) => {
+    setActionLoading(`restore-${id}`)
     try {
-      const result = await deleteArticle(id)
+      const result = await restoreArticle(id)
       if (!result.success) alert(result.error)
       else router.refresh()
     } catch {
-      alert('Erro ao excluir artigo.')
+      alert('Erro ao restaurar artigo.')
     } finally {
       setActionLoading(null)
     }
   }, [router])
 
-  const safeStats = stats || { total: 0, published: 0, drafts: 0 }
+  const safeStats = stats || { total: 0, published: 0, drafts: 0, archived: 0 }
+
+  const tabs = [
+    { value: 'all', label: 'Todos', count: safeStats.total },
+    { value: 'published', label: 'Publicados', count: safeStats.published },
+    { value: 'draft', label: 'Rascunhos', count: safeStats.drafts },
+    { value: 'archived', label: 'Arquivados', count: safeStats.archived ?? 0 },
+  ]
 
   return (
     <>
-      <div className="admin-page-header">
-        <h1 className="admin-page-title">Gerir Artigos</h1>
-        <p className="admin-page-subtitle">Criar, editar e gerir artigos do blog</p>
-      </div>
-
-      {/* Stats + Analytics */}
-      <div className={`admin-stats-grid admin-stats-grid-4${searchQuery ? ' admin-search-active' : ''}`} style={{ marginBottom: 24 }}>
-        <div className="admin-stats-scroll">
-          <div className="admin-stat-card stat-green">
-            <div className="admin-stat-card-icon">
-              <FileText size={24} />
-            </div>
-            <div>
-              <div className="admin-stat-card-value">{safeStats.total}</div>
-              <div className="admin-stat-card-label">Total</div>
-            </div>
-          </div>
-          <div className="admin-stat-card stat-blue">
-            <div className="admin-stat-card-icon">
-              <CheckCircle2 size={24} />
-            </div>
-            <div>
-              <div className="admin-stat-card-value">{safeStats.published}</div>
-              <div className="admin-stat-card-label">Publicados</div>
-            </div>
-          </div>
-          <div className="admin-stat-card stat-orange">
-            <div className="admin-stat-card-icon">
-              <PenLine size={24} />
-            </div>
-            <div>
-              <div className="admin-stat-card-value">{safeStats.drafts}</div>
-              <div className="admin-stat-card-label">Rascunhos</div>
-            </div>
-          </div>
-          {safeStats.archived > 0 && (
-            <div className="admin-stat-card stat-purple">
-              <div className="admin-stat-card-icon">
-                <Archive size={24} />
-              </div>
-              <div>
-                <div className="admin-stat-card-value">{safeStats.archived}</div>
-                <div className="admin-stat-card-label">Arquivados</div>
-              </div>
-            </div>
-          )}
+      <div className="admin-page-header has-action">
+        <div>
+          <span className="admin-page-kicker">Conteúdo</span>
+          <h1 className="admin-page-title">Artigos</h1>
+          <p className="admin-page-subtitle">Escrever, publicar e arquivar artigos do site.</p>
+          <p className="admin-page-facts">
+            <b>{safeStats.total}</b> artigos · {safeStats.published} publicados · {safeStats.drafts} rascunhos ·{' '}
+            {safeStats.archived ?? 0} arquivados
+          </p>
         </div>
+        <Link href={`/${lang}/admin/artigos/new`} className="admin-btn admin-btn-primary">
+          <Plus size={16} />
+          Novo artigo
+        </Link>
       </div>
 
       <AnalyticsCard
@@ -184,243 +179,136 @@ export default function ArtigosListPage({ articles = [], stats, lang = 'pt', top
         emptyText="Sem artigos publicados com visitas."
       />
 
-      {/* Filters */}
-      <div className="admin-list-filters" style={{ marginBottom: 16 }}>
-        <div style={{ position: 'relative', flex: 1, minWidth: 180, maxWidth: 280 }}>
-          <Search size={16} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--admin-text-muted)', pointerEvents: 'none' }} />
-          <input
-            type="text"
+      <Sheet>
+        <SheetHead title="Todos os artigos" subtitle="Português · com tradução em inglês">
+          <SheetSearch
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Pesquisar por título..."
-            className="admin-select"
-            style={{ width: '100%', paddingLeft: 32 }}
+            onChange={(value) => { setSearchQuery(value); setPage(1) }}
+            placeholder="Título, autor ou categoria"
+            label="Pesquisar artigos"
           />
-        </div>
-        <select
-          className="admin-select"
-          value={sortField}
-          onChange={(e) => setSortField(e.target.value)}
-        >
-          <option value="date-desc">Mais recentes</option>
-          <option value="date-asc">Mais antigos</option>
-          <option value="title-asc">Título A-Z</option>
-          <option value="title-desc">Título Z-A</option>
-        </select>
-        <select
-          className="admin-select"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          <option value="all">Todos os status</option>
-          <option value="published">Publicados</option>
-          <option value="draft">Rascunhos</option>
-          <option value="archived">Arquivados</option>
-        </select>
-      </div>
+        </SheetHead>
 
-      {/* Table */}
-      <div className="admin-dashboard-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-          <h3>Lista de Artigos</h3>
-          <Link
-            href={`/${lang}/admin/artigos/new`}
-            className="admin-btn admin-btn-primary"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
-          >
-            <Plus size={16} />
-            Adicionar Artigo
-          </Link>
-        </div>
+        <SheetTabs
+          label="Filtrar artigos por estado"
+          items={tabs}
+          value={statusFilter}
+          onChange={(value) => { setStatusFilter(value); setPage(1) }}
+        />
+
+        <SheetBar count={`${filteredArticles.length} de ${articles.length}`}>
+          <SheetSort
+            label="Ordenar"
+            value={sortField}
+            onChange={(value) => { setSortField(value); setPage(1) }}
+            options={[
+              { value: 'date-desc', label: 'Mais recentes' },
+              { value: 'date-asc', label: 'Mais antigos' },
+              { value: 'title-asc', label: 'Título A–Z' },
+              { value: 'title-desc', label: 'Título Z–A' },
+              { value: 'views-desc', label: 'Mais vistas' },
+            ]}
+          />
+        </SheetBar>
 
         {filteredArticles.length === 0 ? (
-          <p style={{ color: 'var(--admin-text-muted)', textAlign: 'center', padding: 40 }}>
-            Nenhum artigo encontrado
-          </p>
+          <SheetEmpty>Nenhum artigo encontrado com estes filtros.</SheetEmpty>
         ) : (
-          <div className="admin-table-wrapper admin-desktop-only">
-            <table className="admin-table">
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': '2.6fr 1fr .85fr .8fr 54px' }}>
               <thead>
                 <tr>
                   <th>Título</th>
                   <th>Categoria</th>
-                  <th>Status</th>
-                  <th>Data</th>
-                  <th>Autor</th>
+                  <th>Estado</th>
+                  <th>Vistas</th>
                   <th>Ações</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredArticles.map((article) => (
-                  <tr key={article.id}>
-                    <td>{escapeHtml(article.title)}</td>
-                    <td>{escapeHtml(article.category_label || article.category || '-')}</td>
-                    <td>
-                      <button
-                        className={`admin-status-badge ${article.status === 'published' ? 'admin-status-published' : 'admin-status-draft'}`}
-                        style={{ cursor: 'pointer', border: 'none' }}
-                        onClick={() => handleToggleStatus(article.id, article.status)}
-                        disabled={actionLoading === `status-${article.id}`}
-                      >
-                        {article.status === 'published' ? 'Publicado' : 'Rascunho'}
-                      </button>
-                      {article.is_archived && (
-                        <span
-                          className="admin-badge admin-badge-archived"
-                          title={`Arquivado em ${new Date(article.archived_at).toLocaleDateString('pt-PT')}${article.archived_by ? ' por ' + article.archived_by : ''}`}
-                        >
-                          <Archive size={12} /> Arquivado
+                {visible.map((article) => {
+                  const estado = estadoDoArtigo(article)
+                  const ehSuper = currentUserRole === 'superadmin'
+                  return (
+                    <tr key={article.id}>
+                      <td className="admin-dt-main">
+                        <span className="admin-dt-title">{escapeHtml(article.title)}</span>
+                        <span className="admin-dt-meta">
+                          {[article.author_name, formatDate(article.published_date)].filter(Boolean).join(' · ') ||
+                            'Sem autor'}
                         </span>
-                      )}
-                    </td>
-                    <td>{formatDate(article.published_date)}</td>
-                    <td>{escapeHtml(article.author_name || '-')}</td>
-                    <td>
-                      <div className="admin-actions">
-                        <Link
-                          href={`/${lang}/admin/artigos/${article.id}`}
-                          className="admin-btn admin-btn-secondary"
-                        >
-                          <Pencil size={14} />
+                      </td>
+                      <td className="admin-dt-cell admin-dt-muted" data-label="Categoria">
+                        {escapeHtml(article.category_label || article.category || '—')}
+                      </td>
+                      <td className="admin-dt-cell" data-label="Estado">
+                        <StatusDot tone={estado.tone}>{estado.label}</StatusDot>
+                      </td>
+                      <td className="admin-dt-cell admin-dt-num" data-label="Vistas">
+                        {formatNumber(article.view_count)}
+                      </td>
+                      <td className="admin-dt-actions">
+                        <Link href={`/${lang}/admin/artigos/${article.id}`} className="admin-act admin-act-primary">
+                          <Pencil />
                           Editar
                         </Link>
-                        {!article.is_archived ? (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmAction({ type: 'archive', id: article.id, title: article.title })}
-                            className="admin-btn admin-btn-warning"
-                            disabled={actionLoading === `archive-${article.id}`}
-                          >
-                            <Archive size={14} /> Arquivar
-                          </button>
-                        ) : (
-                          currentUserRole === 'superadmin' && (
+                        <RowMenu>
+                          {!article.is_archived && (
                             <button
                               type="button"
-                              onClick={async () => {
-                                setActionLoading(`restore-${article.id}`)
-                                try {
-                                  const result = await restoreArticle(article.id)
-                                  if (!result.success) alert(result.error)
-                                  else router.refresh()
-                                } catch {
-                                  alert('Erro ao restaurar artigo.')
-                                } finally {
-                                  setActionLoading(null)
-                                }
-                              }}
-                              className="admin-btn admin-btn-secondary"
-                              disabled={actionLoading === `restore-${article.id}`}
+                              onClick={() => handleToggleStatus(article.id, article.status)}
+                              disabled={actionLoading === `status-${article.id}`}
                             >
-                              <ArchiveRestore size={14} /> Restaurar
+                              {article.status === 'published' ? <PenLine /> : <CheckCircle2 />}
+                              {article.status === 'published' ? 'Passar a rascunho' : 'Publicar'}
                             </button>
-                          )
-                        )}
-                        {currentUserRole === 'superadmin' && (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmAction({ type: 'delete', id: article.id, title: article.title })}
-                            className="admin-btn admin-btn-danger"
-                            disabled={actionLoading === `delete-${article.id}`}
-                          >
-                            <Trash2 size={14} /> Eliminar
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          )}
+                          {!article.is_archived ? (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmAction({ type: 'archive', id: article.id, title: article.title })}
+                              disabled={actionLoading === `archive-${article.id}`}
+                            >
+                              <Archive />
+                              Arquivar
+                            </button>
+                          ) : (
+                            ehSuper && (
+                              <button
+                                type="button"
+                                onClick={() => handleRestore(article.id)}
+                                disabled={actionLoading === `restore-${article.id}`}
+                              >
+                                <ArchiveRestore />
+                                Restaurar
+                              </button>
+                            )
+                          )}
+                          {ehSuper && (
+                            <button
+                              type="button"
+                              className="is-danger"
+                              onClick={() => setConfirmAction({ type: 'delete', id: article.id, title: article.title })}
+                              disabled={actionLoading === `delete-${article.id}`}
+                            >
+                              <Trash2 />
+                              Eliminar
+                            </button>
+                          )}
+                        </RowMenu>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
         )}
 
-        {/* Telemóvel: uma ficha por artigo, com o estado no cabeçalho e os
-            restantes campos nos números do corpo. */}
-        {filteredArticles.length > 0 && (
-          <MobileCards label="Lista de artigos">
-            {filteredArticles.map((article) => (
-              <MobileCard key={article.id}>
-                <MobileCardHead
-                  title={escapeHtml(article.title)}
-                  status={
-                    <>
-                      <button
-                        type="button"
-                        className={`admin-status-badge ${article.status === 'published' ? 'admin-status-published' : 'admin-status-draft'}`}
-                        style={{ border: 'none', cursor: 'pointer' }}
-                        onClick={() => handleToggleStatus(article.id, article.status)}
-                        disabled={actionLoading === `status-${article.id}`}
-                      >
-                        {article.status === 'published' ? 'Publicado' : 'Rascunho'}
-                      </button>
-                      {article.is_archived && (
-                        <span className="admin-badge admin-badge-archived">Arquivado</span>
-                      )}
-                    </>
-                  }
-                />
-
-                <MobileStats
-                  items={[
-                    { label: 'Categoria', value: escapeHtml(article.category_label || article.category || '—') },
-                    { label: 'Data', value: formatDate(article.published_date) },
-                    { label: 'Autor', value: escapeHtml(article.author_name || '—') },
-                  ]}
-                />
-
-                <div className="admin-mcard-actions">
-                  <Link href={`/${lang}/admin/artigos/${article.id}`} className="admin-mbtn admin-mbtn-primary">
-                    <Pencil size={14} /> Editar
-                  </Link>
-                  <MobileMenu>
-                    {!article.is_archived ? (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmAction({ type: 'archive', id: article.id, title: article.title })}
-                        disabled={actionLoading === `archive-${article.id}`}
-                      >
-                        <Archive size={14} /> Arquivar
-                      </button>
-                    ) : (
-                      currentUserRole === 'superadmin' && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            setActionLoading(`restore-${article.id}`)
-                            try {
-                              const result = await restoreArticle(article.id)
-                              if (!result.success) alert(result.error)
-                              else router.refresh()
-                            } catch {
-                              alert('Erro ao restaurar artigo.')
-                            } finally {
-                              setActionLoading(null)
-                            }
-                          }}
-                          disabled={actionLoading === `restore-${article.id}`}
-                        >
-                          <ArchiveRestore size={14} /> Restaurar
-                        </button>
-                      )
-                    )}
-                    {currentUserRole === 'superadmin' && (
-                      <button
-                        type="button"
-                        className="admin-mmenu-danger"
-                        onClick={() => setConfirmAction({ type: 'delete', id: article.id, title: article.title })}
-                        disabled={actionLoading === `delete-${article.id}`}
-                      >
-                        <Trash2 size={14} /> Eliminar
-                      </button>
-                    )}
-                  </MobileMenu>
-                </div>
-              </MobileCard>
-            ))}
-          </MobileCards>
-        )}
-      </div>
+        <SheetFoot count={`A mostrar ${rangeStart}–${rangeEnd} de ${filteredArticles.length} artigos`}>
+          <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
+        </SheetFoot>
+      </Sheet>
 
       <ConfirmModal
         isOpen={!!confirmAction}

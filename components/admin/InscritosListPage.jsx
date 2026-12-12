@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { FileCheck2, Ticket, Mail, X } from 'lucide-react'
 import {
   marcarCompareceu,
   cancelarInscricaoAdmin,
@@ -14,51 +15,56 @@ import {
 } from '@/lib/actions/inscricoes-rsvp'
 import ComprovativoModal from '@/components/admin/ComprovativoModal'
 import CertificadoParticipacao from '@/components/admin/CertificadoParticipacao'
-import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
+import AdminPagination from '@/components/admin/AdminPagination'
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetSearch,
+  SheetTabs,
+  SheetBar,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from '@/components/admin/AdminTable'
 
-/** Pill de «lista de espera» — distinta do amarelo de menor e do cinza de cancelada. */
-const BADGE_ESPERA = {
-  display: 'inline-block',
-  padding: '1px 8px',
-  borderRadius: 10,
-  background: '#eef2ff',
-  color: '#3730a3',
-  border: '1px solid #c7d2fe',
-  fontSize: 11,
-  fontWeight: 700,
-  lineHeight: '16px',
-  whiteSpace: 'nowrap',
-}
+/**
+ * InscritosListPage — Client Component
+ *
+ * Padrão único de tabela (docs/PLANO_TABELAS_ADMIN.md):
+ * uma caixa com pesquisa, separadores, barra de presenças e ação em lote.
+ * Filtros e página vivem na URL — o servidor só envia a página atual.
+ */
 
-/** Posição na fila — neutro, para não competir com o pill «Lista de espera». */
-const BADGE_POSICAO = {
-  display: 'inline-block',
-  minWidth: 24,
-  padding: '1px 6px',
-  borderRadius: 10,
-  background: '#f1f5f9',
-  color: '#475569',
-  border: '1px solid #cbd5e1',
-  fontSize: 11,
-  fontWeight: 700,
-  lineHeight: '16px',
-  textAlign: 'center',
-  fontVariantNumeric: 'tabular-nums',
-  whiteSpace: 'nowrap',
-}
-
-/** Resposta ao pedido de confirmação — separada de «compareceu». */
 const PRESENCA_LABEL = {
   pendente: 'Pendente',
   confirmou: 'Confirmou',
   nao_vai: 'Não vai',
 }
 
+const PRESENCA_TONE = {
+  pendente: 'draft',
+  confirmou: 'ok',
+  nao_vai: 'off',
+}
+
+function formatDate(value) {
+  if (!value) return '—'
+  return new Date(value).toLocaleDateString('pt-PT')
+}
+
+/** Estado da inscrição em ponto + palavra. */
+function estadoBadge(status) {
+  if (status === 'confirmada') return null
+  if (status === 'lista_espera') return { tom: 'espera', label: 'Lista de espera' }
+  if (status === 'cancelada') return { tom: 'cancelada', label: 'Cancelada' }
+  return null
+}
+
 export default function InscritosListPage({
   lang,
-  inscricoes,
-  eventos,
-  currentUserRole,
+  inscricoes = [],
+  eventos = [],
   total = 0,
   page = 1,
   pageSize = 25,
@@ -72,30 +78,44 @@ export default function InscritosListPage({
 
   const [termo, setTermo] = useState(busca)
   const [erro, setErro] = useState(null)
+  const [aviso, setAviso] = useState(null)
   const [comprovativoId, setComprovativoId] = useState(null)
   const [certificado, setCertificado] = useState(null)
   const [certificadoLoading, setCertificadoLoading] = useState(null)
   const [loadingId, setLoadingId] = useState(null)
   const [cancelandoId, setCancelandoId] = useState(null)
   const [enviando, setEnviando] = useState(false)
-  const [aviso, setAviso] = useState(null)
-  // Seleção manual para reenviar o pedido de confirmação só a quem o admin
-  // escolher, como no modo manual da newsletter.
   const [selecionadas, setSelecionadas] = useState(new Set())
   const [enviandoSelecionadas, setEnviandoSelecionadas] = useState(false)
+  const [localCompareceu, setLocalCompareceu] = useState({})
+  const [localPresenca, setLocalPresenca] = useState({})
+  const [presencaLoadingId, setPresencaLoadingId] = useState(null)
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const inicio = total === 0 ? 0 : (page - 1) * pageSize + 1
   const fim = Math.min(page * pageSize, total)
-  // Posição na fila só faz sentido com um evento escolhido e sem busca:
-  // sem evento a ordem mistura filas, e com busca a numeração é a do
-  // subconjunto encontrado, não a da fila real.
+
+  // Posição na fila só faz sentido com um evento escolhido e sem busca.
   const mostrarPosicao = filtroEstado === 'lista_espera' && Boolean(filtroEvento) && !busca
 
-  // Filtros e paginação vivem na URL — o servidor só envia 25 linhas.
+  const getCompareceu = (inscricao) => {
+    if (inscricao.id in localCompareceu) return localCompareceu[inscricao.id]
+    return !!inscricao.compareceu
+  }
+
+  const getPresenca = (inscricao) => {
+    if (inscricao.id in localPresenca) return localPresenca[inscricao.id]
+    return inscricao.presenca_estado || 'pendente'
+  }
+
+  const inscricaoSel = inscricoes.find((i) => i.id === comprovativoId)
+  const eventoSel = eventos.find((e) => e.id === inscricaoSel?.evento_id)
+  const certInscricao = certificado ? inscricoes.find((i) => i.id === certificado.id) : null
+  const certCompareceu = certInscricao ? getCompareceu(certInscricao) : false
+  const certEvento = eventos.find((e) => e.id === certInscricao?.evento_id)
+
+  // Filtros e página vivem na URL.
   function navegar(next = {}) {
-    // A seleção é da página visível: sem isto, ids de outra página ficavam
-    // marcados sem aparecer na tabela.
     setSelecionadas(new Set())
     const params = new URLSearchParams()
     const q = next.q !== undefined ? next.q : termo
@@ -109,34 +129,6 @@ export default function InscritosListPage({
     const qs = params.toString()
     router.push(`/${lang}/admin/inscritos${qs ? `?${qs}` : ''}`)
   }
-
-  // Estado local optimístico: sobrepõe o valor da prop inscricoes[i].compareceu
-  const [localCompareceu, setLocalCompareceu] = useState({})
-
-  // Valor "real" de compareceu: local override se existir, senão a prop original
-  const getCompareceu = (inscricao) => {
-    if (inscricao.id in localCompareceu) return localCompareceu[inscricao.id]
-    return !!inscricao.compareceu
-  }
-
-  // Mesmo padrão para o RSVP: o select responde antes do servidor confirmar.
-  const [localPresenca, setLocalPresenca] = useState({})
-  const [presencaLoadingId, setPresencaLoadingId] = useState(null)
-
-  const getPresenca = (inscricao) => {
-    if (inscricao.id in localPresenca) return localPresenca[inscricao.id]
-    return inscricao.presenca_estado || 'pendente'
-  }
-
-  const inscricaoSel = inscricoes.find((i) => i.id === comprovativoId)
-  const eventoSel = eventos.find((e) => e.id === inscricaoSel?.evento_id)
-  const eventoFiltro = eventos.find((e) => e.id === filtroEvento)
-
-  const certInscricao = certificado
-    ? inscricoes.find((i) => i.id === certificado.id)
-    : null
-  const certCompareceu = certInscricao ? getCompareceu(certInscricao) : false
-  const certEvento = eventos.find((e) => e.id === certInscricao?.evento_id)
 
   async function abrirCertificado(id) {
     setErro(null)
@@ -166,14 +158,14 @@ export default function InscritosListPage({
 
   async function enviarPedidoConfirmacao() {
     if (!filtroEvento) return
-    const total = resumo?.confirmadas ?? 0
-    if (total === 0) {
+    const totalConfirmadas = resumo?.confirmadas ?? 0
+    if (totalConfirmadas === 0) {
       setErro('Não há inscrições confirmadas neste evento.')
       return
     }
 
     const confirmar = window.confirm(
-      `Enviar o pedido de confirmação de presença a ${total} ${total === 1 ? 'inscrito' : 'inscritos'}?`
+      `Enviar o pedido de confirmação de presença a ${totalConfirmadas} ${totalConfirmadas === 1 ? 'inscrito' : 'inscritos'}?`
     )
     if (!confirmar) return
 
@@ -196,8 +188,7 @@ export default function InscritosListPage({
 
   const confirmadasNaPagina = inscricoes.filter((i) => i.status === 'confirmada')
   const todasSelecionadas =
-    confirmadasNaPagina.length > 0 &&
-    confirmadasNaPagina.every((i) => selecionadas.has(i.id))
+    confirmadasNaPagina.length > 0 && confirmadasNaPagina.every((i) => selecionadas.has(i.id))
 
   function alternarSelecionada(id, checked) {
     setSelecionadas((prev) => {
@@ -252,8 +243,8 @@ export default function InscritosListPage({
   }
 
   /**
-   * Marca a resposta do inscrito no painel. «Não vai» passa pelo cancelamento
-   * na RPC e liberta a vaga, por isso pede confirmação antes de enviar.
+   * Marca a resposta do inscrito. «Não vai» passa pelo cancelamento na RPC e
+   * liberta a vaga, por isso pede confirmação antes de enviar.
    */
   async function alterarPresenca(inscricao, novoEstado) {
     const anterior = getPresenca(inscricao)
@@ -289,19 +280,14 @@ export default function InscritosListPage({
   function onToggleCompareceu(id, novoValor) {
     setErro(null)
     setLoadingId(id)
-
-    // Optimistic update: atualiza local instantaneamente
     setLocalCompareceu((prev) => ({ ...prev, [id]: novoValor }))
 
-    // Server action em background
     marcarCompareceu(id, novoValor)
       .then((result) => {
         if (!result.success) {
-          // Reverte optimistic update em caso de erro
           setLocalCompareceu((prev) => ({ ...prev, [id]: !novoValor }))
           setErro(result.error || 'Erro ao atualizar participação.')
         } else {
-          // Refresh para sincronizar props
           router.refresh()
         }
       })
@@ -314,576 +300,353 @@ export default function InscritosListPage({
       })
   }
 
+  // Separadores: o número só aparece quando há resumo do evento escolhido.
+  const eventoFiltro = eventos.find((e) => e.id === filtroEvento)
+  const temResumo = Boolean(filtroEvento && resumo)
+  const tabs = [
+    { value: '', label: 'Todas', count: total },
+    { value: 'confirmada', label: 'Confirmadas', count: temResumo ? resumo.confirmadas : null },
+    { value: 'lista_espera', label: 'Lista de espera', count: temResumo ? resumo.lista_espera : null },
+    { value: 'cancelada', label: 'Canceladas', count: temResumo ? resumo.canceladas : null },
+  ]
+
+  // Barra de presenças sobre a lotação do evento.
+  const capacidade = Number(eventoFiltro?.capacity || 0)
+  const confirmou = resumo?.presencas_confirmadas ?? 0
+  const naoVai = resumo?.presencas_nao_vai ?? 0
+  const pendentes = Math.max(0, (resumo?.confirmadas ?? 0) - confirmou - naoVai)
+  const base = capacidade > 0 ? capacidade : (resumo?.confirmadas ?? 0) + pendentes + naoVai
+  const livres = Math.max(0, base - (resumo?.confirmadas ?? 0))
+  const pct = (n) => (base > 0 ? `${Math.round((n / base) * 100)}%` : '0%')
+
+  const eventoTitulo = eventoFiltro?.title
+
   return (
     <div className="admin-inscritos">
-      <div className="admin-page-header">
-        <h1 className="admin-page-title">Inscritos</h1>
-        <p className="admin-page-subtitle">
-          {total} {total === 1 ? 'inscrição registada' : 'inscrições registadas'}
-        </p>
+      <div className="admin-page-header has-action">
+        <div>
+          <span className="admin-page-kicker">Pessoas</span>
+          <h1 className="admin-page-title">Inscritos</h1>
+          <p className="admin-page-subtitle">
+            {total} {total === 1 ? 'inscrição registada' : 'inscrições registadas'}
+          </p>
+          <p className="admin-page-facts">
+            <b>{total}</b> no total
+            {temResumo ? (
+              <>
+                {' '}· {resumo.confirmadas} confirmadas · {resumo.lista_espera} em lista de espera ·{' '}
+                {resumo.canceladas} canceladas
+              </>
+            ) : null}
+          </p>
+        </div>
+        <div className="admin-page-actions">
+          <a
+            className="admin-btn admin-btn-secondary"
+            href={`/api/admin/inscricoes/export?${new URLSearchParams({
+              ...(termo ? { q: termo } : {}),
+              ...(filtroEvento ? { evento: filtroEvento } : {}),
+            }).toString()}`}
+          >
+            Exportar CSV
+          </a>
+          <button
+            type="button"
+            className="admin-btn admin-btn-primary"
+            disabled={!filtroEvento || enviando || (resumo?.confirmadas ?? 0) === 0}
+            title={
+              filtroEvento
+                ? 'Enviar o pedido de confirmação de presença aos inscritos confirmados'
+                : 'Escolha primeiro um evento'
+            }
+            onClick={enviarPedidoConfirmacao}
+          >
+            {enviando ? 'A enviar…' : 'Pedir confirmação'}
+          </button>
+        </div>
       </div>
 
-      {/* Filtros */}
-      <div
-        className="admin-list-filters"
-        style={{
-          display: 'flex',
-          gap: 12,
-          marginBottom: 20,
-          flexWrap: 'wrap',
-          alignItems: 'center',
-        }}
-      >
-        <select
-          value={filtroEvento}
-          onChange={(e) => navegar({ evento: e.target.value, page: 1 })}
-          className="admin-input"
-          style={{ maxWidth: 300 }}
+      {erro && <div className="admin-error-message" style={{ display: 'block', marginBottom: 16 }}>{erro}</div>}
+      {aviso && <div className="admin-success-message" style={{ display: 'block', marginBottom: 16 }}>{aviso}</div>}
+
+      <Sheet>
+        <SheetHead
+          title="Inscrições"
+          subtitle={eventoTitulo || 'Todos os eventos'}
         >
-          <option value="">Todos os eventos</option>
-          {eventos.map((ev) => {
-            const emEspera = esperaPorEvento[ev.id] || 0
-            return (
-              <option key={ev.id} value={ev.id}>
-                {ev.title}
-                {emEspera > 0 ? ` — ${emEspera} em espera` : ''}
-              </option>
-            )
-          })}
-        </select>
-        <select
-          value={filtroEstado}
-          onChange={(e) => navegar({ estado: e.target.value, page: 1 })}
-          className="admin-input"
-          style={{ maxWidth: 220 }}
-          aria-label="Filtrar por estado"
-        >
-          <option value="">Todos os estados</option>
-          <option value="confirmada">Confirmadas</option>
-          <option value="lista_espera">Lista de espera</option>
-          <option value="cancelada">Canceladas</option>
-        </select>
-        <form
-          onSubmit={(e) => { e.preventDefault(); navegar({ q: termo, page: 1 }) }}
-          style={{ display: 'flex', gap: 8 }}
-        >
-          <input
-            type="search"
-            placeholder="Buscar por nome ou email"
+          <SheetSearch
             value={termo}
-            onChange={(e) => setTermo(e.target.value)}
-            className="admin-input"
-            style={{ maxWidth: 300 }}
+            onChange={setTermo}
+            onEnter={() => navegar({ q: termo, page: 1 })}
+            placeholder="Nome, email ou evento"
+            label="Pesquisar inscrições"
           />
-          <button type="submit" className="admin-btn admin-btn-secondary">Filtrar</button>
-        </form>
-        <a
-          className="admin-btn admin-btn-secondary"
-          href={`/api/admin/inscricoes/export?${new URLSearchParams({
-            ...(termo ? { q: termo } : {}),
-            ...(filtroEvento ? { evento: filtroEvento } : {}),
-          }).toString()}`}
-        >
-          Exportar CSV
-        </a>
-        <button
-          type="button"
-          className="admin-btn admin-btn-secondary"
-          disabled={
-            !filtroEvento ||
-            filtroEstado === 'lista_espera' ||
-            (resumo?.lista_espera ?? 0) === 0
-          }
-          title={
-            !filtroEvento
-              ? 'Escolha primeiro um evento'
-              : (resumo?.lista_espera ?? 0) === 0
-                ? 'Este evento não tem ninguém em lista de espera'
-                : filtroEstado === 'lista_espera'
-                  ? 'Já está a ver a lista de espera'
-                  : 'Ordenar este evento por ordem de chegada à lista de espera'
-          }
-          onClick={() => navegar({ estado: 'lista_espera', page: 1 })}
-        >
-          {filtroEstado === 'lista_espera'
-            ? 'A ver lista de espera'
-            : `Ver lista de espera${filtroEvento && resumo ? ` (${resumo.lista_espera})` : ''}`}
-        </button>
-        <button
-          type="button"
-          className="admin-btn admin-btn-primary"
-          disabled={!filtroEvento || enviando || (resumo?.confirmadas ?? 0) === 0}
-          title={
-            filtroEvento
-              ? 'Enviar o pedido de confirmação de presença aos inscritos confirmados'
-              : 'Escolha primeiro um evento'
-          }
-          onClick={enviarPedidoConfirmacao}
-        >
-          {enviando ? 'A enviar…' : 'Pedir confirmação de presença'}
-        </button>
-        <button
-          type="button"
-          className="admin-btn admin-btn-primary"
-          disabled={selecionadas.size === 0 || enviandoSelecionadas}
-          title={
-            selecionadas.size > 0
-              ? 'Enviar o pedido de confirmação só às inscrições selecionadas'
-              : 'Selecione primeiro os inscritos na tabela'
-          }
-          onClick={enviarAosSelecionados}
-        >
-          {enviandoSelecionadas
-            ? 'A enviar…'
-            : `Pedir confirmação aos selecionados (${selecionadas.size})`}
-        </button>
-      </div>
+        </SheetHead>
 
-      {erro && (
-        <div
-          className="admin-error-message"
-          style={{ display: 'block', marginBottom: 16 }}
-        >
-          {erro}
-        </div>
-      )}
+        <SheetTabs
+          label="Filtrar inscrições por estado"
+          items={tabs}
+          value={filtroEstado}
+          onChange={(value) => navegar({ estado: value, page: 1 })}
+        />
 
-      {aviso && (
-        <div
-          className="admin-success-message"
-          style={{ display: 'block', marginBottom: 16 }}
-        >
-          {aviso}
-        </div>
-      )}
-
-      {/* Resumo do evento escolhido: o botão acima só faz sentido com estes
-          números à vista (quem recebe, quem está à espera, vagas livres). */}
-      {filtroEvento && resumo && (
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 8,
-            marginBottom: 16,
-            fontSize: 13,
-            color: 'var(--admin-text-muted)',
-          }}
-        >
-          <span>{resumo.confirmadas} inscrições confirmadas</span>
-          <span aria-hidden="true">·</span>
-          <span>{resumo.lista_espera} em lista de espera</span>
-          <span aria-hidden="true">·</span>
-          <span>{resumo.canceladas} canceladas</span>
-          {typeof eventoFiltro?.capacity === 'number' && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>
-                {Math.max(0, eventoFiltro.capacity - resumo.confirmadas)} lugares livres
-              </span>
-            </>
-          )}
-          {resumo.rsvp_enviados > 0 && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{resumo.rsvp_enviados} já receberam o pedido</span>
-            </>
-          )}
-          {/* As respostas aparecem assim que existam — o admin também pode
-              marcá-las à mão, sem ter enviado o pedido por email. */}
-          {(resumo.rsvp_enviados > 0 ||
-            resumo.presencas_confirmadas + resumo.presencas_nao_vai > 0) && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{resumo.presencas_confirmadas} confirmaram presença</span>
-              <span aria-hidden="true">·</span>
-              <span>{resumo.presencas_nao_vai} não vão</span>
-            </>
-          )}
-        </div>
-      )}
-
-      {filtroEstado === 'lista_espera' && !filtroEvento && (
-        <p style={{ marginBottom: 16, fontSize: 13, color: '#6b7280' }}>
-          Escolha um evento para ver a posição de cada pessoa na fila.
-        </p>
-      )}
-
-      {/* Tabela */}
-      <div className="admin-table-wrapper admin-desktop-only">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th style={{ width: 36 }}>
-                <input
-                  type="checkbox"
-                  checked={todasSelecionadas}
-                  disabled={confirmadasNaPagina.length === 0}
-                  onChange={(e) => alternarTodasSelecionadas(e.target.checked)}
-                  aria-label="Selecionar todos os confirmados desta página"
-                  title="Selecionar todos os confirmados desta página"
-                  style={{ cursor: 'pointer' }}
-                />
-              </th>
-              <th>Nome</th>
-              <th>Email</th>
-              <th>Evento</th>
-              <th>Data inscrição</th>
-              <th>Compareceu</th>
-              <th>Presença</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {inscricoes.length === 0 && (
-              <tr>
-                <td colSpan={8} style={{ textAlign: 'center', padding: 32, color: '#888' }}>
-                  Nenhuma inscrição encontrada.
-                </td>
-              </tr>
+        {temResumo && (
+          <div className="admin-ins-presencas">
+            <div className="admin-ins-presencas-top">
+              <span><b>{confirmou}</b> confirmaram</span>
+              <span className="sep">·</span>
+              <span>{pendentes} pendentes</span>
+              <span className="sep">·</span>
+              <span>{naoVai} não vão</span>
+              {capacidade > 0 && (
+                <>
+                  <span className="sep">·</span>
+                  <span>{livres} lugares livres</span>
+                  <span className="admin-ins-presencas-livres">
+                    {resumo.confirmadas} / {capacidade} lugares
+                  </span>
+                </>
+              )}
+            </div>
+            {base > 0 && (
+              <div
+                className="admin-ins-presencas-bar"
+                role="img"
+                aria-label={`De ${base} lugares: ${confirmou} confirmaram, ${pendentes} pendentes, ${naoVai} não vão`}
+              >
+                <span className="is-conf" style={{ width: pct(confirmou) }} />
+                <span className="is-pend" style={{ width: pct(pendentes) }} />
+                <span className="is-nao" style={{ width: pct(naoVai) }} />
+              </div>
             )}
-            {inscricoes.map((i, index) => {
-              const compareceu = getCompareceu(i)
-              const isPending = loadingId === i.id
-              const posicao = (page - 1) * pageSize + index + 1
+          </div>
+        )}
 
-              return (
-                <tr key={i.id}>
-                  <td style={{ textAlign: 'center' }}>
-                    {i.status === 'confirmada' ? (
-                      <input
-                        type="checkbox"
-                        checked={selecionadas.has(i.id)}
-                        onChange={(e) => alternarSelecionada(i.id, e.target.checked)}
-                        aria-label={`Selecionar ${i.nome} para o pedido de confirmação`}
-                        style={{ cursor: 'pointer' }}
-                      />
-                    ) : (
-                      <span
-                        title="Só as inscrições confirmadas podem receber o pedido"
-                        style={{ color: '#9ca3af' }}
-                      >
-                        —
-                      </span>
-                    )}
-                  </td>
-                  <td>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      {mostrarPosicao && (
-                        <span style={BADGE_POSICAO} title={`Posição ${posicao} na lista de espera`}>
-                          {posicao}º
-                        </span>
-                      )}
-                      {i.nome}
-                      {i.status === 'lista_espera' && (
-                        <span style={BADGE_ESPERA} title="À espera de uma vaga">
-                          Lista de espera
-                        </span>
-                      )}
-                      {i.status === 'cancelada' && (
-                        <span
-                          title="Inscrição cancelada"
-                          style={{
-                            display: 'inline-block',
-                            padding: '1px 8px',
-                            borderRadius: 10,
-                            background: '#f3f4f6',
-                            color: '#4b5563',
-                            border: '1px solid #d1d5db',
-                            fontSize: 11,
-                            fontWeight: 700,
-                            lineHeight: '16px',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          Cancelada
-                        </span>
-                      )}
-                      {i.menor_consentimento && (
-                        <span
-                          title="Inscrição de menor de 18 anos com consentimento do responsável legal"
-                          style={{
-                            display: 'inline-block',
-                            padding: '1px 8px',
-                            borderRadius: 10,
-                            background: '#fff3cd',
-                            color: '#856404',
-                            border: '1px solid #ffc107',
-                            fontSize: 11,
-                            fontWeight: 700,
-                            lineHeight: '16px',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          Menor
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td>{i.email}</td>
-                  <td>{i.evento?.title || i.evento_slug || '—'}</td>
-                  <td>
-                    {i.created_at
-                      ? new Date(i.created_at).toLocaleDateString('pt-PT')
-                      : '—'}
-                  </td>
-                  <td>
-                    <div style={{ display: 'inline-flex', gap: 4 }}>
-                      {/* Pill: Não */}
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => onToggleCompareceu(i.id, false)}
-                        style={{
-                          padding: '4px 14px',
-                          borderRadius: 6,
-                          border: '1px solid #f5c6cb',
-                          background: !compareceu ? '#f8d7da' : 'transparent',
-                          color: !compareceu ? '#721c24' : '#888',
-                          fontWeight: !compareceu ? 700 : 400,
-                          fontSize: 13,
-                          cursor: isPending ? 'not-allowed' : 'pointer',
-                          opacity: isPending ? 0.6 : 1,
-                          transition: 'all 0.15s ease',
-                        }}
-                      >
-                        Não
-                      </button>
-                      {/* Pill: Sim */}
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => onToggleCompareceu(i.id, true)}
-                        style={{
-                          padding: '4px 14px',
-                          borderRadius: 6,
-                          border: '1px solid #c3e6cb',
-                          background: compareceu ? '#d4edda' : 'transparent',
-                          color: compareceu ? '#155724' : '#888',
-                          fontWeight: compareceu ? 700 : 400,
-                          fontSize: 13,
-                          cursor: isPending ? 'not-allowed' : 'pointer',
-                          opacity: isPending ? 0.6 : 1,
-                          transition: 'all 0.15s ease',
-                        }}
-                      >
-                        Sim
-                      </button>
-                    </div>
-                  </td>
-                  <td>
-                    {i.status === 'confirmada' ? (
-                      <select
-                        className="admin-input"
-                        style={{ fontSize: 13, padding: '4px 8px', maxWidth: 130 }}
-                        value={getPresenca(i)}
-                        disabled={presencaLoadingId === i.id}
-                        aria-label={`Presença de ${i.nome}`}
-                        title="Resposta ao pedido de confirmação (separado de compareceu)"
-                        onChange={(e) => alterarPresenca(i, e.target.value)}
-                      >
-                        <option value="pendente">Pendente</option>
-                        <option value="confirmou">Confirmou</option>
-                        <option value="nao_vai">Não vai</option>
-                      </select>
-                    ) : (
-                      <span
-                        style={{ color: 'var(--admin-text-muted, #9ca3af)' }}
-                        title={
-                          i.status === 'lista_espera'
-                            ? 'Na lista de espera — ainda sem vaga para confirmar'
-                            : 'Inscrição cancelada'
-                        }
-                      >
-                        —
-                      </span>
-                    )}
-                  </td>
-                  <td>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button
-                        type="button"
-                        className="admin-btn admin-btn-secondary"
-                        style={{ fontSize: 13, padding: '4px 10px' }}
-                        onClick={() => setComprovativoId(i.id)}
-                      >
-                        Ver comprovativo
-                      </button>
-                      <button
-                        type="button"
-                        className="admin-btn admin-btn-primary"
-                        style={{
-                          fontSize: 13,
-                          padding: '4px 10px',
-                          opacity: compareceu ? 1 : 0.4,
-                        }}
-                        disabled={!compareceu}
-                        title={
-                          compareceu
-                            ? ''
-                            : 'Selecione "Sim" primeiro'
-                        }
-                        onClick={() => compareceu && abrirCertificado(i.id)}
-                      >
-                        {certificadoLoading === i.id ? 'A emitir…' : 'Gerar certificado'}
-                      </button>
-                      <button
-                        type="button"
-                        className="admin-btn admin-btn-secondary"
-                        style={{ fontSize: 13, padding: '4px 10px', color: '#b91c1c' }}
-                        disabled={cancelandoId === i.id || i.status === 'cancelada'}
-                        onClick={() => cancelarInscricao(i.id)}
-                      >
-                        {cancelandoId === i.id ? 'A cancelar…' : 'Cancelar'}
-                      </button>
-                    </div>
-                  </td>
+        <SheetBar count={`${inscricoes.length} de ${total}`}>
+          <label className="admin-sheet-sort">Evento
+            <select
+              value={filtroEvento}
+              onChange={(e) => navegar({ evento: e.target.value, page: 1 })}
+              aria-label="Filtrar por evento"
+            >
+              <option value="">Todos os eventos</option>
+              {eventos.map((ev) => {
+                const emEspera = esperaPorEvento[ev.id] || 0
+                return (
+                  <option key={ev.id} value={ev.id}>
+                    {ev.title}
+                    {emEspera > 0 ? ` — ${emEspera} em espera` : ''}
+                  </option>
+                )
+              })}
+            </select>
+          </label>
+        </SheetBar>
+
+        {inscricoes.length === 0 ? (
+          <SheetEmpty>
+            {filtroEstado === 'lista_espera' && !filtroEvento
+              ? 'Escolha um evento para ver a posição de cada pessoa na fila.'
+              : 'Nenhuma inscrição encontrada com estes filtros.'}
+          </SheetEmpty>
+        ) : (
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': '34px 2.5fr 1.7fr 1fr 1fr 54px' }}>
+              <thead>
+                <tr>
+                  <th>
+                    <input
+                      type="checkbox"
+                      checked={todasSelecionadas}
+                      disabled={confirmadasNaPagina.length === 0}
+                      onChange={(e) => alternarTodasSelecionadas(e.target.checked)}
+                      aria-label="Selecionar todas as confirmadas desta página"
+                      title="Selecionar todas as confirmadas desta página"
+                    />
+                  </th>
+                  <th>Inscrito</th>
+                  <th>Evento</th>
+                  <th>Presença</th>
+                  <th>Compareceu</th>
+                  <th>Ações</th>
                 </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+              <tbody>
+                {inscricoes.map((i, index) => {
+                  const compareceu = getCompareceu(i)
+                  const isPending = loadingId === i.id
+                  const posicao = (page - 1) * pageSize + index + 1
+                  const badge = estadoBadge(i.status)
+                  const marcada = selecionadas.has(i.id)
+                  const presenca = getPresenca(i)
 
-      {inscricoes.length === 0 && (
-        <p className="admin-table-empty admin-mobile-only">Nenhuma inscrição encontrada.</p>
-      )}
+                  return (
+                    <tr key={i.id} className={marcada ? 'admin-dt-row-selected' : ''}>
+                      <td className="admin-ins-check" data-label="Selecionar">
+                        {i.status === 'confirmada' ? (
+                          <input
+                            type="checkbox"
+                            checked={marcada}
+                            onChange={(e) => alternarSelecionada(i.id, e.target.checked)}
+                            aria-label={`Selecionar ${i.nome} para o pedido de confirmação`}
+                          />
+                        ) : null}
+                      </td>
 
-      {/* Telemóvel: ficha por inscrito — nome, evento e presença primeiro;
-          certificado e cancelamento atrás do menu «…». */}
-      {inscricoes.length > 0 && (
-        <MobileCards label="Lista de inscritos">
-          {inscricoes.map((i, index) => {
-            const compareceu = getCompareceu(i)
-            const isPending = loadingId === i.id
-            const posicao = (page - 1) * pageSize + index + 1
-
-            return (
-              <MobileCard key={i.id}>
-                <MobileCardHead
-                  title={mostrarPosicao ? `${posicao}º ${i.nome}` : i.nome}
-                  meta={i.email}
-                  status={
-                    <>
-                      {i.status === 'lista_espera' && (
-                        <span style={BADGE_ESPERA} title="À espera de uma vaga">
-                          Lista de espera
+                      <td className="admin-dt-main">
+                        <span className="admin-dt-title">
+                          {mostrarPosicao ? `${posicao}º ` : ''}
+                          {i.nome}
+                          {(badge || i.menor_consentimento) && (
+                            <span className="admin-ins-chips">
+                              {badge && (
+                                <span className={`admin-ins-chip admin-ins-chip-${badge.tom}`}>{badge.label}</span>
+                              )}
+                              {i.menor_consentimento && (
+                                <span className="admin-ins-chip admin-ins-chip-menor">Menor</span>
+                              )}
+                            </span>
+                          )}
                         </span>
-                      )}
-                      {i.status === 'cancelada' && (
-                        <span className="admin-badge admin-badge-archived">Cancelada</span>
-                      )}
-                      {i.menor_consentimento && (
-                        <span className="admin-badge admin-badge-warning">Menor</span>
-                      )}
-                    </>
-                  }
-                />
+                        <span className="admin-dt-meta">{i.email}</span>
+                      </td>
 
-                <MobileStats
-                  items={[
-                    { label: 'Evento', value: i.evento?.title || i.evento_slug || '—' },
-                    {
-                      label: 'Inscrição',
-                      value: i.created_at
-                        ? new Date(i.created_at).toLocaleDateString('pt-PT')
-                        : '—',
-                    },
-                    {
-                      label: 'Presença',
-                      value:
-                        i.status === 'confirmada'
-                          ? PRESENCA_LABEL[getPresenca(i)] || 'Pendente'
-                          : '—',
-                    },
-                  ]}
-                />
+                      <td className="admin-dt-cell" data-label="Evento">
+                        {i.evento?.title || i.evento_slug || '—'}
+                        <span className="admin-dt-meta">Inscrito a {formatDate(i.created_at)}</span>
+                      </td>
 
-                <div style={{ display: 'flex', gap: 6, marginTop: 11 }}>
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => onToggleCompareceu(i.id, false)}
-                    className={`admin-mbtn${!compareceu ? ' admin-mbtn-primary' : ''}`}
-                  >
-                    Não veio
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => onToggleCompareceu(i.id, true)}
-                    className={`admin-mbtn${compareceu ? ' admin-mbtn-primary' : ''}`}
-                  >
-                    Compareceu
-                  </button>
-                </div>
+                      <td className="admin-dt-cell" data-label="Presença">
+                        {i.status === 'confirmada' ? (
+                          <StatusDot tone={PRESENCA_TONE[presenca] || 'draft'}>
+                            {PRESENCA_LABEL[presenca] || 'Pendente'}
+                          </StatusDot>
+                        ) : (
+                          <span className="admin-dt-muted">—</span>
+                        )}
+                      </td>
 
-                {i.status === 'confirmada' && (
-                  <div style={{ marginTop: 8 }}>
-                    <label
-                      htmlFor={`presenca-${i.id}`}
-                      style={{ display: 'block', fontSize: 12, color: '#6b7280', marginBottom: 4 }}
-                    >
-                      Presença
-                    </label>
-                    <select
-                      id={`presenca-${i.id}`}
-                      className="admin-input"
-                      style={{ width: '100%', fontSize: 13, padding: '6px 8px' }}
-                      value={getPresenca(i)}
-                      disabled={presencaLoadingId === i.id}
-                      onChange={(e) => alterarPresenca(i, e.target.value)}
-                    >
-                      <option value="pendente">Pendente</option>
-                      <option value="confirmou">Confirmou</option>
-                      <option value="nao_vai">Não vai</option>
-                    </select>
-                  </div>
-                )}
+                      <td className="admin-dt-cell" data-label="Compareceu">
+                        {i.status === 'confirmada' ? (
+                          <div className="admin-ins-seg" role="group" aria-label={`Compareceu ${i.nome}`}>
+                            <button
+                              type="button"
+                              className={compareceu ? 'is-on' : ''}
+                              aria-pressed={compareceu}
+                              disabled={isPending}
+                              onClick={() => onToggleCompareceu(i.id, true)}
+                            >
+                              Sim
+                            </button>
+                            <button
+                              type="button"
+                              className={!compareceu ? 'is-on' : ''}
+                              aria-pressed={!compareceu}
+                              disabled={isPending}
+                              onClick={() => onToggleCompareceu(i.id, false)}
+                            >
+                              Não
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="admin-dt-muted">
+                            {i.status === 'lista_espera' ? 'Sem vaga' : 'Cancelada'}
+                          </span>
+                        )}
+                      </td>
 
-                <div className="admin-mcard-actions">
-                  {i.status === 'confirmada' && (
-                    <label className="admin-mbtn">
-                      <input
-                        type="checkbox"
-                        checked={selecionadas.has(i.id)}
-                        onChange={(e) => alternarSelecionada(i.id, e.target.checked)}
-                      />
-                      Incluir no envio
-                    </label>
-                  )}
-                  <button
-                    type="button"
-                    className="admin-mbtn admin-mbtn-primary"
-                    onClick={() => setComprovativoId(i.id)}
-                  >
-                    Ver comprovativo
-                  </button>
-                  <MobileMenu>
-                    <button
-                      type="button"
-                      disabled={!compareceu || certificadoLoading === i.id}
-                      onClick={() => compareceu && abrirCertificado(i.id)}
-                    >
-                      {certificadoLoading === i.id ? 'A emitir…' : 'Gerar certificado'}
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-mmenu-danger"
-                      disabled={cancelandoId === i.id || i.status === 'cancelada'}
-                      onClick={() => cancelarInscricao(i.id)}
-                    >
-                      {cancelandoId === i.id ? 'A cancelar…' : 'Cancelar inscrição'}
-                    </button>
-                  </MobileMenu>
-                </div>
-              </MobileCard>
-            )
-          })}
-        </MobileCards>
-      )}
+                      <td className="admin-dt-actions">
+                        <button
+                          type="button"
+                          className="admin-act admin-act-primary"
+                          onClick={() => setComprovativoId(i.id)}
+                        >
+                          <Ticket />
+                          Comprovativo
+                        </button>
+                        <RowMenu>
+                          {i.status === 'confirmada' && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={presencaLoadingId === i.id || presenca === 'confirmou'}
+                                onClick={() => alterarPresenca(i, 'confirmou')}
+                              >
+                                <FileCheck2 />
+                                Presença: confirmou
+                              </button>
+                              <button
+                                type="button"
+                                disabled={presencaLoadingId === i.id || presenca === 'pendente'}
+                                onClick={() => alterarPresenca(i, 'pendente')}
+                              >
+                                <Mail />
+                                Presença: pendente
+                              </button>
+                              <button
+                                type="button"
+                                disabled={presencaLoadingId === i.id || presenca === 'nao_vai'}
+                                onClick={() => alterarPresenca(i, 'nao_vai')}
+                              >
+                                <X />
+                                Presença: não vai
+                              </button>
+                              <button
+                                type="button"
+                                disabled={!compareceu || certificadoLoading === i.id}
+                                onClick={() => abrirCertificado(i.id)}
+                                title={compareceu ? '' : 'Marque «Sim» em Compareceu primeiro'}
+                              >
+                                <FileCheck2 />
+                                {certificadoLoading === i.id ? 'A emitir…' : 'Gerar certificado'}
+                              </button>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            className="is-danger"
+                            disabled={cancelandoId === i.id || i.status === 'cancelada'}
+                            onClick={() => cancelarInscricao(i.id)}
+                          >
+                            <X />
+                            {cancelandoId === i.id ? 'A cancelar…' : 'Cancelar inscrição'}
+                          </button>
+                        </RowMenu>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      {/* Modais */}
+        {selecionadas.size > 0 && (
+          <div className="admin-ins-bulk" role="status">
+            <span className="admin-ins-bulk-count">
+              <b>{selecionadas.size}</b> {selecionadas.size === 1 ? 'selecionada' : 'selecionadas'}
+            </span>
+            <div className="admin-ins-bulk-actions">
+              <button
+                type="button"
+                className="admin-btn admin-btn-primary"
+                disabled={enviandoSelecionadas}
+                onClick={enviarAosSelecionados}
+              >
+                {enviandoSelecionadas ? 'A enviar…' : 'Pedir confirmação'}
+              </button>
+              <button type="button" className="admin-btn" onClick={() => setSelecionadas(new Set())}>
+                Limpar
+              </button>
+            </div>
+          </div>
+        )}
+
+        <SheetFoot count={`${inicio}–${fim} de ${total}`}>
+          <AdminPagination page={page} totalPages={totalPages} onPageChange={(p) => navegar({ page: p })} />
+        </SheetFoot>
+      </Sheet>
+
       {comprovativoId && inscricaoSel && (
         <ComprovativoModal
           inscricao={inscricaoSel}
@@ -900,69 +663,6 @@ export default function InscritosListPage({
           onClose={() => setCertificado(null)}
         />
       )}
-
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          marginTop: 16,
-        }}
-      >
-        <span style={{ fontSize: 13, color: '#6b7280' }}>
-          {inicio}–{fim} de {total}
-        </span>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button
-            type="button"
-            className="admin-btn admin-btn-secondary"
-            disabled={page <= 1}
-            onClick={() => navegar({ page: page - 1 })}
-          >
-            Anterior
-          </button>
-          <button
-            type="button"
-            className="admin-btn admin-btn-secondary"
-            disabled={page >= totalPages}
-            onClick={() => navegar({ page: page + 1 })}
-          >
-            Próxima
-          </button>
-        </div>
-      </div>
-
-      <style>{`
-        .admin-inscritos .admin-table th,
-        .admin-inscritos .admin-table td {
-          padding: 10px 12px;
-          text-align: left;
-          border-bottom: 1px solid var(--admin-border, #e5e7eb);
-        }
-        .admin-inscritos .admin-table th {
-          font-weight: 600;
-          font-size: 13px;
-          color: #6b7280;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-        }
-        .admin-inscritos .admin-table td {
-          font-size: 14px;
-        }
-        .admin-inscritos .admin-input {
-          border: 1px solid var(--admin-border, #d1d5db);
-          border-radius: 6px;
-          padding: 8px 12px;
-          font-size: 14px;
-          background: var(--admin-input-bg, #fff);
-          color: var(--admin-text, #111);
-        }
-        .admin-inscritos .admin-btn:disabled {
-          opacity: 0.4;
-          cursor: not-allowed;
-        }
-      `}</style>
     </div>
   )
 }

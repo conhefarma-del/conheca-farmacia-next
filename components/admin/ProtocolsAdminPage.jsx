@@ -2,26 +2,37 @@
 
 import { useCallback, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Plus, Pencil, Trash2, Archive, ArchiveRestore, ListChecks } from 'lucide-react'
 import {
-  archiveProtocol, archiveProtocolCategory, createProtocolCategory, deleteProtocol,
+  archiveProtocol, archiveProtocolCategory, deleteProtocol,
   deleteProtocolCategory, getAllProtocolCategories, getAllClinicalProtocols, getProtocolDetail,
-  restoreProtocol, restoreProtocolCategory, updateProtocolCategory,
+  restoreProtocol, restoreProtocolCategory,
 } from '@/lib/actions/protocolos'
 import ProtocolCategoryForm from './ProtocolCategoryForm'
 import ProtocolForm from './ProtocolForm'
 import ProtocolContentForm from './ProtocolContentForm'
-import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetTabs,
+  SheetBar,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from '@/components/admin/AdminTable'
 
-function statusBadge(status) {
-  if (status === 'published') return <span className="admin-badge admin-badge-success">Publicado</span>
-  if (status === 'draft') return <span className="admin-badge admin-badge-warning">Rascunho</span>
-  return <span className="admin-badge">Arquivado</span>
+function estadoDe(status, isArchived) {
+  if (isArchived) return { tone: 'off', label: 'Arquivado' }
+  if (status === 'published') return { tone: 'ok', label: 'Publicado' }
+  return { tone: 'draft', label: 'Rascunho' }
 }
 
 export default function ProtocolsAdminPage({ lang, initialCategories, initialProtocols, currentUserRole }) {
   const router = useRouter()
   const [categories, setCategories] = useState(initialCategories)
   const [protocols, setProtocols] = useState(initialProtocols)
+  const [tab, setTab] = useState('protocolos')
   const [message, setMessage] = useState(null)
   const [error, setError] = useState(null)
 
@@ -87,219 +98,255 @@ export default function ProtocolsAdminPage({ lang, initialCategories, initialPro
   }
 
   const isSuper = currentUserRole === 'superadmin'
+  const ondeArquivar = tab === 'categorias' ? 'Categoria arquivada.' : 'Protocolo arquivado.'
+  const ondeRestaurar = tab === 'categorias' ? 'Categoria restaurada.' : 'Protocolo restaurado.'
+  const publicado = protocols.filter((p) => p.status === 'published' && !p.is_archived).length
 
   return (
     <div className="admin-protocols">
-      <div className="admin-page-header">
-        <h1>Protocolos Clínicos</h1>
-        <p className="admin-page-subtitle">Categorias, protocolos e conteúdo (passos, referências e quiz).</p>
+      <div className="admin-page-header has-action">
+        <div>
+          <span className="admin-page-kicker">Conteúdo</span>
+          <h1 className="admin-page-title">Protocolos Clínicos</h1>
+          <p className="admin-page-subtitle">Categorias, protocolos e conteúdo (passos, referências e quiz).</p>
+          <p className="admin-page-facts">
+            <b>{protocols.length}</b> protocolos · {publicado} publicados · {categories.length} categorias
+          </p>
+        </div>
+        <div className="admin-page-actions">
+          <button type="button" className="admin-btn" onClick={() => openCategoryForm(null)}>
+            <Plus size={16} />
+            Nova categoria
+          </button>
+          <button type="button" className="admin-btn admin-btn-primary" onClick={() => openProtocolForm(null)}>
+            <Plus size={16} />
+            Novo protocolo
+          </button>
+        </div>
       </div>
 
       {message && <div className="admin-message admin-success-message">{message}</div>}
       {error && <div className="admin-message admin-error-message">{error}</div>}
 
-      <div className="admin-card" style={{ marginBottom: 24 }}>
-        <div className="admin-card-header">
-          <h2>Categorias</h2>
-          <button className="admin-btn admin-btn-primary" onClick={() => openCategoryForm(null)}>Nova categoria</button>
-        </div>
-        <div className="admin-card-body">
-          {categories.length === 0 ? (
-            <p className="admin-table-empty">Sem categorias.</p>
-          ) : (
-            <div className="admin-table-wrapper admin-desktop-only">
-          <table className="admin-table">
-              <thead>
-                <tr><th>Nome</th><th>Slug</th><th>Cor</th><th>Estado</th><th>Protocolos</th><th>Ações</th></tr>
-              </thead>
-              <tbody>
-                {categories.map((c) => (
-                  <tr key={c.id} className={c.is_archived ? 'admin-table-row-archived' : ''}>
-                    <td>{c.name_pt} / {c.name_en}</td>
-                    <td>{c.slug}</td>
-                    <td><span style={{ display: 'inline-block', width: 18, height: 18, borderRadius: 4, background: c.color }} /></td>
-                    <td>{statusBadge(c.is_archived ? 'archived' : c.status)}</td>
-                    <td>{c.protocolCount}</td>
-                    <td>
-                      <div className="admin-table-actions">
-                        <button className="admin-btn admin-btn-sm" onClick={() => openCategoryForm(c)}>Editar</button>
-                        {!c.is_archived ? (
-                          <button className="admin-btn admin-btn-sm" onClick={() => run(() => archiveProtocolCategory(c.id), 'Categoria arquivada.')}>Arquivar</button>
-                        ) : (
-                          isSuper && (
-                            <button className="admin-btn admin-btn-sm" onClick={() => run(() => restoreProtocolCategory(c.id), 'Categoria restaurada.')}>Restaurar</button>
-                          )
-                        )}
-                        {isSuper && (
-                          <button className="admin-btn admin-btn-sm admin-btn-danger" onClick={() => {
-                            if (window.confirm('Eliminar categoria? (bloqueado se tiver protocolos)')) run(() => deleteProtocolCategory(c.id), 'Categoria eliminada.')
-                          }}>Eliminar</button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          )}
+      <Sheet>
+        <SheetHead
+          title="Protocolos"
+          subtitle="Cada protocolo tem passos, referências e quiz."
+        />
 
-          {categories.length > 0 && (
-            <MobileCards label="Lista de categorias">
-              {categories.map((c) => (
-                <MobileCard key={c.id}>
-                  <MobileCardHead
-                    title={`${c.name_pt} / ${c.name_en}`}
-                    meta={c.slug}
-                    status={statusBadge(c.is_archived ? 'archived' : c.status)}
-                  />
-                  <MobileStats
-                    items={[
-                      { label: 'Protocolos', value: c.protocolCount },
-                      {
-                        label: 'Cor',
-                        value: (
-                          <span
-                            style={{ display: 'inline-block', width: 16, height: 16, borderRadius: 4, background: c.color }}
-                          />
-                        ),
-                      },
-                    ]}
-                  />
-                  <div className="admin-mcard-actions">
-                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openCategoryForm(c)}>
-                      Editar
-                    </button>
-                    <MobileMenu>
-                      {!c.is_archived ? (
-                        <button type="button" onClick={() => run(() => archiveProtocolCategory(c.id), 'Categoria arquivada.')}>
-                          Arquivar
-                        </button>
-                      ) : (
-                        isSuper && (
-                          <button type="button" onClick={() => run(() => restoreProtocolCategory(c.id), 'Categoria restaurada.')}>
-                            Restaurar
-                          </button>
-                        )
-                      )}
-                      {isSuper && (
-                        <button
-                          type="button"
-                          className="admin-mmenu-danger"
-                          onClick={() => {
-                            if (window.confirm('Eliminar categoria? (bloqueado se tiver protocolos)')) run(() => deleteProtocolCategory(c.id), 'Categoria eliminada.')
-                          }}
-                        >
-                          Eliminar
-                        </button>
-                      )}
-                    </MobileMenu>
-                  </div>
-                </MobileCard>
-              ))}
-            </MobileCards>
-          )}
-        </div>
-      </div>
+        <SheetTabs
+          label="Escolher a tabela dos protocolos"
+          value={tab}
+          onChange={setTab}
+          items={[
+            { value: 'protocolos', label: 'Protocolos', count: protocols.length },
+            { value: 'categorias', label: 'Categorias', count: categories.length },
+          ]}
+        />
 
-      <div className="admin-card">
-        <div className="admin-card-header">
-          <h2>Protocolos</h2>
-          <button className="admin-btn admin-btn-primary" onClick={() => openProtocolForm(null)}>Novo protocolo</button>
-        </div>
-        <div className="admin-card-body">
-          {protocols.length === 0 ? (
-            <p className="admin-table-empty">Sem protocolos.</p>
-          ) : (
-            <div className="admin-table-wrapper admin-desktop-only">
-          <table className="admin-table">
-              <thead>
-                <tr><th>Título</th><th>Categoria</th><th>Estado</th><th>Passos</th><th>Ordem</th><th>Ações</th></tr>
-              </thead>
-              <tbody>
-                {protocols.map((p) => (
-                  <tr key={p.id} className={p.is_archived ? 'admin-table-row-archived' : ''}>
-                    <td>{p.title_pt} / {p.title_en}</td>
-                    <td>{p.categoryName}</td>
-                    <td>{statusBadge(p.is_archived ? 'archived' : p.status)}</td>
-                    <td>{p.stepCount}</td>
-                    <td>{p.sort_order}</td>
-                    <td>
-                      <div className="admin-table-actions">
-                        <button className="admin-btn admin-btn-sm" onClick={() => openProtocolForm(p)}>Editar</button>
-                        <button className="admin-btn admin-btn-sm" onClick={() => openContent(p)}>Gerir conteúdo</button>
-                        {!p.is_archived ? (
-                          <button className="admin-btn admin-btn-sm" onClick={() => run(() => archiveProtocol(p.id), 'Protocolo arquivado.')}>Arquivar</button>
-                        ) : (
-                          isSuper && (
-                            <button className="admin-btn admin-btn-sm" onClick={() => run(() => restoreProtocol(p.id), 'Protocolo restaurado.')}>Restaurar</button>
-                          )
-                        )}
-                        {isSuper && (
-                          <button className="admin-btn admin-btn-sm admin-btn-danger" onClick={() => {
-                            if (window.confirm('Eliminar protocolo? (elimina passos, referências e quiz)')) run(() => deleteProtocol(p.id), 'Protocolo eliminado.')
-                          }}>Eliminar</button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          )}
+        {/* ===== Protocolos ===== */}
+        {tab === 'protocolos' && (
+          <>
+            <SheetBar count={`${protocols.length} ${protocols.length === 1 ? 'protocolo' : 'protocolos'}`} />
+            {protocols.length === 0 ? (
+              <SheetEmpty>Sem protocolos.</SheetEmpty>
+            ) : (
+              <div className="admin-sheet-scroll">
+                <table className="admin-dt" style={{ '--dt-cols': '2.6fr 1fr .7fr .7fr 1fr 110px' }}>
+                  <thead>
+                    <tr>
+                      <th>Título</th>
+                      <th>Categoria</th>
+                      <th>Passos</th>
+                      <th>Ordem</th>
+                      <th>Estado</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {protocols.map((p) => {
+                      const estado = estadoDe(p.status, p.is_archived)
+                      return (
+                        <tr key={p.id}>
+                          <td className="admin-dt-main">
+                            <span className="admin-dt-title">{p.title_pt}</span>
+                            <span className="admin-dt-meta">{p.title_en}</span>
+                          </td>
+                          <td className="admin-dt-cell admin-dt-muted" data-label="Categoria">
+                            {p.categoryName || '—'}
+                          </td>
+                          <td className="admin-dt-cell admin-dt-num" data-label="Passos">
+                            {p.stepCount}
+                          </td>
+                          <td className="admin-dt-cell admin-dt-num" data-label="Ordem">
+                            {p.sort_order}
+                          </td>
+                          <td className="admin-dt-cell" data-label="Estado">
+                            <StatusDot tone={estado.tone}>{estado.label}</StatusDot>
+                          </td>
+                          <td className="admin-dt-actions">
+                            <button
+                              type="button"
+                              className="admin-act admin-act-primary"
+                              onClick={() => openProtocolForm(p)}
+                            >
+                              <Pencil />
+                              Editar
+                            </button>
+                            <RowMenu>
+                              <button type="button" onClick={() => openContent(p)}>
+                                <ListChecks />
+                                Gerir conteúdo
+                              </button>
+                              {!p.is_archived ? (
+                                <button
+                                  type="button"
+                                  onClick={() => run(() => archiveProtocol(p.id), ondeArquivar)}
+                                >
+                                  <Archive />
+                                  Arquivar
+                                </button>
+                              ) : (
+                                isSuper && (
+                                  <button
+                                    type="button"
+                                    onClick={() => run(() => restoreProtocol(p.id), ondeRestaurar)}
+                                  >
+                                    <ArchiveRestore />
+                                    Restaurar
+                                  </button>
+                                )
+                              )}
+                              {isSuper && (
+                                <button
+                                  type="button"
+                                  className="is-danger"
+                                  onClick={() => {
+                                    if (window.confirm('Eliminar protocolo? (elimina passos, referências e quiz)')) run(() => deleteProtocol(p.id), 'Protocolo eliminado.')
+                                  }}
+                                >
+                                  <Trash2 />
+                                  Eliminar
+                                </button>
+                              )}
+                            </RowMenu>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
 
-          {protocols.length > 0 && (
-            <MobileCards label="Lista de protocolos">
-              {protocols.map((p) => (
-                <MobileCard key={p.id}>
-                  <MobileCardHead
-                    title={`${p.title_pt} / ${p.title_en}`}
-                    meta={p.categoryName}
-                    status={statusBadge(p.is_archived ? 'archived' : p.status)}
-                  />
-                  <MobileStats
-                    items={[
-                      { label: 'Passos', value: p.stepCount },
-                      { label: 'Ordem', value: p.sort_order },
-                    ]}
-                  />
-                  <div className="admin-mcard-actions">
-                    <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => openProtocolForm(p)}>
-                      Editar
-                    </button>
-                    <MobileMenu>
-                      <button type="button" onClick={() => openContent(p)}>Gerir conteúdo</button>
-                      {!p.is_archived ? (
-                        <button type="button" onClick={() => run(() => archiveProtocol(p.id), 'Protocolo arquivado.')}>
-                          Arquivar
-                        </button>
-                      ) : (
-                        isSuper && (
-                          <button type="button" onClick={() => run(() => restoreProtocol(p.id), 'Protocolo restaurado.')}>
-                            Restaurar
-                          </button>
-                        )
-                      )}
-                      {isSuper && (
-                        <button
-                          type="button"
-                          className="admin-mmenu-danger"
-                          onClick={() => {
-                            if (window.confirm('Eliminar protocolo? (elimina passos, referências e quiz)')) run(() => deleteProtocol(p.id), 'Protocolo eliminado.')
-                          }}
-                        >
-                          Eliminar
-                        </button>
-                      )}
-                    </MobileMenu>
-                  </div>
-                </MobileCard>
-              ))}
-            </MobileCards>
-          )}
-        </div>
-      </div>
+        {/* ===== Categorias ===== */}
+        {tab === 'categorias' && (
+          <>
+            <SheetBar count={`${categories.length} ${categories.length === 1 ? 'categoria' : 'categorias'}`} />
+            {categories.length === 0 ? (
+              <SheetEmpty>Sem categorias.</SheetEmpty>
+            ) : (
+              <div className="admin-sheet-scroll">
+                <table className="admin-dt" style={{ '--dt-cols': '2.4fr .7fr .9fr 1fr 110px' }}>
+                  <thead>
+                    <tr>
+                      <th>Nome</th>
+                      <th>Cor</th>
+                      <th>Protocolos</th>
+                      <th>Estado</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {categories.map((c) => {
+                      const estado = estadoDe(c.status, c.is_archived)
+                      return (
+                        <tr key={c.id}>
+                          <td className="admin-dt-main">
+                            <span className="admin-dt-title">{c.name_pt}</span>
+                            <span className="admin-dt-meta">{c.slug} · {c.name_en}</span>
+                          </td>
+                          <td className="admin-dt-cell" data-label="Cor">
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                display: 'inline-block',
+                                width: 14,
+                                height: 14,
+                                borderRadius: 4,
+                                background: c.color,
+                              }}
+                            />
+                          </td>
+                          <td className="admin-dt-cell admin-dt-num" data-label="Protocolos">
+                            {c.protocolCount}
+                          </td>
+                          <td className="admin-dt-cell" data-label="Estado">
+                            <StatusDot tone={estado.tone}>{estado.label}</StatusDot>
+                          </td>
+                          <td className="admin-dt-actions">
+                            <button
+                              type="button"
+                              className="admin-act admin-act-primary"
+                              onClick={() => openCategoryForm(c)}
+                            >
+                              <Pencil />
+                              Editar
+                            </button>
+                            <RowMenu>
+                              {!c.is_archived ? (
+                                <button
+                                  type="button"
+                                  onClick={() => run(() => archiveProtocolCategory(c.id), ondeArquivar)}
+                                >
+                                  <Archive />
+                                  Arquivar
+                                </button>
+                              ) : (
+                                isSuper && (
+                                  <button
+                                    type="button"
+                                    onClick={() => run(() => restoreProtocolCategory(c.id), ondeRestaurar)}
+                                  >
+                                    <ArchiveRestore />
+                                    Restaurar
+                                  </button>
+                                )
+                              )}
+                              {isSuper && (
+                                <button
+                                  type="button"
+                                  className="is-danger"
+                                  onClick={() => {
+                                    if (window.confirm('Eliminar categoria? (bloqueado se tiver protocolos)')) run(() => deleteProtocolCategory(c.id), 'Categoria eliminada.')
+                                  }}
+                                >
+                                  <Trash2 />
+                                  Eliminar
+                                </button>
+                              )}
+                            </RowMenu>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
+
+        <SheetFoot
+          count={
+            tab === 'protocolos'
+              ? `${protocols.length} ${protocols.length === 1 ? 'protocolo' : 'protocolos'}`
+              : `${categories.length} ${categories.length === 1 ? 'categoria' : 'categorias'}`
+          }
+        />
+      </Sheet>
 
       {catPanelRendered && (
         <ProtocolCategoryForm

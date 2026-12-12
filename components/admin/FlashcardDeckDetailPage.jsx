@@ -7,7 +7,15 @@ import { Plus, Pencil, Trash2, Archive, ArchiveRestore } from 'lucide-react'
 import FlashcardDeckForm from '@/components/admin/FlashcardDeckForm'
 import { archiveFlashcard, deleteFlashcard } from '@/lib/actions/flashcards'
 import ConfirmModal from '@/components/admin/ConfirmModal'
-import { MobileCards, MobileCard, MobileCardHead, MobileMenu } from '@/components/admin/AdminMobileList'
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetBar,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from '@/components/admin/AdminTable'
 
 const TYPE_LABELS = {
   mecanismo: 'Mecanismo',
@@ -18,10 +26,10 @@ const TYPE_LABELS = {
 }
 
 /**
- * FlashcardDeckDetailPage — form do deck + tabela dos cartões do deck,
- * com adicionar/editar/arquivar/eliminar por cartão.
+ * FlashcardDeckDetailPage — form do deck + os cartões numa caixa única,
+ * com editar/arquivar/eliminar por cartão.
  */
-export default function FlashcardDeckDetailPage({ deck, cards = [], decks = [] }) {
+export default function FlashcardDeckDetailPage({ deck, cards = [] }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -57,139 +65,98 @@ export default function FlashcardDeckDetailPage({ deck, cards = [], decks = [] }
     }
   }
 
+  const publicados = cards.filter((c) => c.status === 'published' && !c.is_archived).length
+
   return (
     <div>
       <FlashcardDeckForm mode="edit" initialData={deck} />
 
       <div className="admin-section-divider" />
 
-      <div className="admin-page-header">
-        <h2 className="admin-page-title" style={{ fontSize: 18 }}>Cartões do deck</h2>
-        <p className="admin-page-subtitle">
-          {cards.filter((c) => c.status === 'published' && !c.is_archived).length} publicados ·{' '}
-          {cards.length} total
-        </p>
-      </div>
-
-      <div className="admin-toolbar">
-        <Link
-          href={`/pt/admin/flashcards/cards/new?deck=${deck.id}`}
-          className="admin-btn admin-btn-primary"
+      <Sheet>
+        <SheetHead
+          title="Cartões do deck"
+          subtitle={`${publicados} publicados · ${cards.length} no total`}
         >
-          <Plus size={16} /> Adicionar Cartão
-        </Link>
-      </div>
+          <Link
+            href={`/pt/admin/flashcards/cards/new?deck=${deck.id}`}
+            className="admin-btn admin-btn-primary"
+          >
+            <Plus size={16} />
+            Adicionar cartão
+          </Link>
+        </SheetHead>
 
-      {error && <div className="admin-form-error">{error}</div>}
+        {error && <div className="admin-form-error">{error}</div>}
 
-      {cards.length === 0 ? (
-        <div className="admin-empty-state">
-          Sem cartões neste deck ainda. Usa "Adicionar Cartão" e o botão de geração a partir de um
-          fármaco.
-        </div>
-      ) : (
-        <div className="admin-table-wrap admin-desktop-only">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Tipo</th>
-                <th>Frente</th>
-                <th>Estado</th>
-                <th className="admin-table-actions">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cards.map((card) => (
-                <tr key={card.id} className={card.is_archived ? 'is-archived' : ''}>
-                  <td>
-                    <span className="admin-badge admin-badge-muted">{TYPE_LABELS[card.card_type] || card.card_type}</span>
-                  </td>
-                  <td>
-                    <Link href={`/pt/admin/flashcards/cards/${card.id}`} className="admin-table-link">
-                      {card.front_pt.slice(0, 80)}
-                      {card.front_pt.length > 80 ? '…' : ''}
-                    </Link>
-                  </td>
-                  <td>
-                    <span className={`admin-badge ${card.status === 'published' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
-                      {card.status === 'published' ? 'Publicado' : 'Rascunho'}
-                    </span>
-                    {card.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
-                  </td>
-                  <td className="admin-table-actions">
-                    <div className="admin-row-actions">
-                      <Link
-                        href={`/pt/admin/flashcards/cards/${card.id}`}
-                        className="admin-icon-btn"
-                        title="Editar"
-                      >
-                        <Pencil size={15} />
-                      </Link>
-                      <button
-                        className="admin-icon-btn"
-                        title={card.is_archived ? 'Restaurar' : 'Arquivar'}
-                        disabled={busy}
-                        onClick={() => handleArchive(card.id)}
-                      >
-                        {card.is_archived ? <ArchiveRestore size={15} /> : <Archive size={15} />}
-                      </button>
-                      <button
-                        className="admin-icon-btn admin-icon-danger"
-                        title="Eliminar"
-                        disabled={busy}
-                        onClick={() => setConfirmDelete(card)}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  </td>
+        {cards.length === 0 ? (
+          <SheetEmpty>
+            Sem cartões neste deck ainda. Usa «Adicionar cartão» e a geração a partir de um fármaco.
+          </SheetEmpty>
+        ) : (
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': '3fr 1fr 54px' }}>
+              <thead>
+                <tr>
+                  <th>Frente</th>
+                  <th>Estado</th>
+                  <th>Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {cards.map((card) => {
+                  const estado = card.is_archived
+                    ? { tone: 'off', label: 'Arquivado' }
+                    : card.status === 'published'
+                      ? { tone: 'ok', label: 'Publicado' }
+                      : { tone: 'draft', label: 'Rascunho' }
+                  return (
+                    <tr key={card.id}>
+                      <td className="admin-dt-main">
+                        <span className="admin-dt-title">
+                          {card.front_pt.length > 90 ? `${card.front_pt.slice(0, 90)}…` : card.front_pt}
+                        </span>
+                        <span className="admin-dt-meta">
+                          {TYPE_LABELS[card.card_type] || card.card_type}
+                        </span>
+                      </td>
+                      <td className="admin-dt-cell" data-label="Estado">
+                        <StatusDot tone={estado.tone}>{estado.label}</StatusDot>
+                      </td>
+                      <td className="admin-dt-actions">
+                        <Link
+                          href={`/pt/admin/flashcards/cards/${card.id}`}
+                          className="admin-act admin-act-primary"
+                        >
+                          <Pencil />
+                          Editar
+                        </Link>
+                        <RowMenu>
+                          <button type="button" disabled={busy} onClick={() => handleArchive(card.id)}>
+                            {card.is_archived ? <ArchiveRestore /> : <Archive />}
+                            {card.is_archived ? 'Restaurar' : 'Arquivar'}
+                          </button>
+                          <button
+                            type="button"
+                            className="is-danger"
+                            disabled={busy}
+                            onClick={() => setConfirmDelete(card)}
+                          >
+                            <Trash2 />
+                            Eliminar
+                          </button>
+                        </RowMenu>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      {/* Telemóvel: um cartão por ficha, com o tipo por baixo da frente. */}
-      {cards.length > 0 && (
-        <MobileCards label="Lista de cartões">
-          {cards.map((card) => (
-            <MobileCard key={card.id}>
-              <MobileCardHead
-                title={card.front_pt}
-                meta={TYPE_LABELS[card.card_type] || card.card_type}
-                status={
-                  <>
-                    <span className={`admin-badge ${card.status === 'published' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
-                      {card.status === 'published' ? 'Publicado' : 'Rascunho'}
-                    </span>
-                    {card.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
-                  </>
-                }
-              />
-              <div className="admin-mcard-actions">
-                <Link href={`/pt/admin/flashcards/cards/${card.id}`} className="admin-mbtn admin-mbtn-primary">
-                  <Pencil size={14} /> Editar
-                </Link>
-                <MobileMenu>
-                  <button type="button" disabled={busy} onClick={() => handleArchive(card.id)}>
-                    {card.is_archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
-                    {card.is_archived ? 'Restaurar' : 'Arquivar'}
-                  </button>
-                  <button
-                    type="button"
-                    className="admin-mmenu-danger"
-                    disabled={busy}
-                    onClick={() => setConfirmDelete(card)}
-                  >
-                    <Trash2 size={14} /> Eliminar
-                  </button>
-                </MobileMenu>
-              </div>
-            </MobileCard>
-          ))}
-        </MobileCards>
-      )}
+        <SheetFoot count={`${cards.length} ${cards.length === 1 ? 'cartão' : 'cartões'}`} />
+      </Sheet>
 
       <ConfirmModal
         open={!!confirmDelete}

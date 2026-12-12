@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Pencil, Trash2, Plus, Search, Archive, ArchiveRestore } from 'lucide-react'
+import { Pencil, Plus, Archive, ArchiveRestore, Trash2, Tags, CheckCircle2, PenLine } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
 import {
   deleteScientificArticle,
@@ -13,7 +13,18 @@ import {
 } from '@/lib/actions/scientific'
 import ConfirmModal from '@/components/admin/ConfirmModal'
 import AdminPagination from '@/components/admin/AdminPagination'
-import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetSearch,
+  SheetTabs,
+  SheetBar,
+  SheetSort,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from '@/components/admin/AdminTable'
 
 const PAGE_SIZE = 10
 
@@ -22,10 +33,15 @@ function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('pt-PT')
 }
 
+function estadoDoArtigo(article) {
+  if (article.is_archived) return { tone: 'off', label: 'Arquivado' }
+  if (article.status === 'published') return { tone: 'ok', label: 'Publicado' }
+  return { tone: 'draft', label: 'Rascunho' }
+}
+
 /**
- * ScientificAdminListPage — lista paginada dos artigos científicos.
- * Pesquisa, filtros (status + categoria), ordenação, paginação (10/página)
- * e ações (status/arquivar/restaurar/eliminar — delete só superadmin).
+ * ScientificAdminListPage — lista dos artigos científicos.
+ * Uma caixa com pesquisa, separadores de estado, categoria e ordenação.
  */
 export default function ScientificAdminListPage({
   articles = [],
@@ -48,8 +64,10 @@ export default function ScientificAdminListPage({
     return m
   }, [categories])
 
+  const ehSuper = currentUserRole === 'superadmin'
+
   const filteredArticles = useMemo(() => {
-    let filtered = articles.filter((article) => {
+    const filtered = articles.filter((article) => {
       if (statusFilter === 'archived') {
         if (!article.is_archived) return false
       } else if (statusFilter !== 'all' && article.status !== statusFilter) {
@@ -88,6 +106,8 @@ export default function ScientificAdminListPage({
   const totalPages = Math.max(1, Math.ceil(filteredArticles.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages)
   const pageArticles = filteredArticles.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const rangeStart = filteredArticles.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1
+  const rangeEnd = Math.min(safePage * PAGE_SIZE, filteredArticles.length)
 
   const handleToggleStatus = async (id, currentStatus) => {
     const newLabel = currentStatus === 'published' ? 'Rascunho' : 'Publicado'
@@ -104,153 +124,194 @@ export default function ScientificAdminListPage({
     }
   }
 
+  const handleRestore = async (id) => {
+    setActionLoading(`restore-${id}`)
+    try {
+      const result = await restoreScientificArticle(id)
+      if (!result.success) alert(result.error)
+      else router.refresh()
+    } catch {
+      alert('Erro ao restaurar artigo.')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const publicados = articles.filter((a) => a.status === 'published' && !a.is_archived).length
+  const rascunhos = articles.filter((a) => a.status !== 'published' && !a.is_archived).length
+  const arquivados = articles.filter((a) => a.is_archived).length
+
   return (
     <>
-      <div className="admin-page-header">
-        <h1 className="admin-page-title">Artigos Científicos</h1>
-        <p className="admin-page-subtitle">Gerir publicações académicas (perfil próprio, separado dos Artigos)</p>
+      <div className="admin-page-header has-action">
+        <div>
+          <span className="admin-page-kicker">Conteúdo</span>
+          <h1 className="admin-page-title">Artigos Científicos</h1>
+          <p className="admin-page-subtitle">Publicações académicas com perfil próprio, separado dos Artigos.</p>
+          <p className="admin-page-facts">
+            <b>{articles.length}</b> artigos · {publicados} publicados · {rascunhos} rascunhos ·{' '}
+            {arquivados} arquivados
+          </p>
+        </div>
+        <div className="admin-page-actions">
+          <Link href={`/${lang}/admin/cientificos/categorias`} className="admin-btn">
+            <Tags size={16} />
+            Categorias
+          </Link>
+          <Link href={`/${lang}/admin/cientificos/new`} className="admin-btn admin-btn-primary">
+            <Plus size={16} />
+            Novo artigo
+          </Link>
+        </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
-        <Link href={`/${lang}/admin/cientificos/new`} className="admin-btn admin-btn-primary"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-          <Plus size={16} /> Adicionar Artigo Científico
-        </Link>
-        <Link href={`/${lang}/admin/cientificos/categorias`} className="admin-btn admin-btn-secondary"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-          Gerir Categorias
-        </Link>
-      </div>
-
-      <div className="admin-list-filters" style={{ marginBottom: 16 }}>
-        <div style={{ position: 'relative', flex: 1, minWidth: 180, maxWidth: 280 }}>
-          <Search size={16} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--admin-text-muted)', pointerEvents: 'none' }} />
-          <input
-            type="text"
+      <Sheet>
+        <SheetHead title="Artigos científicos" subtitle="Com DOI, autores e categoria">
+          <SheetSearch
             value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); setPage(1) }}
-            placeholder="Pesquisar título, autor, DOI..."
-            className="admin-select"
-            style={{ width: '100%', paddingLeft: 32 }}
+            onChange={(value) => { setSearchQuery(value); setPage(1) }}
+            placeholder="Título, autor ou DOI"
+            label="Pesquisar artigos científicos"
           />
-        </div>
-        <select className="admin-select" value={sortField} onChange={(e) => setSortField(e.target.value)}>
-          <option value="date-desc">Mais recentes</option>
-          <option value="date-asc">Mais antigos</option>
-          <option value="title-asc">Título A-Z</option>
-          <option value="title-desc">Título Z-A</option>
-        </select>
-        <select className="admin-select" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}>
-          <option value="all">Todos os status</option>
-          <option value="published">Publicados</option>
-          <option value="draft">Rascunhos</option>
-          <option value="archived">Arquivados</option>
-        </select>
-        <select className="admin-select" value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value); setPage(1) }}>
-          <option value="all">Todas as categorias</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-      </div>
+        </SheetHead>
 
-      <div className="admin-dashboard-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h3>Lista de Artigos Científicos</h3>
-          <span style={{ fontSize: 13, color: 'var(--admin-text-muted)' }}>
-            {filteredArticles.length} artigo(s)
-          </span>
-        </div>
+        <SheetTabs
+          label="Filtrar artigos científicos por estado"
+          value={statusFilter}
+          onChange={(value) => { setStatusFilter(value); setPage(1) }}
+          items={[
+            { value: 'all', label: 'Todos', count: articles.length },
+            { value: 'published', label: 'Publicados', count: publicados },
+            { value: 'draft', label: 'Rascunhos', count: rascunhos },
+            { value: 'archived', label: 'Arquivados', count: arquivados },
+          ]}
+        />
+
+        <SheetBar count={`${filteredArticles.length} de ${articles.length}`}>
+          <SheetSort
+            label="Categoria"
+            value={categoryFilter}
+            onChange={(value) => { setCategoryFilter(value); setPage(1) }}
+            options={[
+              { value: 'all', label: 'Todas' },
+              ...categories.map((c) => ({ value: c.id, label: c.name })),
+            ]}
+          />
+          <SheetSort
+            label="Ordenar"
+            value={sortField}
+            onChange={(value) => { setSortField(value); setPage(1) }}
+            options={[
+              { value: 'date-desc', label: 'Mais recentes' },
+              { value: 'date-asc', label: 'Mais antigos' },
+              { value: 'title-asc', label: 'Título A–Z' },
+              { value: 'title-desc', label: 'Título Z–A' },
+            ]}
+          />
+        </SheetBar>
 
         {pageArticles.length === 0 ? (
-          <p style={{ color: 'var(--admin-text-muted)', textAlign: 'center', padding: 40 }}>
-            Nenhum artigo científico encontrado
-          </p>
+          <SheetEmpty>Nenhum artigo científico encontrado.</SheetEmpty>
         ) : (
-          <div className="admin-table-wrapper admin-desktop-only">
-            <table className="admin-table">
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': '2.8fr 1fr 1fr 1fr 54px' }}>
               <thead>
                 <tr>
                   <th>Título</th>
                   <th>Categoria</th>
-                  <th>Status</th>
                   <th>Data</th>
+                  <th>Estado</th>
                   <th>Ações</th>
                 </tr>
               </thead>
               <tbody>
                 {pageArticles.map((article) => {
                   const cat = article.categoryId ? catById.get(article.categoryId) : null
+                  const estado = estadoDoArtigo(article)
                   return (
                     <tr key={article.id}>
-                      <td>
-                        <div style={{ fontWeight: 600 }}>{escapeHtml(article.title)}</div>
-                        <div style={{ fontSize: 12, color: 'var(--admin-text-muted)' }}>
-                          {escapeHtml(article.doi || 'sem DOI')}
-                        </div>
+                      <td className="admin-dt-main">
+                        <span className="admin-dt-title">{escapeHtml(article.title)}</span>
+                        <span className="admin-dt-meta">{escapeHtml(article.doi || 'sem DOI')}</span>
                       </td>
-                      <td>
+                      <td className="admin-dt-cell" data-label="Categoria">
                         {cat ? (
-                          <span className="admin-status-badge" style={{ background: `${cat.color}22`, color: cat.color }}>
+                          <>
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                display: 'inline-block',
+                                width: 6,
+                                height: 6,
+                                borderRadius: '50%',
+                                background: cat.color,
+                                marginRight: 6,
+                              }}
+                            />
                             {escapeHtml(cat.name)}
-                          </span>
+                          </>
                         ) : (
-                          '-'
+                          <span className="admin-dt-muted">—</span>
                         )}
                       </td>
-                      <td>
-                        <button
-                          className={`admin-status-badge ${article.status === 'published' ? 'admin-status-published' : 'admin-status-draft'}`}
-                          style={{ cursor: 'pointer', border: 'none' }}
-                          onClick={() => handleToggleStatus(article.id, article.status)}
-                          disabled={actionLoading === `status-${article.id}`}
+                      <td className="admin-dt-cell admin-dt-muted" data-label="Data">
+                        {formatDate(article.publishedAt)}
+                      </td>
+                      <td className="admin-dt-cell" data-label="Estado">
+                        <StatusDot tone={estado.tone}>{estado.label}</StatusDot>
+                      </td>
+                      <td className="admin-dt-actions">
+                        <Link
+                          href={`/${lang}/admin/cientificos/${article.id}`}
+                          className="admin-act admin-act-primary"
                         >
-                          {article.status === 'published' ? 'Publicado' : 'Rascunho'}
-                        </button>
-                        {article.is_archived && (
-                          <span className="admin-badge admin-badge-archived">
-                            <Archive size={12} /> Arquivado
-                          </span>
-                        )}
-                      </td>
-                      <td>{formatDate(article.publishedAt)}</td>
-                      <td>
-                        <div className="admin-actions">
-                          <Link href={`/${lang}/admin/cientificos/${article.id}`} className="admin-btn admin-btn-secondary">
-                            <Pencil size={14} /> Editar
-                          </Link>
+                          <Pencil />
+                          Editar
+                        </Link>
+                        <RowMenu>
+                          {!article.is_archived && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStatus(article.id, article.status)}
+                              disabled={actionLoading === `status-${article.id}`}
+                            >
+                              {article.status === 'published' ? <PenLine /> : <CheckCircle2 />}
+                              {article.status === 'published' ? 'Passar a rascunho' : 'Publicar'}
+                            </button>
+                          )}
                           {!article.is_archived ? (
-                            <button type="button" onClick={() => setConfirmAction({ type: 'archive', id: article.id, title: article.title })}
-                              className="admin-btn admin-btn-warning">
-                              <Archive size={14} /> Arquivar
+                            <button
+                              type="button"
+                              onClick={() => setConfirmAction({ type: 'archive', id: article.id, title: article.title })}
+                              disabled={actionLoading === `archive-${article.id}`}
+                            >
+                              <Archive />
+                              Arquivar
                             </button>
                           ) : (
-                            currentUserRole === 'superadmin' && (
-                              <button type="button"
-                                onClick={async () => {
-                                  setActionLoading(`restore-${article.id}`)
-                                  try {
-                                    const result = await restoreScientificArticle(article.id)
-                                    if (!result.success) alert(result.error)
-                                    else router.refresh()
-                                  } catch {
-                                    alert('Erro ao restaurar artigo.')
-                                  } finally {
-                                    setActionLoading(null)
-                                  }
-                                }}
-                                className="admin-btn admin-btn-secondary">
-                                <ArchiveRestore size={14} /> Restaurar
+                            ehSuper && (
+                              <button
+                                type="button"
+                                onClick={() => handleRestore(article.id)}
+                                disabled={actionLoading === `restore-${article.id}`}
+                              >
+                                <ArchiveRestore />
+                                Restaurar
                               </button>
                             )
                           )}
-                          {currentUserRole === 'superadmin' && (
-                            <button type="button" onClick={() => setConfirmAction({ type: 'delete', id: article.id, title: article.title })}
-                              className="admin-btn admin-btn-danger">
-                              <Trash2 size={14} /> Eliminar
+                          {ehSuper && (
+                            <button
+                              type="button"
+                              className="is-danger"
+                              onClick={() => setConfirmAction({ type: 'delete', id: article.id, title: article.title })}
+                              disabled={actionLoading === `delete-${article.id}`}
+                            >
+                              <Trash2 />
+                              Eliminar
                             </button>
                           )}
-                        </div>
+                        </RowMenu>
                       </td>
                     </tr>
                   )
@@ -260,93 +321,10 @@ export default function ScientificAdminListPage({
           </div>
         )}
 
-        {/* Telemóvel: uma ficha por artigo, com o DOI por baixo do título. */}
-        {pageArticles.length > 0 && (
-          <MobileCards label="Lista de artigos científicos">
-            {pageArticles.map((article) => {
-              const cat = article.categoryId ? catById.get(article.categoryId) : null
-              return (
-                <MobileCard key={article.id}>
-                  <MobileCardHead
-                    title={escapeHtml(article.title)}
-                    meta={escapeHtml(article.doi || 'sem DOI')}
-                    status={
-                      <>
-                        <button
-                          type="button"
-                          className={`admin-status-badge ${article.status === 'published' ? 'admin-status-published' : 'admin-status-draft'}`}
-                          style={{ border: 'none', cursor: 'pointer' }}
-                          onClick={() => handleToggleStatus(article.id, article.status)}
-                          disabled={actionLoading === `status-${article.id}`}
-                        >
-                          {article.status === 'published' ? 'Publicado' : 'Rascunho'}
-                        </button>
-                        {article.is_archived && (
-                          <span className="admin-badge admin-badge-archived">Arquivado</span>
-                        )}
-                      </>
-                    }
-                  />
-
-                  <MobileStats
-                    items={[
-                      { label: 'Categoria', value: cat ? escapeHtml(cat.name) : '—' },
-                      { label: 'Data', value: formatDate(article.publishedAt) },
-                    ]}
-                  />
-
-                  <div className="admin-mcard-actions">
-                    <Link href={`/${lang}/admin/cientificos/${article.id}`} className="admin-mbtn admin-mbtn-primary">
-                      <Pencil size={14} /> Editar
-                    </Link>
-                    <MobileMenu>
-                      {!article.is_archived ? (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmAction({ type: 'archive', id: article.id, title: article.title })}
-                        >
-                          <Archive size={14} /> Arquivar
-                        </button>
-                      ) : (
-                        currentUserRole === 'superadmin' && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              setActionLoading(`restore-${article.id}`)
-                              try {
-                                const result = await restoreScientificArticle(article.id)
-                                if (!result.success) alert(result.error)
-                                else router.refresh()
-                              } catch {
-                                alert('Erro ao restaurar artigo.')
-                              } finally {
-                                setActionLoading(null)
-                              }
-                            }}
-                          >
-                            <ArchiveRestore size={14} /> Restaurar
-                          </button>
-                        )
-                      )}
-                      {currentUserRole === 'superadmin' && (
-                        <button
-                          type="button"
-                          className="admin-mmenu-danger"
-                          onClick={() => setConfirmAction({ type: 'delete', id: article.id, title: article.title })}
-                        >
-                          <Trash2 size={14} /> Eliminar
-                        </button>
-                      )}
-                    </MobileMenu>
-                  </div>
-                </MobileCard>
-              )
-            })}
-          </MobileCards>
-        )}
-
-        <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
-      </div>
+        <SheetFoot count={`A mostrar ${rangeStart}–${rangeEnd} de ${filteredArticles.length} artigos`}>
+          <AdminPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
+        </SheetFoot>
+      </Sheet>
 
       <ConfirmModal
         isOpen={!!confirmAction}

@@ -3,18 +3,33 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Plus, Pencil, Trash2, Archive, ArchiveRestore, Layers, CheckCircle2, CreditCard, BadgeCheck } from 'lucide-react'
+import { Plus, Pencil, Trash2, Archive, ArchiveRestore, Layers } from 'lucide-react'
 import {
   deleteFlashcardDeck,
   archiveFlashcardDeck,
 } from '@/lib/actions/flashcards'
 import ConfirmModal from '@/components/admin/ConfirmModal'
-import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetBar,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from '@/components/admin/AdminTable'
 
 /**
  * FlashcardsListPage — listagem admin dos decks de flashcards.
- * Tabela com nome, prefixo ATC, cartões (publicados/total), estado e ações.
+ * Uma caixa com os decks, os cartões publicados e o estado.
  */
+
+function estadoDoDeck(deck) {
+  if (deck.is_archived) return { tone: 'off', label: 'Arquivado' }
+  if (deck.status === 'published') return { tone: 'ok', label: 'Publicado' }
+  return { tone: 'draft', label: 'Rascunho' }
+}
+
 export default function FlashcardsListPage({ decks = [], stats, currentUserRole }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
@@ -23,7 +38,7 @@ export default function FlashcardsListPage({ decks = [], stats, currentUserRole 
 
   const isSuper = currentUserRole === 'superadmin'
 
-  const handleArchive = async (id, archived) => {
+  const handleArchive = async (id) => {
     setBusy(true)
     setError('')
     try {
@@ -55,168 +70,101 @@ export default function FlashcardsListPage({ decks = [], stats, currentUserRole 
 
   return (
     <div>
-      <div className="admin-page-header">
-        <h1 className="admin-page-title">Flashcards</h1>
-        <p className="admin-page-subtitle">Decks de repetição espaçada ligados ao banco de Medicamentos</p>
-      </div>
-
-      {/* Stats */}
-      <div className="admin-stats-grid">
-        <div className="admin-stat-card">
-          <div className="admin-stat-card-icon">
-            <Layers size={24} />
-          </div>
-          <div className="admin-stat-value">{stats?.decks ?? 0}</div>
-          <div className="admin-stat-label">Decks</div>
+      <div className="admin-page-header has-action">
+        <div>
+          <span className="admin-page-kicker">Estudo</span>
+          <h1 className="admin-page-title">Flashcards</h1>
+          <p className="admin-page-subtitle">Decks de repetição espaçada ligados ao banco de Medicamentos.</p>
+          <p className="admin-page-facts">
+            <b>{stats?.decks ?? 0}</b> decks · {stats?.publishedDecks ?? 0} publicados ·{' '}
+            {stats?.cards ?? 0} cartões · {stats?.publishedCards ?? 0} publicados
+          </p>
         </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-card-icon">
-            <CheckCircle2 size={24} />
-          </div>
-          <div className="admin-stat-value">{stats?.publishedDecks ?? 0}</div>
-          <div className="admin-stat-label">Publicados</div>
-        </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-card-icon">
-            <CreditCard size={24} />
-          </div>
-          <div className="admin-stat-value">{stats?.cards ?? 0}</div>
-          <div className="admin-stat-label">Cartões</div>
-        </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-card-icon">
-            <BadgeCheck size={24} />
-          </div>
-          <div className="admin-stat-value">{stats?.publishedCards ?? 0}</div>
-          <div className="admin-stat-label">Cartões publicados</div>
-        </div>
+        <Link href="/pt/admin/flashcards/decks/new" className="admin-btn admin-btn-primary">
+          <Plus size={16} />
+          Novo deck
+        </Link>
       </div>
 
       {error && <div className="admin-form-error">{error}</div>}
 
-      <div className="admin-toolbar">
-        <Link href="/pt/admin/flashcards/decks/new" className="admin-btn admin-btn-primary">
-          <Plus size={16} /> Novo Deck
-        </Link>
-      </div>
+      <Sheet>
+        <SheetHead title="Decks" subtitle="Cada deck segue um prefixo ATC" />
+        <SheetBar count={`${decks.length} ${decks.length === 1 ? 'deck' : 'decks'}`} />
 
-      {decks.length === 0 ? (
-        <div className="admin-empty-state">Sem decks ainda. Cria o primeiro deck de flashcards.</div>
-      ) : (
-        <div className="admin-table-wrap admin-desktop-only">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Deck</th>
-                <th>ATC</th>
-                <th>Cartões</th>
-                <th>Estado</th>
-                <th className="admin-table-actions">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {decks.map((deck) => (
-                <tr key={deck.id} className={deck.is_archived ? 'is-archived' : ''}>
-                  <td>
-                    <Link href={`/pt/admin/flashcards/decks/${deck.id}`} className="admin-table-link">
-                      <span className="deck-color-dot" style={{ background: deck.color }} />
-                      {deck.name_pt}
-                    </Link>
-                    {deck.atc_prefix && <span className="admin-badge admin-badge-muted">{deck.atc_prefix}</span>}
-                  </td>
-                  <td>{deck.atc_prefix || '—'}</td>
-                  <td>
-                    {deck.publishedCount}/{deck.cardCount}
-                  </td>
-                  <td>
-                    <span className={`admin-badge ${deck.status === 'published' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
-                      {deck.status === 'published' ? 'Publicado' : 'Rascunho'}
-                    </span>
-                    {deck.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
-                  </td>
-                  <td className="admin-table-actions">
-                    <div className="admin-row-actions">
-                      <Link
-                        href={`/pt/admin/flashcards/decks/${deck.id}`}
-                        className="admin-icon-btn"
-                        title="Editar"
-                      >
-                        <Pencil size={15} />
-                      </Link>
-                      <button
-                        className="admin-icon-btn"
-                        title={deck.is_archived ? 'Restaurar' : 'Arquivar'}
-                        disabled={busy}
-                        onClick={() => handleArchive(deck.id, deck.is_archived)}
-                      >
-                        {deck.is_archived ? <ArchiveRestore size={15} /> : <Archive size={15} />}
-                      </button>
-                      {isSuper && (
-                        <button
-                          className="admin-icon-btn admin-icon-danger"
-                          title="Eliminar"
-                          disabled={busy}
-                          onClick={() => setConfirmDelete(deck)}
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      )}
-                    </div>
-                  </td>
+        {decks.length === 0 ? (
+          <SheetEmpty>Sem decks ainda. Cria o primeiro deck de flashcards.</SheetEmpty>
+        ) : (
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': '2.8fr 1fr 1fr 54px' }}>
+              <thead>
+                <tr>
+                  <th>Deck</th>
+                  <th>Cartões</th>
+                  <th>Estado</th>
+                  <th>Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {decks.map((deck) => {
+                  const estado = estadoDoDeck(deck)
+                  return (
+                    <tr key={deck.id}>
+                      <td className="admin-dt-main">
+                        <span className="admin-dt-title">
+                          <span
+                            className="deck-color-dot"
+                            style={{ background: deck.color }}
+                            aria-hidden="true"
+                          />{' '}
+                          {deck.name_pt}
+                        </span>
+                        <span className="admin-dt-meta">
+                          {[deck.atc_prefix, deck.name_en].filter(Boolean).join(' · ') || 'Sem ATC'}
+                        </span>
+                      </td>
+                      <td className="admin-dt-cell admin-dt-num" data-label="Cartões">
+                        {deck.publishedCount}/{deck.cardCount}
+                      </td>
+                      <td className="admin-dt-cell" data-label="Estado">
+                        <StatusDot tone={estado.tone}>{estado.label}</StatusDot>
+                      </td>
+                      <td className="admin-dt-actions">
+                        <Link
+                          href={`/pt/admin/flashcards/decks/${deck.id}`}
+                          className="admin-act admin-act-primary"
+                        >
+                          <Pencil />
+                          Editar
+                        </Link>
+                        <RowMenu>
+                          <button type="button" disabled={busy} onClick={() => handleArchive(deck.id)}>
+                            {deck.is_archived ? <ArchiveRestore /> : <Archive />}
+                            {deck.is_archived ? 'Restaurar' : 'Arquivar'}
+                          </button>
+                          {isSuper && (
+                            <button
+                              type="button"
+                              className="is-danger"
+                              disabled={busy}
+                              onClick={() => setConfirmDelete(deck)}
+                            >
+                              <Trash2 />
+                              Eliminar
+                            </button>
+                          )}
+                        </RowMenu>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      {/* Telemóvel: um ficha por deck, com o ATC por baixo do nome. */}
-      {decks.length > 0 && (
-        <MobileCards label="Lista de decks">
-          {decks.map((deck) => (
-            <MobileCard key={deck.id}>
-              <MobileCardHead
-                title={deck.name_pt}
-                meta={deck.atc_prefix || null}
-                status={
-                  <>
-                    <span className={`admin-badge ${deck.status === 'published' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
-                      {deck.status === 'published' ? 'Publicado' : 'Rascunho'}
-                    </span>
-                    {deck.is_archived && <span className="admin-badge admin-badge-danger">Arquivado</span>}
-                  </>
-                }
-              />
-              <MobileStats items={[{ label: 'Cartões', value: `${deck.publishedCount}/${deck.cardCount}` }]} />
-              <div className="admin-mcard-actions">
-                <Link href={`/pt/admin/flashcards/decks/${deck.id}`} className="admin-mbtn admin-mbtn-primary">
-                  <Pencil size={14} /> Editar
-                </Link>
-                <MobileMenu>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleArchive(deck.id, deck.is_archived)}
-                  >
-                    {deck.is_archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
-                    {deck.is_archived ? 'Restaurar' : 'Arquivar'}
-                  </button>
-                  {isSuper && (
-                    <button
-                      type="button"
-                      className="admin-mmenu-danger"
-                      disabled={busy}
-                      onClick={() => setConfirmDelete(deck)}
-                    >
-                      <Trash2 size={14} /> Eliminar
-                    </button>
-                  )}
-                </MobileMenu>
-              </div>
-            </MobileCard>
-          ))}
-        </MobileCards>
-      )}
+        <SheetFoot count={`${decks.length} ${decks.length === 1 ? 'deck' : 'decks'}`} />
+      </Sheet>
 
       {!isSuper && (
         <p className="admin-note" style={{ marginTop: 14, fontSize: 12, opacity: 0.6 }}>

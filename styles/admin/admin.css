@@ -4777,3 +4777,961 @@ html.dark .admin-main-content {
     grid-template-columns: minmax(0, 88px) minmax(0, 1fr) auto;
   }
 }
+
+/* Cabeçalho de página com a ação principal à direita */
+.admin-page-header.has-action {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.admin-page-facts {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--admin-text-muted);
+}
+
+.admin-page-facts b {
+  color: var(--admin-text);
+  font-weight: 600;
+}
+
+/* Ícones dentro dos botões de linha */
+.admin-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.admin-act svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 768px) {
+  .admin-page-header.has-action {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .admin-page-header.has-action .admin-btn {
+    justify-content: center;
+  }
+}
+
+/* =============================================
+ TABELA — padrão único (Fase 0 do plano)
+
+ Uma caixa por lista. Cabeçalho, pesquisa, separadores, ordenação,
+ linhas e paginação vivem dentro de `.admin-sheet`. As linhas usam
+ `<table>` com `display: grid`: mantém a semântica e dá a grelha.
+ No telemóvel cada linha vira ficha, com o rótulo vindo de `data-label`.
+ ============================================= */
+
+.admin-sheet {
+  border: 1px solid var(--admin-border);
+  border-radius: 14px;
+  background: var(--admin-card-bg);
+  overflow: hidden;
+}
+
+.admin-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-sheet-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--admin-text);
+}
+
+.admin-sheet-sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--admin-text-muted);
+}
+
+.admin-sheet-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-sheet-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.admin-sheet-search svg {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--admin-text-muted);
+  pointer-events: none;
+}
+
+.admin-sheet-search input {
+  width: 220px;
+  height: 32px;
+  padding: 0 10px 0 30px;
+  box-sizing: border-box;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-input-bg);
+  color: var(--admin-text);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+.admin-sheet-search input::placeholder {
+  color: var(--admin-text-muted);
+}
+
+.admin-sheet-search input:focus {
+  outline: none;
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-primary) 12%, transparent);
+}
+
+/* Separadores de estado, sublinhados, com contagem neutra */
+.admin-sheet-tabs {
+  display: flex;
+  gap: 20px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--admin-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.admin-sheet-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-sheet-tab {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 10px 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--admin-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-sheet-tab:hover {
+  color: var(--admin-text);
+}
+
+.admin-sheet-tab.is-active {
+  color: var(--admin-text);
+  font-weight: 600;
+  border-bottom-color: var(--admin-primary);
+}
+
+.admin-sheet-tab i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--admin-text-muted);
+}
+
+/* Linha secundária: contagem e ordenação */
+.admin-sheet-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-sheet-count {
+  font-size: 11.5px;
+  color: var(--admin-text-muted);
+}
+
+.admin-sheet-sort {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--admin-text-muted);
+}
+
+.admin-sheet-sort select {
+  appearance: none;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--admin-text);
+  padding: 2px 14px 2px 2px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 5px top 8px, right 1px top 8px;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+
+.admin-sheet-scroll {
+  overflow-x: auto;
+}
+
+.admin-dt {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-dt thead,
+.admin-dt tbody {
+  display: block;
+}
+
+.admin-dt tr {
+  display: grid;
+  grid-template-columns: var(--dt-cols, 2.4fr 1fr 1fr 44px);
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-dt thead tr {
+  border-bottom: 1px solid var(--admin-border);
+  background: color-mix(in srgb, var(--admin-bg-alt) 50%, transparent);
+}
+
+.admin-dt th {
+  padding: 8px 0;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--admin-text-muted);
+}
+
+.admin-dt th:last-child {
+  text-align: right;
+}
+
+.admin-dt td {
+  padding: 12px 0;
+  font-size: 12.5px;
+  color: var(--admin-text);
+  vertical-align: middle;
+}
+
+.admin-dt th:first-child,
+.admin-dt td:first-child {
+  padding-left: 18px;
+}
+
+.admin-dt th:last-child,
+.admin-dt td:last-child {
+  padding-right: 18px;
+}
+
+.admin-dt tbody tr {
+  border-bottom: 1px solid var(--admin-divider);
+}
+
+.admin-dt tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.admin-dt tbody tr:hover {
+  background: color-mix(in srgb, var(--admin-primary) 3.5%, transparent);
+}
+
+.admin-dt-main {
+  min-width: 0;
+}
+
+.admin-dt-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--admin-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-dt-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--admin-text-muted);
+}
+
+.admin-dt-cell {
+  min-width: 0;
+}
+
+.admin-dt-muted {
+  color: var(--admin-text-muted);
+}
+
+.admin-dt-num {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--admin-text-muted);
+}
+
+/* Estado = ponto + palavra. A cor fica no ponto. */
+.admin-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--admin-text-muted);
+  white-space: nowrap;
+}
+
+.admin-st i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.admin-st-ok i {
+  background: var(--admin-success);
+}
+
+.admin-st-draft i {
+  background: #d99a2b;
+}
+
+.admin-st-off i {
+  background: var(--admin-text-muted);
+  opacity: 0.5;
+}
+
+.admin-st-danger {
+  color: var(--admin-danger);
+}
+
+.admin-st-danger i {
+  background: var(--admin-danger);
+}
+
+.admin-st-warning {
+  color: #b07a12;
+}
+
+.admin-st-warning i {
+  background: #d99a2b;
+}
+
+/* Ações: «Editar» em texto, o resto atrás do ⋯ */
+.admin-dt-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.admin-act {
+  appearance: none;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--admin-text-muted);
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.admin-act:hover {
+  color: var(--admin-text);
+  background: color-mix(in srgb, var(--admin-primary) 8%, transparent);
+}
+
+.admin-act-primary {
+  color: var(--admin-text);
+  font-weight: 500;
+}
+
+.admin-rowmenu {
+  position: relative;
+}
+
+.admin-rowmenu > summary {
+  list-style: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--admin-text-muted);
+}
+
+.admin-rowmenu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-rowmenu > summary:hover {
+  background: color-mix(in srgb, var(--admin-primary) 8%, transparent);
+  color: var(--admin-text);
+}
+
+.admin-rowmenu[open] > summary {
+  background: color-mix(in srgb, var(--admin-primary) 10%, transparent);
+  color: var(--admin-text);
+}
+
+/* Nas últimas linhas o menu abre para cima: o painel não pode ficar
+   cortado pelo fundo da caixa. */
+.admin-dt tbody tr:nth-last-child(-n + 3) .admin-rowmenu-panel {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.admin-rowmenu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  min-width: 172px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  box-shadow: var(--shadow-md-soft);
+}
+
+.admin-rowmenu-panel button,
+.admin-rowmenu-panel a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--admin-text);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-rowmenu-panel button:hover,
+.admin-rowmenu-panel a:hover {
+  background: color-mix(in srgb, var(--admin-primary) 8%, transparent);
+}
+
+.admin-rowmenu-panel button svg {
+  width: 14px;
+  height: 14px;
+  color: var(--admin-text-muted);
+  flex: none;
+}
+
+.admin-rowmenu-panel .is-danger,
+.admin-rowmenu-panel .is-danger svg {
+  color: var(--admin-danger);
+}
+
+.admin-rowmenu-panel .is-danger:hover {
+  background: color-mix(in srgb, var(--admin-danger) 10%, transparent);
+}
+
+/* Barra de lotação — a coluna «Inscrições» */
+.admin-lotacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-lotacao-bar {
+  width: 54px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--admin-divider);
+  overflow: hidden;
+  flex: none;
+}
+
+.admin-lotacao-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--admin-primary);
+}
+
+.admin-lotacao-bar > span.is-cheio {
+  background: #d99a2b;
+}
+
+.admin-lotacao-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--admin-text-muted);
+}
+
+/* Vazio e rodapé */
+.admin-sheet-empty {
+  margin: 0;
+  padding: 40px 18px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--admin-text-muted);
+}
+
+.admin-sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 18px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-sheet-foot-count {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--admin-text-muted);
+}
+
+.admin-sheet-foot .admin-pagination {
+  padding: 0;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.admin-sheet-foot .admin-pagination-btn {
+  border: 0;
+  background: none;
+  color: var(--admin-text-muted);
+  font-size: 12px;
+  padding: 7px 8px;
+}
+
+.admin-sheet-foot .admin-pagination-num {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border-color: transparent;
+  background: none;
+  color: var(--admin-text-muted);
+  font-size: 12px;
+}
+
+.admin-sheet-foot .admin-pagination-num.is-active {
+  background: var(--admin-primary);
+  color: #fff;
+}
+
+/* =============================================
+ INSCRITOS — seleção, presenças e ação em lote
+ ============================================= */
+
+.admin-dt-row-selected {
+  background: color-mix(in srgb, var(--admin-primary) 5%, transparent);
+}
+
+.admin-ins-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-ins-check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--admin-primary);
+  cursor: pointer;
+}
+
+.admin-ins-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+
+.admin-ins-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--admin-text-muted);
+  white-space: nowrap;
+}
+
+.admin-ins-chip-espera {
+  color: #3730a3;
+  border-color: #c7d2fe;
+  background: #eef2ff;
+}
+
+.admin-ins-chip-menor {
+  color: #856404;
+  border-color: #f0d27a;
+  background: #fff8e6;
+}
+
+.admin-ins-chip-cancelada {
+  border-style: dashed;
+}
+
+/* Barra de presenças do evento escolhido */
+.admin-ins-presencas {
+  padding: 12px 18px 14px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-ins-presencas-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--admin-text-muted);
+}
+
+.admin-ins-presencas-top b {
+  color: var(--admin-text);
+  font-weight: 600;
+}
+
+.admin-ins-presencas-top .sep {
+  opacity: 0.45;
+}
+
+.admin-ins-presencas-livres {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.admin-ins-presencas-bar {
+  display: flex;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--admin-divider);
+}
+
+.admin-ins-presencas-bar > span {
+  display: block;
+  height: 100%;
+}
+
+.admin-ins-presencas-bar .is-conf {
+  background: var(--admin-primary);
+}
+
+.admin-ins-presencas-bar .is-pend {
+  background: #d99a2b;
+}
+
+.admin-ins-presencas-bar .is-nao {
+  background: var(--admin-text-muted);
+  opacity: 0.55;
+}
+
+/* Sim/Não do «compareceu» — sem verde nem vermelho */
+.admin-ins-seg {
+  display: inline-flex;
+  border: 1px solid var(--admin-border);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.admin-ins-seg button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--admin-text-muted);
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.admin-ins-seg button + button {
+  border-left: 1px solid var(--admin-border);
+}
+
+.admin-ins-seg button:hover {
+  background: color-mix(in srgb, var(--admin-primary) 6%, transparent);
+}
+
+.admin-ins-seg button.is-on {
+  background: var(--admin-bg-alt);
+  color: var(--admin-text);
+  font-weight: 600;
+}
+
+.admin-ins-seg button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Ação em lote — só aparece com seleção */
+.admin-ins-bulk {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--admin-border);
+  background: color-mix(in srgb, var(--admin-bg-alt) 60%, transparent);
+}
+
+.admin-ins-bulk-count {
+  font-size: 12px;
+  color: var(--admin-text-muted);
+}
+
+.admin-ins-bulk-count b {
+  color: var(--admin-text);
+  font-weight: 600;
+}
+
+.admin-ins-bulk-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Acções do cabeçalho de página (Inscritos) */
+.admin-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .admin-page-actions {
+    width: 100%;
+  }
+
+  .admin-page-actions .admin-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* A seleção fica no topo da ficha, com o nome */
+  .admin-ins-check {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .admin-ins-check::before {
+    content: attr(data-label);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--admin-text-muted);
+  }
+
+  /* Ação em lote flutua no fundo do ecrã. `sticky` não serve: a caixa da
+     tabela tem `overflow:hidden` e o sticky ficaria preso dentro dela. */
+  .admin-ins-bulk {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 60;
+    flex-wrap: wrap;
+    gap: 8px;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background: var(--admin-card-bg);
+    box-shadow: var(--shadow-md-soft);
+  }
+
+  .admin-ins-bulk-count {
+    width: 100%;
+  }
+
+  .admin-ins-bulk-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .admin-ins-bulk-actions .admin-btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-sheet {
+    border-radius: 12px;
+  }
+
+  .admin-sheet-head {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .admin-sheet-tools {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .admin-sheet-search {
+    flex: 1;
+  }
+
+  .admin-sheet-search input {
+    width: 100%;
+  }
+
+  .admin-sheet-tabs {
+    padding: 0 14px;
+    gap: 16px;
+  }
+
+  .admin-sheet-bar {
+    flex-wrap: wrap;
+    padding: 8px 14px;
+  }
+
+  .admin-sheet-sort {
+    margin-left: 0;
+  }
+
+  /* Cada linha vira ficha: rótulo pequeno por cima do valor.
+     A tabela passa a bloco: sem isto, a largura mínima do conteúdo
+     empurrava a ficha para fora da caixa. */
+  .admin-dt {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-dt thead {
+    display: none;
+  }
+
+  .admin-dt tbody {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+  }
+
+  .admin-dt tr {
+    display: grid;
+    width: 100%;
+    box-sizing: border-box;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 14px;
+    padding: 12px;
+    margin: 6px 0;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+  }
+
+  .admin-dt td {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .admin-dt td:first-child,
+  .admin-dt td:last-child {
+    padding: 0;
+  }
+
+  .admin-dt-main {
+    grid-column: 1 / -1;
+  }
+
+  .admin-dt-title {
+    white-space: normal;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  .admin-dt-cell::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--admin-text-muted);
+  }
+
+  .admin-dt-actions {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+    gap: 8px;
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1px solid var(--admin-divider);
+  }
+
+  .admin-dt-actions .admin-act-primary {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--admin-border);
+    background: var(--admin-card-bg);
+    padding: 7px 10px;
+  }
+
+  .admin-dt-actions .admin-rowmenu > summary {
+    width: 34px;
+    height: 32px;
+    border: 1px solid var(--admin-border);
+    background: var(--admin-card-bg);
+  }
+
+  .admin-sheet-foot {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 10px 14px;
+  }
+
+  .admin-sheet-foot-count {
+    width: 100%;
+    text-align: center;
+  }
+
+  .admin-sheet-foot .admin-pagination {
+    width: 100%;
+    justify-content: center;
+  }
+}
