@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8" />
+<title>Verificação — Equipa (administradores)</title>
+<link rel="stylesheet" href="../../styles/admin/admin.css" />
+<style>
+  @font-face { font-family: 'InterSite'; src: url('../../public/fonts/inter-latin-400-normal.woff') format('woff'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'InterSite'; src: url('../../public/fonts/inter-latin-500-normal.woff') format('woff'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'InterSite'; src: url('../../public/fonts/inter-latin-600-normal.woff') format('woff'); font-weight: 600; font-display: swap; }
+  html { --font-inter: 'InterSite'; }
+  body { font-family: var(--font-sans); }
+  .wrap { padding: 24px 32px 48px; max-width: 1160px; margin: 0 auto; }
+  .admin-btn svg { width: 16px; height: 16px; }
+  .admin-rowmenu-panel svg { width: 15px; height: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="admin-page-header has-action">
+    <div>
+      <span class="admin-page-kicker">Equipa</span>
+      <h1 class="admin-page-title">Administradores</h1>
+      <p class="admin-page-subtitle">Quem entra no painel, com que nível e quando entrou pela última vez.</p>
+    </div>
+    <button type="button" class="admin-btn admin-btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Novo administrador
+    </button>
+  </div>
+
+  <div class="admin-stats-grid admin-stats-grid-4" style="margin-bottom: 24px">
+    <div class="admin-stats-scroll">
+      <div class="admin-stat-card stat-blue">
+        <div class="admin-stat-card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div><div class="admin-stat-card-value">3</div><div class="admin-stat-card-label">Administradores</div></div>
+      </div>
+      <div class="admin-stat-card stat-green">
+        <div class="admin-stat-card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></div>
+        <div><div class="admin-stat-card-value">2</div><div class="admin-stat-card-label">Superadmins</div></div>
+      </div>
+      <div class="admin-stat-card stat-orange">
+        <div class="admin-stat-card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/></svg></div>
+        <div><div class="admin-stat-card-value">1</div><div class="admin-stat-card-label">Ainda sem login</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-message admin-success-message">Conta criada para joana@conhecafarmacia.com. Entrega a palavra-passe provisória e a pessoa muda-a no primeiro login.</div>
+
+  <section class="admin-sheet">
+    <div class="admin-sheet-head">
+      <div>
+        <h2 class="admin-sheet-title">Administradores</h2>
+        <p class="admin-sheet-sub">O segundo fator é pedido no primeiro login</p>
+      </div>
+      <div class="admin-sheet-tools">
+        <label class="admin-sheet-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" placeholder="Nome ou email" aria-label="Pesquisar administradores" />
+        </label>
+      </div>
+    </div>
+
+    <form class="admin-equipa-form">
+      <div class="admin-form-group"><label>Nome</label><input type="text" class="admin-input" value="Joana Silva" /></div>
+      <div class="admin-form-group"><label>Email</label><input type="email" class="admin-input" value="joana@conhecafarmacia.com" /></div>
+      <div class="admin-form-group"><label>Palavra-passe provisória</label><input type="text" class="admin-input" placeholder="mínimo 10, com letras e números" /></div>
+      <div class="admin-form-group"><label>Nível</label><select class="admin-input"><option>Admin · redacção</option><option>Superadmin · tudo</option></select></div>
+      <div class="admin-equipa-form-actions">
+        <button type="button" class="admin-btn admin-btn-primary">Criar conta</button>
+        <button type="button" class="admin-btn">Cancelar</button>
+      </div>
+    </form>
+
+    <div class="admin-sheet-bar"><span class="admin-sheet-count">3 de 3</span></div>
+
+    <div class="admin-sheet-scroll">
+      <table class="admin-dt" style="--dt-cols: 2.4fr 1fr 1fr 54px">
+        <thead>
+          <tr><th>Nome</th><th>Nível</th><th>Último acesso</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="admin-dt-main">
+              <span class="admin-dt-title">Baptista Nunes (você)</span>
+              <span class="admin-dt-meta">baptista@conhecafarmacia.com</span>
+            </td>
+            <td class="admin-dt-cell" data-label="Nível"><span class="admin-st admin-st-ok"><i></i>Superadmin</span></td>
+            <td class="admin-dt-cell admin-dt-muted" data-label="Último acesso">12 dez 2026</td>
+            <td class="admin-dt-actions">
+              <details class="admin-rowmenu">
+                <summary aria-label="Mais ações"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary>
+                <div class="admin-rowmenu-panel">
+                  <button type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>Passar a superadmin</button>
+                  <button type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4M17 11l2 2 4-4"/></svg>Passar a admin</button>
+                  <button type="button" class="is-danger" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Eliminar</button>
+                </div>
+              </details>
+            </td>
+          </tr>
+          <tr>
+            <td class="admin-dt-main">
+              <span class="admin-dt-title">Joana Silva</span>
+              <span class="admin-dt-meta">joana@conhecafarmacia.com</span>
+            </td>
+            <td class="admin-dt-cell" data-label="Nível"><span class="admin-st admin-st-draft"><i></i>Admin</span></td>
+            <td class="admin-dt-cell admin-dt-muted" data-label="Último acesso">Nunca</td>
+            <td class="admin-dt-actions">
+              <details class="admin-rowmenu" open>
+                <summary aria-label="Mais ações"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary>
+                <div class="admin-rowmenu-panel">
+                  <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>Passar a superadmin</button>
+                  <button type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4M17 11l2 2 4-4"/></svg>Passar a admin</button>
+                  <button type="button" class="is-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Eliminar</button>
+                </div>
+              </details>
+            </td>
+          </tr>
+          <tr>
+            <td class="admin-dt-main">
+              <span class="admin-dt-title">Rui Mendes</span>
+              <span class="admin-dt-meta">rui@conhecafarmacia.com</span>
+            </td>
+            <td class="admin-dt-cell" data-label="Nível"><span class="admin-st admin-st-ok"><i></i>Superadmin</span></td>
+            <td class="admin-dt-cell admin-dt-muted" data-label="Último acesso">3 nov 2026</td>
+            <td class="admin-dt-actions">
+              <details class="admin-rowmenu">
+                <summary aria-label="Mais ações"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary>
+                <div class="admin-rowmenu-panel">
+                  <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>Passar a superadmin</button>
+                  <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4M17 11l2 2 4-4"/></svg>Passar a admin</button>
+                  <button type="button" class="is-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Eliminar</button>
+                </div>
+              </details>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-sheet-foot"><p class="admin-sheet-foot-count">3 administradores</p></div>
+  </section>
+
+</div>
+</body>
+</html>
+</body>
+</html>

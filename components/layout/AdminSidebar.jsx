@@ -40,7 +40,8 @@ import {
  * 256 px sempre verde-escura, itens numerados de 13.5 px, submenus com os
  * filhos alinhados à etiqueta do pai, e o utilizador no rodapé.
  *
- * O utilizador não é link: o painel do site não tem página de perfil.
+ * O nome do utilizador abre a Equipa, mas só para superadmin: é lá que se
+ * criam e gerem as outras contas. Para um admin simples fica texto.
  */
 export default function AdminSidebar({ lang, user, onLogout }) {
   const pathname = usePathname()
@@ -430,8 +431,20 @@ export default function AdminSidebar({ lang, user, onLogout }) {
           <div className="admin-sidebar-user">
             <span className="admin-sidebar-avatar">{iniciais(user?.name)}</span>
             <span className="admin-sidebar-identity">
-              <span className="admin-sidebar-name">{user?.name || 'Administrador'}</span>
-              <span className="admin-sidebar-role">Administração</span>
+              {user?.role === 'superadmin' ? (
+                <Link
+                  href={`/${lang}/admin/equipa`}
+                  className="admin-sidebar-name is-link"
+                  title="Gerir administradores"
+                >
+                  {user?.name || 'Administrador'}
+                </Link>
+              ) : (
+                <span className="admin-sidebar-name">{user?.name || 'Administrador'}</span>
+              )}
+              <span className="admin-sidebar-role">
+                {user?.role === 'superadmin' ? 'Superadmin' : 'Administração'}
+              </span>
             </span>
             <button
               className="admin-sidebar-btn"

@@ -27,7 +27,7 @@ export default async function AdminProtectedLayout({ children, params }) {
   const ctx = await getAdminSession()
   if (!ctx) redirect(`/${lang}/admin`)
 
-  const { supabase, user } = ctx
+  const { supabase, user, role } = ctx
 
   // SEC-ATH-06: segundo fator obrigatório. Sem TOTP inscrito, /admin/2fa é o
   // caminho (vive fora deste layout, por isso não há bloqueio circular).
@@ -44,6 +44,8 @@ export default async function AdminProtectedLayout({ children, params }) {
   const adminProfile = {
     name: adminUser?.name || '',
     email: adminUser?.email || user.email || '',
+    // O nível decide se o rodapé da barra lateral abre a Equipa.
+    role: role || 'admin',
   }
 
   return (

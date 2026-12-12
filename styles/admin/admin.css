@@ -1383,6 +1383,12 @@ html.dark {
   white-space: nowrap;
 }
 
+/* O nome abre a Equipa: só o superadmin o vê como link. */
+.admin-sidebar-name.is-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .admin-sidebar-role {
   display: block;
   font-size: 11px;
@@ -2140,6 +2146,39 @@ select.admin-input {
   margin-bottom: 8px;
   color: var(--admin-text);
   font-size: 13px;
+}
+
+/* Formulário em linha da Equipa (criar administrador) */
+.admin-equipa-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  align-items: end;
+  min-width: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--admin-divider);
+}
+
+.admin-equipa-form > .admin-form-group {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.admin-equipa-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .admin-equipa-form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-equipa-form-actions .admin-btn {
+    flex: 1;
+  }
 }
 
 /* Form actions (buttons row) */
@@ -5466,6 +5505,12 @@ html.dark .admin-main-content {
     height: 32px;
     border: 1px solid var(--admin-border);
     background: var(--admin-card-bg);
+  }
+
+  /* Na ficha do telemóvel o menu abre para dentro, não para fora do ecrã. */
+  .admin-dt-actions .admin-rowmenu-panel {
+    left: 0;
+    right: auto;
   }
 
   .admin-sheet-foot {
