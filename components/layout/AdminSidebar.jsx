@@ -2,8 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState, useCallback } from 'react'
-import { useTheme } from '@/components/providers/ThemeProvider'
+import { useState, useCallback } from 'react'
 import { featureEnabled } from '@/lib/features'
 import {
   Home,
@@ -12,8 +11,6 @@ import {
   Languages,
   Mail,
   Settings,
-  Sun,
-  Moon,
   LogOut,
   Menu,
   X,
@@ -35,18 +32,46 @@ import {
   Grid3x3,
   Trophy,
   School,
+  Plus,
 } from 'lucide-react'
 
+/**
+ * Sidebar do painel — a mesma linguagem da plataforma de gestão: barra de
+ * 256 px sempre verde-escura, itens numerados de 13.5 px, submenus com os
+ * filhos alinhados à etiqueta do pai, e o utilizador no rodapé.
+ *
+ * O utilizador não é link: o painel do site não tem página de perfil.
+ */
 export default function AdminSidebar({ lang, user, onLogout }) {
   const pathname = usePathname()
-  const [isOpen, setIsOpen] = useState(false)
-  // Submenus abrem só por clique na seta — o rato a passar por cima já não os
-  // abre, para não haver menus a saltar sem intenção.
-  const [interacoesOpen, setInteracoesOpen] = useState(false)
-  const [artigosOpen, setArtigosOpen] = useState(false)
-  const [eventosOpen, setEventosOpen] = useState(false)
-  const [conteudoLegalOpen, setConteudoLegalOpen] = useState(false)
-  const { isDark, toggleTheme } = useTheme()
+
+  // A gaveta mobile fecha sozinha ao navegar: guarda a rota em que abriu.
+  // Sem efeitos — a rota nova já não bate certo com a guardada.
+  const [gavetaAbertaEm, setGavetaAbertaEm] = useState(null)
+  const isOpen = gavetaAbertaEm === pathname
+
+  // Submenus: abrem sozinhos quando uma rota filha está activa e nunca se
+  // fecham sozinhos enquanto se navega dentro do grupo. O que o utilizador
+  // decide vale só na rota em que decidiu.
+  const [manual, setManual] = useState({ rota: null, aberto: {} })
+
+  const abertoDe = useCallback(
+    (chave, ativo) => {
+      const valor = manual.rota === pathname ? manual.aberto[chave] : undefined
+      return valor === undefined ? Boolean(ativo) : valor
+    },
+    [manual, pathname]
+  )
+
+  const alternar = useCallback(
+    (chave, ativo) => {
+      setManual((m) => {
+        const base = m.rota === pathname ? m.aberto : {}
+        return { rota: pathname, aberto: { ...base, [chave]: !abertoDe(chave, ativo) } }
+      })
+    },
+    [abertoDe, pathname]
+  )
 
   // Lives fundidas em Eventos (migração 159) — já não há admin de lives
   const links = [
@@ -60,25 +85,9 @@ export default function AdminSidebar({ lang, user, onLogout }) {
 
   const isActive = (href) => pathname === href || pathname.startsWith(href + '/')
 
-  // Sem hover, o grupo abre-se sozinho ao entrar numa das suas rotas — senão
-  // o item activo ficava escondido dentro de um submenu fechado. Tal como na
-  // gestão, nunca se fecha sozinho enquanto se navega dentro do grupo.
-  useEffect(() => {
-    const dentroDe = (rotas) => rotas.some((rota) => isActive(`/${lang}/admin/${rota}`))
-    if (dentroDe(['artigos', 'traducoes', 'cientificos'])) setArtigosOpen(true)
-    if (dentroDe(['eventos', 'inscritos'])) setEventosOpen(true)
-    if (dentroDe(['interacoes', 'alvos'])) setInteracoesOpen(true)
-    if (dentroDe(['conteudo-legal'])) setConteudoLegalOpen(true)
-  }, [pathname])
-
-  // Fechar sidebar ao navegar (mobile)
-  useEffect(() => {
-    setIsOpen(false)
-  }, [pathname])
-
   // Fechar sidebar ao clicar no overlay
   const handleOverlayClick = useCallback(() => {
-    setIsOpen(false)
+    setGavetaAbertaEm(null)
   }, [])
 
   return (
@@ -88,8 +97,8 @@ export default function AdminSidebar({ lang, user, onLogout }) {
         className="admin-hamburger"
         id="hamburger-btn"
         aria-label={isOpen ? 'Fechar menu' : 'Abrir menu'}
-        onClick={() => setIsOpen(!isOpen)}
-        onMouseDown={(e) => { e.preventDefault(); setIsOpen(!isOpen); }}
+        onClick={() => setGavetaAbertaEm(isOpen ? null : pathname)}
+        onMouseDown={(e) => { e.preventDefault(); setGavetaAbertaEm(isOpen ? null : pathname); }}
         style={{
           position: 'fixed',
           top: 12,
@@ -125,7 +134,7 @@ export default function AdminSidebar({ lang, user, onLogout }) {
               src="/logo/logo-principal-branco.svg"
               alt="conheceFarma"
             />
-            <p className="admin-sidebar-subtitle">Painel Administrativo</p>
+            <p className="admin-sidebar-subtitle">Painel do site</p>
           </div>
         </div>
 
@@ -135,7 +144,7 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const href = `/${lang}/admin/dashboard`
             return (
               <Link href={href} className={isActive(href) ? 'active' : ''}>
-                <Home size={20} /> Dashboard
+                <Home size={16} /> Dashboard
               </Link>
             )
           })()}
@@ -148,32 +157,34 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const artigosActive = isActive(artigosHref)
             const traducoesActive = isActive(traducoesHref)
             const cientificosActive = isActive(cientificosHref)
+            const grupoAtivo = artigosActive || traducoesActive || cientificosActive
+            const aberto = abertoDe('artigos', grupoAtivo)
             return (
               <div
-                className={`admin-nav-group${artigosOpen ? ' is-open' : ''}${artigosActive || traducoesActive || cientificosActive ? ' has-active' : ''}`}
+                className={`admin-nav-group${aberto ? ' is-open' : ''}${grupoAtivo ? ' has-active' : ''}`}
               >
                 <div className="admin-nav-row">
                   <Link href={artigosHref} className={artigosActive ? 'active' : ''}>
-                    <FileText size={20} /> Artigos
+                    <FileText size={16} /> Artigos
                   </Link>
                   <button
                     type="button"
                     className="admin-nav-arrow"
-                    onClick={(e) => { e.stopPropagation(); setArtigosOpen((o) => !o) }}
-                    aria-expanded={artigosOpen}
+                    onClick={(e) => { e.stopPropagation(); alternar('artigos', grupoAtivo) }}
+                    aria-expanded={aberto}
                     aria-label="Abrir ou fechar submenu de Artigos"
-                    title={artigosOpen ? 'Fechar submenu' : 'Abrir submenu'}
+                    title={aberto ? 'Fechar submenu' : 'Abrir submenu'}
                   >
-                    <ChevronDown size={16} className={artigosOpen ? 'is-open' : ''} />
+                    <ChevronDown size={16} className={aberto ? 'is-open' : ''} />
                   </button>
                 </div>
-                {artigosOpen && (
+                {aberto && (
                   <div className="admin-nav-submenu">
                     <Link href={traducoesHref} className={traducoesActive ? 'active' : ''}>
-                      <Languages size={16} /> Traduções EN
+                      <Languages size={14} /> Traduções EN
                     </Link>
                     <Link href={cientificosHref} className={cientificosActive ? 'active' : ''}>
-                      <Microscope size={16} /> Científicos
+                      <Microscope size={14} /> Científicos
                     </Link>
                   </div>
                 )}
@@ -187,29 +198,31 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const inscritosHref = `/${lang}/admin/inscritos`
             const eventosActive = isActive(eventosHref)
             const inscritosActive = isActive(inscritosHref)
+            const grupoAtivo = eventosActive || inscritosActive
+            const aberto = abertoDe('eventos', grupoAtivo)
             return (
               <div
-                className={`admin-nav-group${eventosOpen ? ' is-open' : ''}${eventosActive || inscritosActive ? ' has-active' : ''}`}
+                className={`admin-nav-group${aberto ? ' is-open' : ''}${grupoAtivo ? ' has-active' : ''}`}
               >
                 <div className="admin-nav-row">
                   <Link href={eventosHref} className={eventosActive ? 'active' : ''}>
-                    <Calendar size={20} /> Eventos
+                    <Calendar size={16} /> Eventos
                   </Link>
                   <button
                     type="button"
                     className="admin-nav-arrow"
-                    onClick={(e) => { e.stopPropagation(); setEventosOpen((o) => !o) }}
-                    aria-expanded={eventosOpen}
+                    onClick={(e) => { e.stopPropagation(); alternar('eventos', grupoAtivo) }}
+                    aria-expanded={aberto}
                     aria-label="Abrir ou fechar submenu de Eventos"
-                    title={eventosOpen ? 'Fechar submenu' : 'Abrir submenu'}
+                    title={aberto ? 'Fechar submenu' : 'Abrir submenu'}
                   >
-                    <ChevronDown size={16} className={eventosOpen ? 'is-open' : ''} />
+                    <ChevronDown size={16} className={aberto ? 'is-open' : ''} />
                   </button>
                 </div>
-                {eventosOpen && (
+                {aberto && (
                   <div className="admin-nav-submenu">
                     <Link href={inscritosHref} className={inscritosActive ? 'active' : ''}>
-                      <Users size={16} /> Inscritos
+                      <Users size={14} /> Inscritos
                     </Link>
                   </div>
                 )}
@@ -222,7 +235,7 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const href = `/${lang}/admin/entrevistas`
             return (
               <Link href={href} className={isActive(href) ? 'active' : ''}>
-                <Mic size={20} /> Entrevistas
+                <Mic size={16} /> Entrevistas
               </Link>
             )
           })()}
@@ -232,7 +245,7 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const href = `/${lang}/admin/flashcards`
             return (
               <Link href={href} className={isActive(href) ? 'active' : ''}>
-                <Layers size={20} /> Flashcards
+                <Layers size={16} /> Flashcards
               </Link>
             )
           })()}
@@ -242,7 +255,7 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const href = `/${lang}/admin/quiz`
             return (
               <Link href={href} className={isActive(href) ? 'active' : ''}>
-                <ListChecks size={20} /> Quiz
+                <ListChecks size={16} /> Quiz
               </Link>
             )
           })()}
@@ -252,7 +265,7 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const Icon = link.icon
             return (
               <Link key={link.href} href={link.href} className={isActive(link.href) ? 'active' : ''}>
-                <Icon size={20} /> {link.label}
+                <Icon size={16} /> {link.label}
               </Link>
             )
           })}
@@ -262,7 +275,7 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const href = `/${lang}/admin/classes`
             return (
               <Link href={href} className={isActive(href) ? 'active' : ''}>
-                <Grid3x3 size={20} /> Classes
+                <Grid3x3 size={16} /> Classes
               </Link>
             )
           })()}
@@ -275,7 +288,7 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const href = `/${lang}/admin/competicoes`
             return (
               <Link href={href} className={isActive(href) ? 'active' : ''}>
-                <Trophy size={20} /> Competições
+                <Trophy size={16} /> Competições
               </Link>
             )
           })()}
@@ -285,7 +298,7 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const href = `/${lang}/admin/schools`
             return (
               <Link href={href} className={isActive(href) ? 'active' : ''}>
-                <School size={20} /> Escolas
+                <School size={16} /> Escolas
               </Link>
             )
           })()}
@@ -302,35 +315,37 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const dimensoesActive = isActive(dimensoesHref)
             const alvosActive = isActive(alvosHref)
             const drugLinksActive = isActive(drugLinksHref)
+            const grupoAtivo = interacoesActive || dimensoesActive || alvosActive || drugLinksActive
+            const aberto = abertoDe('interacoes', grupoAtivo)
             return (
               <div
-                className={`admin-nav-group${interacoesOpen ? ' is-open' : ''}${interacoesActive || dimensoesActive || alvosActive || drugLinksActive ? ' has-active' : ''}`}
+                className={`admin-nav-group${aberto ? ' is-open' : ''}${grupoAtivo ? ' has-active' : ''}`}
               >
                 <div className="admin-nav-row">
                   <Link href={interacoesHref} className={interacoesActive ? 'active' : ''}>
-                    <Pill size={20} /> Interações
+                    <Pill size={16} /> Interações
                   </Link>
                   <button
                     type="button"
                     className="admin-nav-arrow"
-                    onClick={(e) => { e.stopPropagation(); setInteracoesOpen((o) => !o) }}
-                    aria-expanded={interacoesOpen}
+                    onClick={(e) => { e.stopPropagation(); alternar('interacoes', grupoAtivo) }}
+                    aria-expanded={aberto}
                     aria-label="Abrir ou fechar submenu de Interações"
-                    title={interacoesOpen ? 'Fechar submenu' : 'Abrir submenu'}
+                    title={aberto ? 'Fechar submenu' : 'Abrir submenu'}
                   >
-                    <ChevronDown size={16} className={interacoesOpen ? 'is-open' : ''} />
+                    <ChevronDown size={16} className={aberto ? 'is-open' : ''} />
                   </button>
                 </div>
-                {interacoesOpen && (
+                {aberto && (
                   <div className="admin-nav-submenu">
                     <Link href={dimensoesHref} className={dimensoesActive ? 'active' : ''}>
-                      <Layers size={16} /> Dimensões
+                      <Layers size={14} /> Dimensões
                     </Link>
                     <Link href={alvosHref} className={alvosActive ? 'active' : ''}>
-                      <Atom size={16} /> Alvos Moleculares
+                      <Atom size={14} /> Alvos Moleculares
                     </Link>
                     <Link href={drugLinksHref} className={drugLinksActive ? 'active' : ''}>
-                      <Workflow size={16} /> Fármaco ↔ Alvo
+                      <Workflow size={14} /> Fármaco ↔ Alvo
                     </Link>
                   </div>
                 )}
@@ -343,7 +358,7 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const Icon = link.icon
             return (
               <Link key={link.href} href={link.href} className={isActive(link.href) ? 'active' : ''}>
-                <Icon size={20} /> {link.label}
+                <Icon size={16} /> {link.label}
               </Link>
             )
           })}
@@ -356,35 +371,37 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const faqActive = isActive(faqHref)
             const politicaActive = isActive(politicaHref)
             const termosActive = isActive(termosHref)
+            const grupoAtivo = faqActive || politicaActive || termosActive
+            const aberto = abertoDe('conteudo-legal', grupoAtivo)
             return (
               <div
-                className={`admin-nav-group${conteudoLegalOpen ? ' is-open' : ''}${faqActive || politicaActive || termosActive ? ' has-active' : ''}`}
+                className={`admin-nav-group${aberto ? ' is-open' : ''}${grupoAtivo ? ' has-active' : ''}`}
               >
                 <div className="admin-nav-row">
                   <Link href={faqHref} className={faqActive || politicaActive ? 'active' : ''}>
-                    <Scale size={20} /> Conteúdo Legal
+                    <Scale size={16} /> Conteúdo Legal
                   </Link>
                   <button
                     type="button"
                     className="admin-nav-arrow"
-                    onClick={(e) => { e.stopPropagation(); setConteudoLegalOpen((o) => !o) }}
-                    aria-expanded={conteudoLegalOpen}
+                    onClick={(e) => { e.stopPropagation(); alternar('conteudo-legal', grupoAtivo) }}
+                    aria-expanded={aberto}
                     aria-label="Abrir ou fechar submenu de Conteúdo Legal"
-                    title={conteudoLegalOpen ? 'Fechar submenu' : 'Abrir submenu'}
+                    title={aberto ? 'Fechar submenu' : 'Abrir submenu'}
                   >
-                    <ChevronDown size={16} className={conteudoLegalOpen ? 'is-open' : ''} />
+                    <ChevronDown size={16} className={aberto ? 'is-open' : ''} />
                   </button>
                 </div>
-                {conteudoLegalOpen && (
+                {aberto && (
                   <div className="admin-nav-submenu">
                     <Link href={faqHref} className={faqActive ? 'active' : ''}>
-                      <HelpCircle size={16} /> FAQ
+                      <HelpCircle size={14} /> FAQ
                     </Link>
                     <Link href={politicaHref} className={politicaActive ? 'active' : ''}>
-                      <Shield size={16} /> Política de Privacidade
+                      <Shield size={14} /> Política de Privacidade
                     </Link>
                     <Link href={termosHref} className={termosActive ? 'active' : ''}>
-                      <FileText size={16} /> Termos de Utilização
+                      <FileText size={14} /> Termos de Utilização
                     </Link>
                   </div>
                 )}
@@ -397,33 +414,35 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             const href = `/${lang}/admin/definicoes`
             return (
               <Link href={href} className={isActive(href) ? 'active' : ''}>
-                <Settings size={20} /> Definições
+                <Settings size={16} /> Definições
               </Link>
             )
           })()}
         </nav>
 
         <div className="admin-sidebar-footer">
-          <button
-            className="admin-sidebar-btn"
-            onClick={toggleTheme}
-            onMouseDown={(e) => e.preventDefault()}
-            aria-label="Toggle dark mode"
-            title={isDark ? 'Modo claro' : 'Modo escuro'}
-          >
-            <Sun size={20} className="sun-icon" style={{ display: isDark ? 'none' : 'block' }} />
-            <Moon size={20} className="moon-icon" style={{ display: isDark ? 'block' : 'none' }} />
-          </button>
+          {/* Ação principal — o par do "Nova atividade" do gestão */}
+          <Link href={`/${lang}/admin/artigos/new`} className="admin-sidebar-cta">
+            <Plus size={15} />
+            Novo artigo
+          </Link>
 
-          <button
-            className="admin-sidebar-btn"
-            onClick={onLogout}
-            onMouseDown={(e) => { e.preventDefault(); onLogout(); }}
-            aria-label="Sair"
-            title="Terminar sessão"
-          >
-            <LogOut size={20} />
-          </button>
+          <div className="admin-sidebar-user">
+            <span className="admin-sidebar-avatar">{iniciais(user?.name)}</span>
+            <span className="admin-sidebar-identity">
+              <span className="admin-sidebar-name">{user?.name || 'Administrador'}</span>
+              <span className="admin-sidebar-role">Administração</span>
+            </span>
+            <button
+              className="admin-sidebar-btn"
+              onClick={onLogout}
+              onMouseDown={(e) => { e.preventDefault(); onLogout(); }}
+              aria-label="Sair"
+              title="Terminar sessão"
+            >
+              <LogOut size={17} />
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -437,4 +456,14 @@ export default function AdminSidebar({ lang, user, onLogout }) {
       `}</style>
     </>
   )
+}
+
+/** Duas iniciais do nome — o mesmo monograma do gestão. */
+function iniciais(nome) {
+  return (nome || 'Administrador')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('')
 }

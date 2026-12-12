@@ -20,18 +20,21 @@ import GateQuestionsSection from '@/components/admin/GateQuestionsSection'
  */
 
 export default function DefinicoesPage() {
+  // Coluna de 768 px: o cabeçalho e as secções têm a mesma largura, por isso
+  // as duas réguas fortes alinham — como nas definições do gestão.
   return (
-    <>
+    <div className="admin-settings-page">
       <div className="admin-page-header">
+        <span className="admin-page-kicker">Conta</span>
         <h1 className="admin-page-title">Definições</h1>
-        <p className="admin-page-subtitle">Gerir perfil, segurança e preferências</p>
+        <p className="admin-page-subtitle">Gere o seu perfil, a segurança e as preferências do painel.</p>
       </div>
 
       <ProfileSection />
-      <PasswordSection />
       <TwoFactorSection />
       <GateQuestionsSection />
-    </>
+      <PasswordSection />
+    </div>
   )
 }
 
@@ -129,6 +132,20 @@ function ProfileSection() {
       <p style={{ color: 'var(--admin-text-muted)', fontSize: 13, marginBottom: 20, lineHeight: 1.6 }}>
         Gerir os seus dados pessoais. O email é gerido pelo sistema de autenticação e não pode ser alterado aqui.
       </p>
+
+      {/* Identidade no topo, como no Perfil do gestão */}
+      {name && (
+        <div className="admin-settings-identity">
+          <span className="admin-settings-avatar">{iniciais(name)}</span>
+          <div>
+            <p className="admin-settings-name">
+              {name}
+              <span className="admin-settings-pill">Administração</span>
+            </p>
+            <p className="admin-settings-mail">{email}</p>
+          </div>
+        </div>
+      )}
 
       {success && (
         <div style={{
@@ -359,4 +376,14 @@ function PasswordSection() {
       </form>
     </div>
   )
+}
+
+/** Duas iniciais do nome — o mesmo monograma do gestão. */
+function iniciais(nome) {
+  return (nome || 'Administrador')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('')
 }

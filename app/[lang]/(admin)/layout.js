@@ -35,9 +35,9 @@ export default async function AdminLayout({ children, params }) {
   return (
     <AuthGuard>
       <div className="admin-layout">
-        <AdminSidebar lang={lang} />
+        <AdminSidebar lang={lang} user={adminProfile} />
         <div className="admin-main">
-          <AdminTopBar user={adminProfile} />
+          <AdminTopBar />
           <div className="admin-content">
             {children}
           </div>

@@ -32,7 +32,7 @@ export default function AdminSidebarWrapper({ lang, user, children }) {
         onLogout={handleLogout}
       />
       <div className="admin-main-content">
-        <AdminTopBar user={user} />
+        <AdminTopBar />
         <div className="admin-content">
           {children}
         </div>
