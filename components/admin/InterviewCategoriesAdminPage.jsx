@@ -10,7 +10,14 @@ import {
   deleteInterviewCategory,
 } from '@/lib/actions/content'
 import ConfirmModal from '@/components/admin/ConfirmModal'
-import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetBar,
+  SheetEmpty,
+  SheetFoot,
+} from '@/components/admin/AdminTable'
 
 function generateSlug(name) {
   return (name || '')
@@ -24,10 +31,9 @@ function generateSlug(name) {
 const EMPTY = { name: '', slug: '', color: '#0a844f', sort_order: 0 }
 
 /**
- * InterviewCategoriesAdminPage — CRUD das categorias de entrevistas
- * (geríveis, padrão das categorias científicas). Adição no topo + edição
- * inline por linha. Eliminação só superadmin e bloqueada quando a categoria
- * tem entrevistas ativas.
+ * InterviewCategoriesAdminPage — CRUD das categorias de entrevistas.
+ * Uma caixa: formulário de adição em cima, tabela em baixo, edição na linha.
+ * Eliminar só para superadmin e bloqueado quando a categoria tem entrevistas.
  */
 export default function InterviewCategoriesAdminPage({ categories = [], currentUserRole }) {
   const router = useRouter()
@@ -90,65 +96,69 @@ export default function InterviewCategoriesAdminPage({ categories = [], currentU
 
   return (
     <>
-      <div className="admin-page-header">
-        <h1 className="admin-page-title">Categorias de Entrevistas</h1>
-        <p className="admin-page-subtitle">Gerir as categorias das entrevistas (adicionar novas ao longo do tempo)</p>
-      </div>
-
-      <div className="admin-dashboard-card" style={{ marginBottom: 16 }}>
-        <h3 style={{ marginBottom: 12 }}>Adicionar Categoria</h3>
-        <form onSubmit={handleCreate} className="admin-form">
-          <div className="admin-form-grid">
-            <div className="admin-form-group">
-              <label>Nome</label>
-              <input type="text" value={newCat.name} required
-                onChange={(e) => handleNewName(e.target.value)} className="admin-input" placeholder="Farmacologia Clínica" />
-            </div>
-            <div className="admin-form-group">
-              <label>Slug</label>
-              <input type="text" value={newCat.slug} required
-                onChange={(e) => { setNewCat((prev) => ({ ...prev, slug: e.target.value })); setSlugEdited(true) }}
-                className="admin-input" placeholder="farmacologia-clinica" />
-            </div>
-            <div className="admin-form-group">
-              <label>Cor</label>
-              <input type="text" value={newCat.color} required
-                onChange={(e) => setNewCat((prev) => ({ ...prev, color: e.target.value }))}
-                className="admin-input" placeholder="#0a844f" />
-            </div>
-            <div className="admin-form-group">
-              <label>Ordem</label>
-              <input type="number" value={newCat.sort_order}
-                onChange={(e) => setNewCat((prev) => ({ ...prev, sort_order: parseInt(e.target.value, 10) || 0 }))}
-                className="admin-input" />
-            </div>
-          </div>
-          {error && <div className="admin-error-message" style={{ display: 'block' }}>{error}</div>}
-          <div className="admin-form-actions">
-            <button type="submit" className="admin-btn admin-btn-primary" disabled={saving}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              <Plus size={16} /> {saving ? 'A guardar...' : 'Adicionar Categoria'}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <div className="admin-dashboard-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h3>Categorias ({categories.length})</h3>
+      <div className="admin-page-header has-action">
+        <div>
+          <span className="admin-page-kicker">Taxonomias</span>
+          <h1 className="admin-page-title">Categorias de Entrevistas</h1>
+          <p className="admin-page-subtitle">Nome, cor e ordem das categorias das entrevistas.</p>
+          <p className="admin-page-facts"><b>{categories.length}</b> categorias</p>
         </div>
+      </div>
+
+      <Sheet>
+        <SheetHead title="Categorias" subtitle="A cor aparece nas fichas do site" />
+
+        {/* Formulário de adição, dentro da mesma caixa */}
+        <form
+          onSubmit={handleCreate}
+          style={{ display: 'grid', gridTemplateColumns: '1.4fr 1.4fr 110px 90px auto', gap: 10, alignItems: 'end', padding: '14px 0', borderBottom: '1px solid var(--admin-divider)' }}
+        >
+          <label className="admin-form-group">
+            <span>Nome</span>
+            <input type="text" value={newCat.name} required onChange={(e) => handleNewName(e.target.value)} className="admin-input" placeholder="Farmacologia Clínica" />
+          </label>
+          <label className="admin-form-group">
+            <span>Slug</span>
+            <input
+              type="text"
+              value={newCat.slug}
+              required
+              onChange={(e) => { setNewCat((prev) => ({ ...prev, slug: e.target.value })); setSlugEdited(true) }}
+              className="admin-input"
+              placeholder="farmacologia-clinica"
+            />
+          </label>
+          <label className="admin-form-group">
+            <span>Cor</span>
+            <input type="text" value={newCat.color} required onChange={(e) => setNewCat((prev) => ({ ...prev, color: e.target.value }))} className="admin-input" placeholder="#0a844f" />
+          </label>
+          <label className="admin-form-group">
+            <span>Ordem</span>
+            <input
+              type="number"
+              value={newCat.sort_order}
+              onChange={(e) => setNewCat((prev) => ({ ...prev, sort_order: parseInt(e.target.value, 10) || 0 }))}
+              className="admin-input"
+            />
+          </label>
+          <button type="submit" className="admin-btn admin-btn-primary" disabled={saving}>
+            <Plus size={16} />
+            {saving ? 'A guardar…' : 'Adicionar'}
+          </button>
+        </form>
+
+        {error && <div className="admin-form-error">{error}</div>}
+
+        <SheetBar count={`${categories.length} ${categories.length === 1 ? 'categoria' : 'categorias'}`} />
 
         {categories.length === 0 ? (
-          <p style={{ color: 'var(--admin-text-muted)', textAlign: 'center', padding: 40 }}>
-            Nenhuma categoria criada
-          </p>
+          <SheetEmpty>Nenhuma categoria criada.</SheetEmpty>
         ) : (
-          <div className="admin-table-wrapper admin-desktop-only">
-            <table className="admin-table">
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': '2.4fr 1fr .7fr 54px' }}>
               <thead>
                 <tr>
                   <th>Nome</th>
-                  <th>Slug</th>
                   <th>Cor</th>
                   <th>Ordem</th>
                   <th>Ações</th>
@@ -158,37 +168,37 @@ export default function InterviewCategoriesAdminPage({ categories = [], currentU
                 {categories.map((cat) =>
                   editId === cat.id ? (
                     <tr key={cat.id}>
-                      <td colSpan={5}>
-                        <form onSubmit={handleUpdate} className="admin-form" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 120px 80px auto', gap: 8, alignItems: 'end' }}>
-                          <div className="admin-form-group">
-                            <label>Nome</label>
-                            <input type="text" value={editCat.name} required
-                              onChange={(e) => setEditCat((prev) => ({ ...prev, name: e.target.value }))}
-                              className="admin-input" />
-                          </div>
-                          <div className="admin-form-group">
-                            <label>Slug</label>
-                            <input type="text" value={editCat.slug}
-                              onChange={(e) => setEditCat((prev) => ({ ...prev, slug: e.target.value }))}
-                              className="admin-input" />
-                          </div>
-                          <div className="admin-form-group">
-                            <label>Cor</label>
-                            <input type="text" value={editCat.color}
-                              onChange={(e) => setEditCat((prev) => ({ ...prev, color: e.target.value }))}
-                              className="admin-input" />
-                          </div>
-                          <div className="admin-form-group">
-                            <label>Ordem</label>
-                            <input type="number" value={editCat.sort_order}
+                      <td colSpan={4} style={{ gridColumn: '1 / -1' }}>
+                        <form
+                          onSubmit={handleUpdate}
+                          style={{ display: 'grid', gridTemplateColumns: '1.4fr 1.4fr 110px 90px auto', gap: 10, alignItems: 'end' }}
+                        >
+                          <label className="admin-form-group">
+                            <span>Nome</span>
+                            <input type="text" value={editCat.name} required onChange={(e) => setEditCat((prev) => ({ ...prev, name: e.target.value }))} className="admin-input" />
+                          </label>
+                          <label className="admin-form-group">
+                            <span>Slug</span>
+                            <input type="text" value={editCat.slug} onChange={(e) => setEditCat((prev) => ({ ...prev, slug: e.target.value }))} className="admin-input" />
+                          </label>
+                          <label className="admin-form-group">
+                            <span>Cor</span>
+                            <input type="text" value={editCat.color} onChange={(e) => setEditCat((prev) => ({ ...prev, color: e.target.value }))} className="admin-input" />
+                          </label>
+                          <label className="admin-form-group">
+                            <span>Ordem</span>
+                            <input
+                              type="number"
+                              value={editCat.sort_order}
                               onChange={(e) => setEditCat((prev) => ({ ...prev, sort_order: parseInt(e.target.value, 10) || 0 }))}
-                              className="admin-input" />
-                          </div>
+                              className="admin-input"
+                            />
+                          </label>
                           <div style={{ display: 'flex', gap: 6 }}>
-                            <button type="submit" className="admin-btn admin-btn-primary" disabled={saving}>
+                            <button type="submit" className="admin-btn admin-btn-primary" disabled={saving} aria-label="Guardar">
                               <Save size={14} />
                             </button>
-                            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditId(null)}>
+                            <button type="button" className="admin-btn" onClick={() => setEditId(null)} aria-label="Cancelar">
                               <X size={14} />
                             </button>
                           </div>
@@ -197,27 +207,32 @@ export default function InterviewCategoriesAdminPage({ categories = [], currentU
                     </tr>
                   ) : (
                     <tr key={cat.id}>
-                      <td>{escapeHtml(cat.name)}</td>
-                      <td>{escapeHtml(cat.slug)}</td>
-                      <td>
+                      <td className="admin-dt-main">
+                        <span className="admin-dt-title">{escapeHtml(cat.name)}</span>
+                        <span className="admin-dt-meta">{escapeHtml(cat.slug)}</span>
+                      </td>
+                      <td className="admin-dt-cell" data-label="Cor">
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                          <span style={{ width: 16, height: 16, borderRadius: 4, background: cat.color, display: 'inline-block' }} />
+                          <span style={{ width: 14, height: 14, borderRadius: 4, background: cat.color, display: 'inline-block' }} />
                           {escapeHtml(cat.color)}
                         </span>
                       </td>
-                      <td>{cat.sort_order}</td>
-                      <td>
-                        <div className="admin-actions">
-                          <button type="button" className="admin-btn admin-btn-secondary" onClick={() => startEdit(cat)}>
-                            <Pencil size={14} /> Editar
-                          </button>
-                          {currentUserRole === 'superadmin' && (
-                            <button type="button" className="admin-btn admin-btn-danger"
-                              onClick={() => setConfirmDelete(cat)}>
-                              <Trash2 size={14} /> Eliminar
+                      <td className="admin-dt-cell admin-dt-num" data-label="Ordem">
+                        {cat.sort_order}
+                      </td>
+                      <td className="admin-dt-actions">
+                        <button type="button" className="admin-act admin-act-primary" onClick={() => startEdit(cat)}>
+                          <Pencil />
+                          Editar
+                        </button>
+                        {currentUserRole === 'superadmin' && (
+                          <RowMenu>
+                            <button type="button" className="is-danger" onClick={() => setConfirmDelete(cat)}>
+                              <Trash2 />
+                              Eliminar
                             </button>
-                          )}
-                        </div>
+                          </RowMenu>
+                        )}
                       </td>
                     </tr>
                   )
@@ -227,91 +242,8 @@ export default function InterviewCategoriesAdminPage({ categories = [], currentU
           </div>
         )}
 
-        {categories.length > 0 && (
-          <MobileCards label="Lista de categorias">
-            {categories.map((cat) => (
-              <MobileCard key={cat.id}>
-                {editId === cat.id ? (
-                  <form onSubmit={handleUpdate} className="admin-form">
-                    <div style={{ display: 'grid', gap: 8 }}>
-                      <div className="admin-form-group">
-                        <label>Nome</label>
-                        <input
-                          type="text"
-                          value={editCat.name}
-                          required
-                          onChange={(e) => setEditCat((prev) => ({ ...prev, name: e.target.value }))}
-                          className="admin-input"
-                        />
-                      </div>
-                      <div className="admin-form-group">
-                        <label>Slug</label>
-                        <input
-                          type="text"
-                          value={editCat.slug}
-                          onChange={(e) => setEditCat((prev) => ({ ...prev, slug: e.target.value }))}
-                          className="admin-input"
-                        />
-                      </div>
-                      <div className="admin-form-group">
-                        <label>Cor</label>
-                        <input
-                          type="text"
-                          value={editCat.color}
-                          onChange={(e) => setEditCat((prev) => ({ ...prev, color: e.target.value }))}
-                          className="admin-input"
-                        />
-                      </div>
-                      <div className="admin-form-group">
-                        <label>Ordem</label>
-                        <input
-                          type="number"
-                          value={editCat.sort_order}
-                          onChange={(e) => setEditCat((prev) => ({ ...prev, sort_order: parseInt(e.target.value, 10) || 0 }))}
-                          className="admin-input"
-                        />
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-                      <button type="submit" className="admin-mbtn admin-mbtn-primary" disabled={saving}>
-                        <Save size={14} /> Guardar
-                      </button>
-                      <button type="button" className="admin-mbtn" onClick={() => setEditId(null)}>
-                        Cancelar
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <>
-                    <MobileCardHead
-                      title={escapeHtml(cat.name)}
-                      meta={escapeHtml(cat.slug)}
-                      status={
-                        <span className="admin-badge" style={{ background: `${cat.color}22`, color: cat.color }}>
-                          {escapeHtml(cat.color)}
-                        </span>
-                      }
-                    />
-                    <MobileStats items={[{ label: 'Ordem', value: cat.sort_order }]} />
-                    <div className="admin-mcard-actions">
-                      <button type="button" className="admin-mbtn admin-mbtn-primary" onClick={() => startEdit(cat)}>
-                        <Pencil size={14} /> Editar
-                      </button>
-                      {currentUserRole === 'superadmin' && (
-                        <MobileMenu>
-                          <button type="button" className="admin-mmenu-danger" onClick={() => setConfirmDelete(cat)}>
-                            <Trash2 size={14} /> Eliminar
-                          </button>
-                        </MobileMenu>
-                      )}
-                    </div>
-                  </>
-                )}
-              </MobileCard>
-            ))}
-          </MobileCards>
-        )}
-      </div>
+        <SheetFoot count={`${categories.length} ${categories.length === 1 ? 'categoria' : 'categorias'}`} />
+      </Sheet>
 
       <ConfirmModal
         isOpen={!!confirmDelete}

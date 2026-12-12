@@ -7,10 +7,13 @@ numa caixa com separadores), Protocolos (2 tabelas), Classes, Flashcards (decks 
 cartões), Competições, ranking da Competição e Turmas.
 Inscritos também migrado, com seleção, barra de presenças e ação em lote.
 
-Fase 2 (catálogo clínico) — feita: `InteractionAdminTable` (Interações e Pares)
-e `AlvosAdminPage`. Em falta: `DrugAdminTable` (Interações — fármacos e
-Fármacos), `DimensoesAdminPage` e `DrugTargetRolesAdminPage` (Fármaco ↔ Alvo).
+Fase 2 (catálogo clínico) concluída: `DrugAdminTable` (Interações e Fármacos,
+com as formas dentro da linha a funcionar), `InteractionAdminTable` (Interações
+e Pares), `DimensoesAdminPage`, `AlvosAdminPage` e `DrugTargetRolesAdminPage`.
 Cartões de números passam a usar `components/admin/KpiCards.jsx`.
+
+Fase 4 (taxonomias e legais) — feita: Categorias de entrevistas.
+Em falta: Categorias científicas, Escolas, Quiz, Termos, Privacidade e Traduções.
 
 Fase 3 (pessoas) concluída: Inscritos (já antes) e Subscritores
 (`SubscribersTable`, agora caixa única com separadores e seleção no modo manual).
