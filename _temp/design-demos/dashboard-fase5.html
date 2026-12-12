@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dashboard · pré-visualização da Fase 5</title>
+<!--
+  PRÉ-VISUALIZAÇÃO. Não é o painel a correr: é uma maquete para decidir.
+  Usa o admin.css real, para o desenho ser o mesmo do painel.
+-->
+<link rel="stylesheet" href="../../styles/admin/admin.css" />
+<style>
+  :root {
+    --font-sans: -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-display: Georgia, "Times New Roman", serif;
+  }
+  body { margin: 0; background: var(--admin-bg); color: var(--admin-text); font-family: var(--font-sans); }
+
+  /* Barra de aviso: o que este ficheiro é (e não é). */
+  .aviso {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+    padding: 10px 24px;
+    background: #fff8e6; color: #7a5b00;
+    border-bottom: 1px solid #f0d27a;
+    font-size: 12.5px;
+  }
+  html.dark .aviso { background: #2a2410; color: #f0d27a; border-bottom-color: #4a3f14; }
+  .aviso b { font-weight: 700; }
+  .aviso .espaco { flex: 1; }
+
+  .lapis { display: flex; gap: 6px; }
+  .lapis button {
+    appearance: none; cursor: pointer;
+    border: 1px solid var(--admin-border); background: var(--admin-card-bg);
+    color: var(--admin-text); font: inherit; font-size: 12px;
+    padding: 5px 12px; border-radius: 6px;
+  }
+  .lapis button.is-on { background: var(--admin-text); color: var(--admin-bg); border-color: var(--admin-text); }
+
+  .palco { max-width: 1160px; margin: 0 auto; padding: 28px 24px 64px; }
+  .legenda {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--admin-text-muted); margin: 0 0 12px;
+  }
+
+  /* Bloco do «antes»: reproduz o que está no painel hoje. */
+  .antes-layout { display: grid; grid-template-columns: 1.55fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .antes-layout { grid-template-columns: 1fr; } }
+
+  .placeholders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  @media (max-width: 900px) { .placeholders { grid-template-columns: 1fr; } }
+  .ph {
+    border: 1px dashed var(--admin-border); border-radius: 12px;
+    padding: 22px 18px; font-size: 12.5px; color: var(--admin-text-muted);
+    background: color-mix(in srgb, var(--admin-bg-alt) 45%, transparent);
+  }
+  .ph b { display: block; color: var(--admin-text); font-size: 13px; margin-bottom: 4px; }
+
+  .nota { font-size: 12.5px; color: var(--admin-text-muted); margin: 10px 0 22px; }
+  .nota code { font-size: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="aviso">
+  <span><b>Maquete</b> · o dashboard não foi alterado. Isto serve só para decidires.</span>
+  <span class="espaco"></span>
+  <div class="lapis" role="group" aria-label="Comparar antes e depois">
+    <button type="button" id="btn-antes" class="is-on">Antes</button>
+    <button type="button" id="btn-depois">Depois (Fase 5)</button>
+  </div>
+  <div class="lapis">
+    <button type="button" id="btn-tema">Tema escuro</button>
+    <button type="button" id="btn-fone">Telemóvel</button>
+  </div>
+</div>
+
+<div class="palco">
+
+  <!-- ============== ANTES ============== -->
+  <section id="vista-antes">
+    <p class="legenda">Hoje · cartões à esquerda, atividade à direita</p>
+
+    <div class="admin-page-header">
+      <h1 class="admin-page-title">Dashboard</h1>
+      <p class="admin-page-subtitle">Visão geral do painel administrativo</p>
+    </div>
+
+    <div class="admin-dashboard-layout">
+      <div class="admin-stats-grid">
+        <div class="admin-stat-card stat-green"><div class="admin-stat-card-icon">■</div><div><div class="admin-stat-card-value">142</div><div class="admin-stat-card-label">Artigos</div></div></div>
+        <div class="admin-stat-card stat-purple"><div class="admin-stat-card-icon">■</div><div><div class="admin-stat-card-value">38</div><div class="admin-stat-card-label">Eventos</div></div></div>
+        <div class="admin-stat-card stat-blue"><div class="admin-stat-card-icon">■</div><div><div class="admin-stat-card-value">21</div><div class="admin-stat-card-label">Lives</div></div></div>
+        <div class="admin-stat-card stat-orange"><div class="admin-stat-card-icon">■</div><div><div class="admin-stat-card-value">6</div><div class="admin-stat-card-label">Admin Users</div></div></div>
+        <div class="admin-stat-card stat-black"><div class="admin-stat-card-icon">■</div><div><div class="admin-stat-card-value">24</div><div class="admin-stat-card-label">Categorias</div></div></div>
+        <div class="admin-stat-card stat-cyan"><div class="admin-stat-card-icon">■</div><div><div class="admin-stat-card-value">201</div><div class="admin-stat-card-label">Total Conteúdos</div></div></div>
+        <div class="admin-stat-card stat-pink"><div class="admin-stat-card-icon">■</div><div><div class="admin-stat-card-value">9</div><div class="admin-stat-card-label">Feedback</div></div></div>
+      </div>
+
+      <div class="admin-activity-card">
+        <div class="admin-activity-head"><h3>Atividade recente</h3><span class="admin-activity-count">6 registos</span></div>
+        <div class="admin-activity-scroll">
+          <div class="admin-activity-day">
+            <div class="admin-activity-day-label">Hoje · 12 dez</div>
+            <ul class="admin-activity-list">
+              <li class="admin-activity-row is-add"><span class="admin-activity-dot"></span><span class="admin-activity-body"><span class="admin-activity-title">Interações do losartan</span><span class="admin-activity-meta"><span class="admin-activity-verb">Publicou</span> · Artigo · ana@conhefarmacia.com</span></span><time class="admin-activity-time">14:32</time></li>
+              <li class="admin-activity-row is-edit"><span class="admin-activity-dot"></span><span class="admin-activity-body"><span class="admin-activity-title">Seminário de Adesão à Terapêutica</span><span class="admin-activity-meta"><span class="admin-activity-verb">Atualizou</span> · Evento · joao@conhefarmacia.com</span></span><time class="admin-activity-time">11:08</time></li>
+            </ul>
+          </div>
+          <div class="admin-activity-day">
+            <div class="admin-activity-day-label">Ontem · 11 dez</div>
+            <ul class="admin-activity-list">
+              <li class="admin-activity-row is-remove"><span class="admin-activity-dot"></span><span class="admin-activity-body"><span class="admin-activity-title">Rascunho sem título</span><span class="admin-activity-meta"><span class="admin-activity-verb">Eliminou</span> · Artigo · ana@conhefarmacia.com</span></span><time class="admin-activity-time">18:44</time></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="placeholders">
+      <div class="ph"><b>KPIs com sparkline</b>Ficam como estão.</div>
+      <div class="ph"><b>Área por dia</b>Ficam como estão.</div>
+      <div class="ph"><b>Barras por categoria</b>Ficam como estão.</div>
+    </div>
+  </section>
+
+  <!-- ============== DEPOIS ============== -->
+  <section id="vista-depois" hidden>
+    <p class="legenda">Depois · duas caixas de tabela, mesma linguagem das listas</p>
+
+    <div class="admin-page-header has-action">
+      <div>
+        <span class="admin-page-kicker">Painel</span>
+        <h1 class="admin-page-title">Dashboard</h1>
+        <p class="admin-page-subtitle">Visão geral do painel administrativo.</p>
+        <p class="admin-page-facts">
+          <b>201</b> conteúdos · 142 artigos · 38 eventos · 21 lives · 9 feedback por ler
+        </p>
+      </div>
+    </div>
+
+    <div class="admin-stats-grid admin-stats-grid-4">
+      <div class="admin-stats-scroll">
+        <div class="admin-stat-card stat-green"><div class="admin-stat-card-icon">■</div><div><div class="admin-stat-card-value">142</div><div class="admin-stat-card-label">Artigos</div></div></div>
+        <div class="admin-stat-card stat-purple"><div class="admin-stat-card-icon">■</div><div><div class="admin-stat-card-value">38</div><div class="admin-stat-card-label">Eventos</div></div></div>
+        <div class="admin-stat-card stat-blue"><div class="admin-stat-card-icon">■</div><div><div class="admin-stat-card-value">21</div><div class="admin-stat-card-label">Lives</div></div></div>
+      </div>
+      <div class="admin-stat-card stat-cyan"><div class="admin-stat-card-icon">■</div><div><div class="admin-stat-card-value">201</div><div class="admin-stat-card-label">Total</div></div></div>
+    </div>
+
+    <!-- Caixa 1: conteúdos -->
+    <section class="admin-sheet">
+      <div class="admin-sheet-head">
+        <div>
+          <h2 class="admin-sheet-title">Conteúdos</h2>
+          <p class="admin-sheet-sub">Publicados, por vistas</p>
+        </div>
+      </div>
+
+      <div class="admin-sheet-tabs" role="group" aria-label="Filtrar conteúdos">
+        <button type="button" class="admin-sheet-tab is-active" aria-pressed="true">Todos <i>201</i></button>
+        <button type="button" class="admin-sheet-tab" aria-pressed="false">Artigos <i>142</i></button>
+        <button type="button" class="admin-sheet-tab" aria-pressed="false">Eventos <i>38</i></button>
+        <button type="button" class="admin-sheet-tab" aria-pressed="false">Lives <i>21</i></button>
+      </div>
+
+      <div class="admin-sheet-bar">
+        <span class="admin-sheet-count">5 de 201</span>
+        <label class="admin-sheet-sort">Ordenar
+          <select aria-label="Ordenar">
+            <option>Mais vistas</option>
+            <option>Mais recentes</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="admin-sheet-scroll">
+        <table class="admin-dt" style="--dt-cols: 2.6fr .8fr .8fr 1fr">
+          <thead>
+            <tr><th>Título</th><th>Vistas</th><th>Estado</th><th>Tipo</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="admin-dt-main"><span class="admin-dt-title">Interações do losartan</span><span class="admin-dt-meta">/interacoes-losartan</span></td>
+              <td class="admin-dt-cell admin-dt-num" data-label="Vistas">4 812</td>
+              <td class="admin-dt-cell" data-label="Estado"><span class="admin-st admin-st-ok"><i></i>Publicado</span></td>
+              <td class="admin-dt-cell admin-dt-muted" data-label="Tipo">Artigo</td>
+            </tr>
+            <tr>
+              <td class="admin-dt-main"><span class="admin-dt-title">Seminário de Adesão à Terapêutica</span><span class="admin-dt-meta">/eventos/seminario-adesao</span></td>
+              <td class="admin-dt-cell admin-dt-num" data-label="Vistas">3 104</td>
+              <td class="admin-dt-cell" data-label="Estado"><span class="admin-st admin-st-ok"><i></i>Publicado</span></td>
+              <td class="admin-dt-cell admin-dt-muted" data-label="Tipo">Evento</td>
+            </tr>
+            <tr>
+              <td class="admin-dt-main"><span class="admin-dt-title">Antibióticos: quando parar</span><span class="admin-dt-meta">/lives/antibioticos</span></td>
+              <td class="admin-dt-cell admin-dt-num" data-label="Vistas">1 970</td>
+              <td class="admin-dt-cell" data-label="Estado"><span class="admin-st admin-st-draft"><i></i>Rascunho</span></td>
+              <td class="admin-dt-cell admin-dt-muted" data-label="Tipo">Live</td>
+            </tr>
+            <tr>
+              <td class="admin-dt-main"><span class="admin-dt-title">Anti-inflamatórios e estômago</span><span class="admin-dt-meta">/artigos/anti-inflamatorios</span></td>
+              <td class="admin-dt-cell admin-dt-num" data-label="Vistas">1 244</td>
+              <td class="admin-dt-cell" data-label="Estado"><span class="admin-st admin-st-ok"><i></i>Publicado</span></td>
+              <td class="admin-dt-cell admin-dt-muted" data-label="Tipo">Artigo</td>
+            </tr>
+            <tr>
+              <td class="admin-dt-main"><span class="admin-dt-title">Rascunho sem título</span><span class="admin-dt-meta">/artigos/rascunho</span></td>
+              <td class="admin-dt-cell admin-dt-num" data-label="Vistas">0</td>
+              <td class="admin-dt-cell" data-label="Estado"><span class="admin-st admin-st-off"><i></i>Arquivado</span></td>
+              <td class="admin-dt-cell admin-dt-muted" data-label="Tipo">Artigo</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="admin-sheet-foot"><p class="admin-sheet-foot-count">5 de 201 conteúdos</p></div>
+    </section>
+
+    <!-- Caixa 2: atividade -->
+    <section class="admin-sheet">
+      <div class="admin-sheet-head">
+        <div>
+          <h2 class="admin-sheet-title">Atividade recente</h2>
+          <p class="admin-sheet-sub">Quem mudou o quê, e a que horas</p>
+        </div>
+      </div>
+
+      <div class="admin-sheet-bar"><span class="admin-sheet-count">6 registos</span></div>
+
+      <div class="admin-sheet-scroll">
+        <table class="admin-dt" style="--dt-cols: 2fr 1fr 1.6fr .7fr">
+          <thead>
+            <tr><th>Registo</th><th>Quem</th><th>O que</th><th>Hora</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="admin-dt-main"><span class="admin-dt-title">Interações do losartan</span><span class="admin-dt-meta">hoje · 12 dez</span></td>
+              <td class="admin-dt-cell admin-dt-muted" data-label="Quem">ana@conhefarmacia.com</td>
+              <td class="admin-dt-cell" data-label="O que">Publicou artigo</td>
+              <td class="admin-dt-cell admin-dt-num admin-dt-muted" data-label="Hora">14:32</td>
+            </tr>
+            <tr>
+              <td class="admin-dt-main"><span class="admin-dt-title">Seminário de Adesão à Terapêutica</span><span class="admin-dt-meta">hoje · 12 dez</span></td>
+              <td class="admin-dt-cell admin-dt-muted" data-label="Quem">joao@conhefarmacia.com</td>
+              <td class="admin-dt-cell" data-label="O que">Atualizou evento</td>
+              <td class="admin-dt-cell admin-dt-num admin-dt-muted" data-label="Hora">11:08</td>
+            </tr>
+            <tr>
+              <td class="admin-dt-main"><span class="admin-dt-title">Rascunho sem título</span><span class="admin-dt-meta">ontem · 11 dez</span></td>
+              <td class="admin-dt-cell admin-dt-muted" data-label="Quem">ana@conhefarmacia.com</td>
+              <td class="admin-dt-cell" data-label="O que">Eliminou artigo</td>
+              <td class="admin-dt-cell admin-dt-num admin-dt-muted" data-label="Hora">18:44</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="admin-sheet-foot"><p class="admin-sheet-foot-count">6 registos</p></div>
+    </section>
+
+    <div class="placeholders">
+      <div class="ph"><b>KPIs com sparkline</b>Ficam como estão.</div>
+      <div class="ph"><b>Área por dia</b>Ficam como estão.</div>
+      <div class="ph"><b>Barras por categoria</b>Ficam como estão.</div>
+    </div>
+  </section>
+
+  <p class="nota">
+    Dados de exemplo, para o desenho se ver. A maquete usa o <code>admin.css</code> real,
+    por isso as cores e os espaços são os do painel. Nada aqui foi aplicado ao dashboard.
+  </p>
+</div>
+
+<script>
+  const antes = document.getElementById('vista-antes')
+  const depois = document.getElementById('vista-depois')
+  const bAntes = document.getElementById('btn-antes')
+  const bDepois = document.getElementById('btn-depois')
+
+  function mostrar(qual) {
+    const eAntes = qual === 'antes'
+    antes.hidden = !eAntes
+    depois.hidden = eAntes
+    bAntes.classList.toggle('is-on', eAntes)
+    bDepois.classList.toggle('is-on', !eAntes)
+  }
+  bAntes.addEventListener('click', () => mostrar('antes'))
+  bDepois.addEventListener('click', () => mostrar('depois'))
+
+  document.getElementById('btn-tema').addEventListener('click', (e) => {
+    const escuro = document.documentElement.classList.toggle('dark')
+    e.target.textContent = escuro ? 'Tema claro' : 'Tema escuro'
+  })
+
+  // Telemóvel: 420 px à volta de uma moldura, para ver as linhas em ficha.
+  function alternarFone(ligado) {
+    const palco = document.querySelector('.palco')
+    document.body.classList.toggle('is-fone', ligado)
+    document.getElementById('btn-fone').textContent = ligado ? 'Ecrã largo' : 'Telemóvel'
+    palco.style.width = ligado ? '420px' : ''
+    palco.style.padding = ligado ? '16px' : ''
+  }
+
+  document.getElementById('btn-fone').addEventListener('click', () => {
+    alternarFone(!document.body.classList.contains('is-fone'))
+  })
+
+  // Estados por hash, para as capturas: #depois · #depois-escuro · #depois-fone
+  const marca = location.hash.replace('#', '')
+  if (marca.startsWith('depois')) mostrar('depois')
+  if (marca.includes('escuro')) {
+    document.documentElement.classList.add('dark')
+    document.getElementById('btn-tema').textContent = 'Tema claro'
+  }
+  if (marca.includes('fone')) alternarFone(true)
+</script>
+</body>
+</html>

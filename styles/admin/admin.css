@@ -548,37 +548,6 @@ body {
   }
 }
 
-.admin-stat-card-actions {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-}
-
-.admin-stat-card-btn {
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
-  padding: 8px 24px;
-  border-radius: 12px;
-  color: white;
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.admin-stat-card-btn:hover {
-  background: rgba(255, 255, 255, 0.35);
-  transform: scale(1.02);
-}
-
-.admin-stat-card-btn svg {
-  width: 12px;
-  height: 12px;
-}
-
 /* Tons do ícone — o cartão é sempre papel; só o ícone muda de cor. */
 .admin-stat-card.stat-green { --stat-tone: var(--stat-green); }
 .admin-stat-card.stat-purple { --stat-tone: var(--stat-purple); }
@@ -952,51 +921,6 @@ html.dark {
   .admin-stats-grid {
     grid-template-columns: 1fr;
   }
-}
-
-/* =============================================
- LISTING TABLES STYLES
- ============================================= */
-
-.admin-table-wrapper {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  border-radius: 16px;
-  border: 1px solid var(--admin-border);
-  background: var(--admin-card-bg);
-  box-shadow: var(--shadow-soft);
-}
-
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.admin-table th,
-.admin-table td {
-  padding: 12px 16px;
-  text-align: left;
-  border-bottom: 1px solid var(--admin-border);
-  font-size: 14px;
-  color: var(--admin-text);
-}
-
-.admin-table th {
-  background: var(--admin-card-bg);
-  font-weight: 600;
-  color: var(--admin-text-muted);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.admin-table tr:hover {
-  background: var(--admin-bg);
-}
-
-.admin-table .admin-actions {
-  display: flex;
-  gap: 8px;
 }
 
 .admin-status-badge {
@@ -2415,9 +2339,7 @@ select.admin-input {
 
 .admin-sidebar.open ~ .admin-hamburger {
   display: none !important;
-}
-
-@media (max-width: 768px) {
+}@media (max-width: 768px){
   /* Sidebar - hidden by default, slides in */
   .admin-sidebar {
     /* Gaveta um pouco mais larga do que a barra fixa, como no gestão. */
@@ -2594,19 +2516,6 @@ select.admin-input {
   select.admin-input {
     min-height: 44px;
     font-size: 16px; /* Prevents zoom on iOS */
-  }
-
-  /* Tables */
-  .admin-table-wrapper {
-    border-radius: 12px;
-    margin: 0 -16px;
-    width: calc(100% + 32px);
-  }
-
-  .admin-table th,
-  .admin-table td {
-    padding: 8px 12px;
-    font-size: 13px;
   }
 
   /* Cards */
@@ -3141,28 +3050,9 @@ html.dark .settings-error {
   #profile-actions .admin-btn {
     width: 100%;
   }
-}
-
-/* =============================================
-   LIST FILTERS
-   ============================================= */
-.admin-list-filters {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-
-/* Mobile: hide stats grid when search is active, search input full width */
-@media (max-width: 768px) {
+}@media (max-width: 768px){
   .admin-stats-grid.admin-search-active {
     display: none !important;
-  }
-
-  .admin-list-filters > div:first-child {
-    max-width: 100% !important;
-    flex: 1 1 100%;
-    order: -1;
   }
 }
 
@@ -3249,29 +3139,6 @@ html.dark .settings-error {
 .admin-badge-danger {
   background: var(--admin-danger-bg);
   color: var(--admin-danger);
-}
-
-.admin-badge-archived {
-  background: var(--admin-input-readonly-bg, var(--admin-bg));
-  color: var(--admin-text-muted);
-}
-
-/* Tabelas admin — helpers de layout partilhados entre listas */
-.admin-table-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.admin-table-empty {
-  padding: 24px 16px;
-  text-align: center;
-  color: var(--admin-text-muted);
-  font-size: 0.9rem;
-}
-
-.admin-table-row-archived td {
-  opacity: 0.55;
 }
 
 /* Paginação das tabelas admin */
@@ -3509,63 +3376,6 @@ html.dark .settings-error {
   text-decoration: underline;
 }
 
-/* Barra de filtros das tabelas admin (fármacos e interações) */
-.admin-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--admin-border);
-  background: var(--admin-bg);
-}
-
-.admin-filters-search {
-  flex: 1 1 220px;
-  min-width: 200px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--admin-border);
-  background: var(--admin-card-bg);
-  color: var(--admin-text);
-  font-size: 13px;
-  font-family: var(--font-sans);
-}
-
-.admin-filters-search:focus {
-  outline: none;
-  border-color: var(--admin-primary);
-}
-
-.admin-filters-select {
-  min-width: 0;      /* permite encolher abaixo do conteúdo (flex min-width:auto) */
-  max-width: 100%;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--admin-border);
-  background: var(--admin-card-bg);
-  color: var(--admin-text);
-  font-size: 13px;
-  font-family: var(--font-sans);
-  cursor: pointer;
-}
-
-/* Select de grupos: opções longas (classes ATC) esticavam o filtro para fora
-   do contentor — limitar a largura e cortar o texto com reticências. */
-.admin-filters-select-groups {
-  max-width: 260px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-filters-count {
-  margin: 0;
-  padding: 10px 16px 0;
-  font-size: 12px;
-  color: var(--admin-text-muted);
-}
-
 .admin-atc-letters {
   display: flex;
   flex-wrap: wrap;
@@ -3604,16 +3414,6 @@ html.dark .settings-error {
 
 .admin-atc-letter:disabled:hover {
   border-color: var(--admin-border);
-}
-
-.admin-table-row-archived td:first-child {
-  text-decoration: line-through;
-}
-
-/* Expanded inline forms inside table rows */
-.admin-table-expanded-row td {
-  padding: 0 !important;
-  border-bottom: 2px solid var(--admin-primary);
 }
 
 .inline-form {
@@ -3772,16 +3572,6 @@ html.dark .settings-error {
   animation: spin 1s linear infinite;
 }
 
-/* ============================================================
-   Admin — Alvos Moleculares
-   ============================================================ */
-.admin-table-sub {
-  font-size: 12px;
-  color: var(--color-brand-deep, #002a32);
-  opacity: 0.55;
-  margin-top: 2px;
-}
-
 .alvo-admin-form .admin-dim-body {
   padding-bottom: 24px;
 }
@@ -3816,26 +3606,6 @@ html.dark .settings-error {
   color: var(--admin-info, #1d4ed8);
 }
 
-.admin-filters-search-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex: 1;
-  max-width: 360px;
-}
-
-.admin-filters-search-wrap svg {
-  position: absolute;
-  left: 12px;
-  color: var(--admin-muted, #6b7280);
-  pointer-events: none;
-}
-
-.admin-filters-search-wrap .admin-filters-search {
-  padding-left: 36px;
-  width: 100%;
-}
-
 .admin-inline-edit {
   display: flex;
   flex-direction: column;
@@ -3851,16 +3621,6 @@ html.dark .settings-error {
 .admin-rederive-result ul {
   max-height: 220px;
   overflow-y: auto;
-}
-
-/* =============================================
-   CARTÕES MOBILE — a tabela fica no desktop;
-   abaixo de 768 px cada linha vira uma ficha.
-   Peças reutilizáveis: AdminMobileList.jsx
-   ============================================= */
-
-.admin-mobile-only {
-  display: none;
 }
 
 .admin-mobile-list {
@@ -4126,32 +3886,9 @@ html.dark .settings-error {
 
 .admin-mmenu-danger {
   color: #b3261e;
-}
-
-@media (max-width: 768px) {
+}@media (max-width: 768px){
   .admin-mobile-list {
     display: flex;
-  }
-
-  .admin-mobile-only {
-    display: block;
-  }
-
-  .admin-desktop-only {
-    display: none !important;
-  }
-
-  /* Os filtros passam a empilhar em largura total — nada de campos
-     cortados a meio do ecrã. */
-  .admin-list-filters > select,
-  .admin-list-filters > .admin-select,
-  .admin-list-filters > form,
-  .admin-list-filters > form > input,
-  .admin-list-filters > form > .admin-btn,
-  .admin-list-filters > .admin-btn {
-    flex: 1 1 100%;
-    max-width: 100%;
-    width: 100%;
   }
 }
 
@@ -5155,6 +4892,12 @@ html.dark .admin-main-content {
    para cima das outras (ex.: «Comprovativo» em Inscritos). */
 .admin-dt-actions > * {
   flex: 0 0 auto;
+}
+
+/* Linha que abre uma forma dentro da tabela (perfil, farmacologia, fonte). */
+.admin-dt-expanded > td {
+  padding: 6px 18px 18px;
+  background: color-mix(in srgb, var(--admin-bg-alt) 45%, transparent);
 }
 
 .admin-act {

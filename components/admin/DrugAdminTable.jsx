@@ -315,7 +315,7 @@ export default function DrugAdminTable({
                     </tr>
 
                     {expandedDrugId === d.id && expandedPanel === 'profile' && (
-                      <tr key={`${d.id}-profile`} className="admin-table-expanded-row">
+                      <tr key={`${d.id}-profile`} className="admin-dt-expanded">
                         <td colSpan={5} style={{ gridColumn: '1 / -1' }}>
                           <InlineProfileForm
                             drug={d}
@@ -326,7 +326,7 @@ export default function DrugAdminTable({
                       </tr>
                     )}
                     {expandedDrugId === d.id && expandedPanel === 'pharmacology' && (
-                      <tr key={`${d.id}-pharm`} className="admin-table-expanded-row">
+                      <tr key={`${d.id}-pharm`} className="admin-dt-expanded">
                         <td colSpan={5} style={{ gridColumn: '1 / -1' }}>
                           <InlinePharmacologyForm
                             drug={d}

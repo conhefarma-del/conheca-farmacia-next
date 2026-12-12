@@ -150,10 +150,19 @@ Subscritores: manter os checkboxes só no modo manual, como hoje.
 #24 Termos, #25 Privacidade, #26–27 Categorias, #28 Escolas, #29 Quiz, #30 Traduções.
 Ecrãs pequenos, tabelas de 4–5 colunas. Servem para apanhar arestas do CSS sem risco.
 
-### Fase 5 — Restos do dashboard (1 sessão)
+### Fase 5 — Restos do dashboard (1 sessão) — **não avança (decisão 2026-12-12)**
+O dashboard fica como está. A maquete com o antes/depois está em
+`_temp/design-demos/dashboard-fase5.html`, só para consulta.
+
 `AnalyticsCard` e `ActivityTimeline` com as mesmas linhas e o mesmo estado. Cabeçalho do Dashboard com a linha de factos.
 
-### Fase 6 — Limpeza (meia sessão)
+### Fase 6 — Limpeza (meia sessão) — **concluída 2026-12-12**
+Removidos 34 blocos do CSS antigo (`admin-table*`, `admin-list-filters`,
+`admin-filters*`, `admin-actions`, `admin-desktop-only`, `admin-mobile-only`,
+`admin-badge-archived`, `admin-stat-card-actions|btn`). Nenhum ficheiro de
+código usa estas classes. O que o dashboard usa ficou intacto.
+A linha expandida passou a `admin-dt-expanded` (perfil, farmacologia, fonte).
+
 - Apagar `.admin-table`, `.admin-list-filters`, `.admin-filters*`, `.admin-table-wrapper`, `.admin-dashboard-card` (nas listas) e os cartões de estatística das listas.
 - Apagar `MobileCards` dos imports das tabelas.
 - Procurar sobras: `grep -rn "admin-table\|admin-list-filters\|admin-mcard" components app | grep -v AdminMobileList`.

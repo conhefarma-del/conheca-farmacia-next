@@ -774,46 +774,7 @@ export default function FAQAdminPage({ lang, initialTabs, currentUserRole }) {
             </div>
           </div>
         </>
-      )}
-
-      <style>{`
-        .admin-faq .admin-table th,
-        .admin-faq .admin-table td {
-          padding: 10px 12px;
-          text-align: left;
-          border-bottom: 1px solid var(--admin-border, #e5e7eb);
-        }
-        .admin-faq .admin-table th {
-          font-weight: 600;
-          font-size: 13px;
-          color: #6b7280;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-        }
-        .admin-faq .admin-table td {
-          font-size: 14px;
-        }
-        /* Mobile: ações sem wrap (crescem em coluna) e células com quebra
-           controlada — a tabela inteira rola horizontalmente no wrapper. */
-        @media (max-width: 768px) {
-          .admin-faq .admin-table-wrapper {
-            border: none;
-            border-radius: 12px;
-          }
-          .admin-faq .admin-table-actions {
-            flex-wrap: nowrap;
-            flex-direction: column;
-            align-items: stretch;
-          }
-          .admin-faq .admin-table-actions .admin-btn-sm {
-            justify-content: center;
-          }
-          .admin-faq .admin-table td {
-            white-space: normal;
-            word-break: break-word;
-          }
-        }
-      `}</style>
+      )}
     </div>
   )
 }
