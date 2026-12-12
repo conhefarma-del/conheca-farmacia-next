@@ -48,7 +48,10 @@ function Cartao({ label, value, icon: Icon, color = 'stat-blue' }) {
         </div>
       ) : null}
       <div>
-        <div className="admin-stat-card-value">{formatNumber(value)}</div>
+        {/* Números levam separador de milhares; texto (ex.: «Misto», «82%») fica tal e qual. */}
+        <div className="admin-stat-card-value">
+          {typeof value === 'number' ? formatNumber(value) : (value ?? '—')}
+        </div>
         <div className="admin-stat-card-label">{label}</div>
       </div>
     </div>

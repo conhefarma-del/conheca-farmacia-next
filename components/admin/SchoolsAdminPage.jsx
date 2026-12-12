@@ -1,10 +1,26 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useMemo, useState, useCallback } from 'react'
 import { Pencil, Trash2, Plus, Archive, ArchiveRestore } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
 import { getAllSchoolsAdmin, createSchool, updateSchool, archiveSchool, restoreSchool, deleteSchool } from '@/lib/actions/competition'
-import { MobileCards, MobileCard, MobileCardHead, MobileStats, MobileMenu } from '@/components/admin/AdminMobileList'
+import RowMenu from '@/components/admin/RowMenu'
+import {
+  Sheet,
+  SheetHead,
+  SheetSearch,
+  SheetTabs,
+  SheetBar,
+  SheetEmpty,
+  SheetFoot,
+  StatusDot,
+} from '@/components/admin/AdminTable'
+
+function estadoDaEscola(s) {
+  if (s.is_archived) return { tone: 'off', label: 'Arquivada' }
+  if (s.status === 'published') return { tone: 'ok', label: 'Publicada' }
+  return { tone: 'draft', label: 'Rascunho' }
+}
 
 export default function SchoolsAdminPage({ initialSchools = [], currentUserRole }) {
   const [schools, setSchools] = useState(initialSchools)
@@ -12,6 +28,8 @@ export default function SchoolsAdminPage({ initialSchools = [], currentUserRole 
   const [error, setError] = useState(null)
   const [editing, setEditing] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('todas')
   const isSuper = currentUserRole === 'superadmin'
 
   const refresh = useCallback(async () => {
@@ -33,7 +51,7 @@ export default function SchoolsAdminPage({ initialSchools = [], currentUserRole 
       status: form.get('status') || 'published',
     }
     const res = editing ? await updateSchool(editing.id, data) : await createSchool(data)
-    if (res.success) { showMessage(true, editing ? 'Atualizada.' : 'Criada.'); setShowForm(false); setEditing(null); refresh() }
+    if (res.success) { showMessage(true, editing ? 'Escola atualizada.' : 'Escola criada.'); setShowForm(false); setEditing(null); refresh() }
     else showMessage(false, res.error)
   }
 
@@ -53,146 +71,177 @@ export default function SchoolsAdminPage({ initialSchools = [], currentUserRole 
     if (res.success) { showMessage(true, 'Eliminada.'); refresh() } else showMessage(false, res.error)
   }
 
+  const filtered = useMemo(() => {
+    const termo = search.trim().toLowerCase()
+    return (schools || []).filter((s) => {
+      if (statusFilter === 'arquivadas' && !s.is_archived) return false
+      if (statusFilter === 'publicadas' && (s.is_archived || s.status !== 'published')) return false
+      if (statusFilter === 'rascunhos' && (s.is_archived || s.status === 'published')) return false
+      if (statusFilter === 'todas' && s.is_archived) return false
+      if (!termo) return true
+      return (
+        (s.name || '').toLowerCase().includes(termo) ||
+        (s.slug || '').toLowerCase().includes(termo) ||
+        (s.location || '').toLowerCase().includes(termo)
+      )
+    })
+  }, [schools, search, statusFilter])
+
+  const publicadas = (schools || []).filter((s) => s.status === 'published' && !s.is_archived).length
+  const rascunhos = (schools || []).filter((s) => s.status !== 'published' && !s.is_archived).length
+  const arquivadas = (schools || []).filter((s) => s.is_archived).length
+
   return (
     <div>
-      <div className="admin-page-header">
-        <h1>Escolas</h1>
-        <p className="admin-page-subtitle">Gerir escolas participantes nas competições</p>
+      <div className="admin-page-header has-action">
+        <div>
+          <span className="admin-page-kicker">Competições</span>
+          <h1 className="admin-page-title">Escolas</h1>
+          <p className="admin-page-subtitle">Escolas que participam nas competições.</p>
+          <p className="admin-page-facts">
+            <b>{schools.length}</b> escolas · {publicadas} publicadas · {rascunhos} rascunhos ·{' '}
+            {arquivadas} arquivadas
+          </p>
+        </div>
+        <div className="admin-page-actions">
+          <button
+            type="button"
+            className="admin-btn admin-btn-primary"
+            onClick={() => { setEditing(null); setShowForm(true) }}
+          >
+            <Plus size={16} />
+            Nova escola
+          </button>
+        </div>
       </div>
 
       {message && <div className="admin-message admin-success-message">{message}</div>}
       {error && <div className="admin-message admin-error-message">{error}</div>}
 
-      <div className="admin-card">
-        <div className="admin-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3>Lista de Escolas</h3>
-          <button className="admin-btn admin-btn-primary admin-btn-sm" onClick={() => { setEditing(null); setShowForm(true) }}>
-            <Plus size={14} /> Nova Escola
-          </button>
-        </div>
+      <Sheet>
+        <SheetHead title="Escolas" subtitle="Nome, localização e estado">
+          <SheetSearch
+            value={search}
+            onChange={setSearch}
+            placeholder="Nome, slug ou localização"
+            label="Pesquisar escolas"
+          />
+        </SheetHead>
+
+        <SheetTabs
+          label="Filtrar escolas por estado"
+          value={statusFilter}
+          onChange={setStatusFilter}
+          items={[
+            { value: 'todas', label: 'Todas', count: schools.length },
+            { value: 'publicadas', label: 'Publicadas', count: publicadas },
+            { value: 'rascunhos', label: 'Rascunhos', count: rascunhos },
+            { value: 'arquivadas', label: 'Arquivadas', count: arquivadas },
+          ]}
+        />
 
         {showForm && (
-          <form onSubmit={handleSave} style={{ padding: 20, background: 'var(--admin-card-bg)', borderBottom: '1px solid var(--admin-border)' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              <div>
-                <label className="admin-dim-label">Nome</label>
-                <input name="name" className="admin-dim-input" defaultValue={editing?.name || ''} required />
-              </div>
-              <div>
-                <label className="admin-dim-label">Slug</label>
-                <input name="slug" className="admin-dim-input" defaultValue={editing?.slug || ''} />
-              </div>
-              <div>
-                <label className="admin-dim-label">Localização</label>
-                <input name="location" className="admin-dim-input" defaultValue={editing?.location || ''} />
-              </div>
-              <div>
-                <label className="admin-dim-label">Estado</label>
-                <select name="status" className="admin-dim-input" defaultValue={editing?.status || 'published'}>
-                  <option value="published">Publicado</option>
-                  <option value="draft">Rascunho</option>
-                </select>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          <form
+            onSubmit={handleSave}
+            style={{ display: 'grid', gridTemplateColumns: '1.4fr 1.4fr 1.4fr 1fr auto', gap: 10, alignItems: 'end', padding: '14px 0', borderBottom: '1px solid var(--admin-divider)' }}
+          >
+            <label className="admin-form-group">
+              <span>Nome</span>
+              <input name="name" className="admin-input" defaultValue={editing?.name || ''} required />
+            </label>
+            <label className="admin-form-group">
+              <span>Slug</span>
+              <input name="slug" className="admin-input" defaultValue={editing?.slug || ''} />
+            </label>
+            <label className="admin-form-group">
+              <span>Localização</span>
+              <input name="location" className="admin-input" defaultValue={editing?.location || ''} />
+            </label>
+            <label className="admin-form-group">
+              <span>Estado</span>
+              <select name="status" className="admin-input" defaultValue={editing?.status || 'published'}>
+                <option value="published">Publicado</option>
+                <option value="draft">Rascunho</option>
+              </select>
+            </label>
+            <div style={{ display: 'flex', gap: 6 }}>
               <button type="submit" className="admin-btn admin-btn-primary">Guardar</button>
-              <button type="button" className="admin-btn admin-btn-secondary" onClick={() => { setShowForm(false); setEditing(null) }}>Cancelar</button>
+              <button type="button" className="admin-btn" onClick={() => { setShowForm(false); setEditing(null) }}>Cancelar</button>
             </div>
           </form>
         )}
 
-        <div className="admin-table-wrapper admin-desktop-only">
-          <table className="admin-table">
-            <thead>
-              <tr><th>Nome</th><th>Slug</th><th>Localização</th><th>Estado</th><th>Ações</th></tr>
-            </thead>
-            <tbody>
-              {schools.map((s) => (
-                <tr key={s.id} className={s.is_archived ? 'admin-table-row-archived' : ''}>
-                  <td><strong>{escapeHtml(s.name)}</strong></td>
-                  <td><code>{s.slug}</code></td>
-                  <td>{escapeHtml(s.location || '-')}</td>
-                  <td>
-                    <span className={`admin-badge ${s.status === 'published' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
-                      {s.status === 'published' ? 'Publicado' : 'Rascunho'}
-                    </span>
-                    {s.is_archived && <span className="admin-badge admin-badge-archived" style={{ marginLeft: 4 }}>Arquivado</span>}
-                  </td>
-                  <td>
-                    <div className="admin-table-actions">
-                      <button className="admin-btn admin-btn-sm" onClick={() => { setEditing(s); setShowForm(true) }}>Editar</button>
-                      {!s.is_archived ? (
-                        <button className="admin-btn admin-btn-sm" onClick={() => handleArchive(s.id)}>Arquivar</button>
-                      ) : isSuper && (
-                        <button className="admin-btn admin-btn-sm" onClick={() => handleRestore(s.id)}>Restaurar</button>
-                      )}
-                      {isSuper && (
-                        <button className="admin-btn admin-btn-sm admin-btn-danger" onClick={() => handleDelete(s.id, s.name)}>Eliminar</button>
-                      )}
-                    </div>
-                  </td>
+        <SheetBar count={`${filtered.length} de ${schools.length}`} />
+
+        {filtered.length === 0 ? (
+          <SheetEmpty>Nenhuma escola encontrada.</SheetEmpty>
+        ) : (
+          <div className="admin-sheet-scroll">
+            <table className="admin-dt" style={{ '--dt-cols': '2.4fr 1.4fr 1fr 54px' }}>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Localização</th>
+                  <th>Estado</th>
+                  <th>Ações</th>
                 </tr>
-              ))}
-              {schools.length === 0 && (
-                <tr><td colSpan={5} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-muted)' }}>Nenhuma escola registada</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {schools.length === 0 && (
-          <p className="admin-table-empty admin-mobile-only">Nenhuma escola registada</p>
+              </thead>
+              <tbody>
+                {filtered.map((s) => {
+                  const estado = estadoDaEscola(s)
+                  return (
+                    <tr key={s.id}>
+                      <td className="admin-dt-main">
+                        <span className="admin-dt-title">{escapeHtml(s.name)}</span>
+                        <span className="admin-dt-meta">{s.slug}</span>
+                      </td>
+                      <td className="admin-dt-cell admin-dt-muted" data-label="Localização">
+                        {escapeHtml(s.location || '—')}
+                      </td>
+                      <td className="admin-dt-cell" data-label="Estado">
+                        <StatusDot tone={estado.tone}>{estado.label}</StatusDot>
+                      </td>
+                      <td className="admin-dt-actions">
+                        <button
+                          type="button"
+                          className="admin-act admin-act-primary"
+                          onClick={() => { setEditing(s); setShowForm(true) }}
+                        >
+                          <Pencil />
+                          Editar
+                        </button>
+                        <RowMenu>
+                          {!s.is_archived ? (
+                            <button type="button" onClick={() => handleArchive(s.id)}>
+                              <Archive />
+                              Arquivar
+                            </button>
+                          ) : (
+                            isSuper && (
+                              <button type="button" onClick={() => handleRestore(s.id)}>
+                                <ArchiveRestore />
+                                Restaurar
+                              </button>
+                            )
+                          )}
+                          {isSuper && (
+                            <button type="button" className="is-danger" onClick={() => handleDelete(s.id, s.name)}>
+                              <Trash2 />
+                              Eliminar
+                            </button>
+                          )}
+                        </RowMenu>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
 
-        {schools.length > 0 && (
-          <MobileCards label="Lista de escolas">
-            {schools.map((s) => (
-              <MobileCard key={s.id}>
-                <MobileCardHead
-                  title={escapeHtml(s.name)}
-                  meta={s.slug}
-                  status={
-                    <>
-                      <span className={`admin-badge ${s.status === 'published' ? 'admin-badge-success' : 'admin-badge-warning'}`}>
-                        {s.status === 'published' ? 'Publicado' : 'Rascunho'}
-                      </span>
-                      {s.is_archived && <span className="admin-badge admin-badge-archived">Arquivado</span>}
-                    </>
-                  }
-                />
-                <MobileStats items={[{ label: 'Localização', value: escapeHtml(s.location || '—') }]} />
-                <div className="admin-mcard-actions">
-                  <button
-                    type="button"
-                    className="admin-mbtn admin-mbtn-primary"
-                    onClick={() => { setEditing(s); setShowForm(true) }}
-                  >
-                    Editar
-                  </button>
-                  <MobileMenu>
-                    {!s.is_archived ? (
-                      <button type="button" onClick={() => handleArchive(s.id)}>Arquivar</button>
-                    ) : (
-                      isSuper && (
-                        <button type="button" onClick={() => handleRestore(s.id)}>Restaurar</button>
-                      )
-                    )}
-                    {isSuper && (
-                      <button
-                        type="button"
-                        className="admin-mmenu-danger"
-                        onClick={() => handleDelete(s.id, s.name)}
-                      >
-                        Eliminar
-                      </button>
-                    )}
-                  </MobileMenu>
-                </div>
-              </MobileCard>
-            ))}
-          </MobileCards>
-        )}
-      </div>
+        <SheetFoot count={`${filtered.length} ${filtered.length === 1 ? 'escola' : 'escolas'}`} />
+      </Sheet>
     </div>
   )
 }

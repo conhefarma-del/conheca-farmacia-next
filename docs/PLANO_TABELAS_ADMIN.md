@@ -12,8 +12,9 @@ com as formas dentro da linha a funcionar), `InteractionAdminTable` (Interaçõe
 e Pares), `DimensoesAdminPage`, `AlvosAdminPage` e `DrugTargetRolesAdminPage`.
 Cartões de números passam a usar `components/admin/KpiCards.jsx`.
 
-Fase 4 (taxonomias e legais) — feita: Categorias de entrevistas.
-Em falta: Categorias científicas, Escolas, Quiz, Termos, Privacidade e Traduções.
+Fase 4 (taxonomias e legais) — feitas: Categorias de entrevistas, Categorias
+científicas, Escolas e Quiz (as estatísticas deixaram de usar Tailwind).
+Em falta: Termos, Privacidade e Traduções.
 
 Fase 3 (pessoas) concluída: Inscritos (já antes) e Subscritores
 (`SubscribersTable`, agora caixa única com separadores e seleção no modo manual).
