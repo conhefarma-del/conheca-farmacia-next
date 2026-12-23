@@ -39,10 +39,6 @@ function getCorsHeaders(requestOrigin: string | null): Record<string, string> {
   };
 }
 
-const RATE_LIMIT_WINDOW = 60000; // 60 segundos
-const RATE_LIMIT_MAX_REQUESTS = 5;
-const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
-
 const VALID_PROFISSOES = [
   'farmaceutico', 'enfermeiro', 'medico', 'estudante-saude',
   'tecnico-medio-saude', 'tecnico-radiologia', 'tecnico-analises-clinicas',
@@ -99,32 +95,13 @@ Deno.serve(async (req) => {
       });
     }
 
+    // IP só para logs. O rate limit por IP foi removido: esta função é
+    // chamada server-to-server pelo Next e via o IP da Vercel (partilhado
+    // por todos os utilizadores). Os limites vivem na DB e no Next
+    // (migration 312).
     const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
       req.headers.get('cf-connecting-ip') ||
       'unknown';
-
-    // RATE LIMITING
-    const now = Date.now();
-    const ipRateLimit = rateLimitStore.get(clientIp);
-
-    if (ipRateLimit) {
-      if (now < ipRateLimit.resetTime) {
-        if (ipRateLimit.count >= RATE_LIMIT_MAX_REQUESTS) {
-          console.warn(`🚨 Rate limit excedido para IP: ${clientIp}`);
-          return new Response(JSON.stringify({
-            error: 'Muitas tentativas. Aguarde um momento antes de tentar novamente.'
-          }), {
-            status: 429,
-            headers: { ...getCorsHeaders(req.headers.get("origin")), 'Content-Type': 'application/json' }
-          });
-        }
-        ipRateLimit.count++;
-      } else {
-        rateLimitStore.set(clientIp, { count: 1, resetTime: now + RATE_LIMIT_WINDOW });
-      }
-    } else {
-      rateLimitStore.set(clientIp, { count: 1, resetTime: now + RATE_LIMIT_WINDOW });
-    }
 
     const body = await req.json();
     const { nome, email, telefone, profissao, origem_evento, evento_slug, honeypot } = body;
