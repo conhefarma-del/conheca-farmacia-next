@@ -35,7 +35,16 @@
     "animated_eventos": "Specialized Events",
     "animated_conteudo": "Quality Content",
     "animated_artigos": "Scientific Articles",
-    "animated_lives": "Lives & Webinars"
+    "animated_lives": "Lives & Webinars",
+    "carousel_label": "Homepage highlights",
+    "eyebrow": "Featured event",
+    "tab_featured": "Featured event",
+    "tab_institutional": "Conheça Farmácia",
+    "view_details": "View event details",
+    "register_soon": "Registration opening soon",
+    "capacity": "Capacity",
+    "prev": "Previous slide",
+    "next": "Next slide"
   },
   "search": {
     "placeholder": "Search articles, events, lives, guides, protocols, drugs, interviews, interviewees and flashcards...",

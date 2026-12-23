@@ -35,7 +35,16 @@
     "animated_eventos": "Eventos Especializados",
     "animated_conteudo": "Conteúdo de Qualidade",
     "animated_artigos": "Artigos Científicos",
-    "animated_lives": "Lives & Webinars"
+    "animated_lives": "Lives & Webinars",
+    "carousel_label": "Destaques da página inicial",
+    "eyebrow": "Evento em destaque",
+    "tab_featured": "Evento em destaque",
+    "tab_institutional": "Conheça Farmácia",
+    "view_details": "Ver detalhes do evento",
+    "register_soon": "Inscrições em breve",
+    "capacity": "Capacidade",
+    "prev": "Slide anterior",
+    "next": "Próximo slide"
   },
   "search": {
     "placeholder": "Pesquisar artigos, eventos, lives, guias, protocolos, fármacos, entrevistas, entrevistados e flashcards...",

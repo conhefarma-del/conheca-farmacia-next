@@ -14410,3 +14410,328 @@ a.alvo-pill:hover::after {
     width: 240px;
   }
 }
+
+/* ============================================================
+   Hero showcase — carrossel com eventos em destaque (migration 313)
+   Variante B: 1.º slide = evento, último = Hero institucional.
+   ============================================================ */
+.hf-carousel {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-brand-bg);
+}
+
+.hf-viewport {
+  overflow: hidden;
+}
+
+.hf-track {
+  display: flex;
+  width: 100%;
+  will-change: transform;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.hf-track:active {
+  cursor: grabbing;
+}
+
+.hf-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.hf-slide .hero {
+  padding: 3.5rem 0;
+}
+
+@media (min-width: 768px) {
+  .hf-slide .hero {
+    padding: 5.25rem 0;
+  }
+}
+
+/* Tabs (desktop) */
+.hf-tag {
+  position: absolute;
+  left: 3rem;
+  top: 22px;
+  z-index: 5;
+  display: inline-flex;
+  gap: 8px;
+}
+
+.hf-tag button {
+  border: 1px solid var(--color-brand-divider);
+  background: color-mix(in srgb, var(--color-brand-bg) 88%, transparent);
+  color: color-mix(in srgb, var(--color-brand-deep) 70%, transparent);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hf-tag button[aria-current="true"] {
+  background: var(--color-brand-primary);
+  color: #fff;
+  border-color: var(--color-brand-primary);
+}
+
+/* Evento em destaque */
+.hf-content {
+  text-align: center;
+}
+
+.hf-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-brand-accent);
+  margin-bottom: 1.125rem;
+}
+
+.hf-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-brand-accent);
+  display: inline-block;
+}
+
+.hf-title {
+  font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+  font-weight: 700;
+  color: var(--color-brand-deep);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+}
+
+.hf-excerpt {
+  font-size: 1.05rem;
+  color: color-mix(in srgb, var(--color-brand-deep) 70%, transparent);
+  line-height: 1.6;
+  margin: 0 auto 1.75rem;
+  max-width: 38rem;
+}
+
+.hf-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  margin-bottom: 2rem;
+}
+
+.hf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--color-brand-bg-alt);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--color-brand-deep) 80%, transparent);
+  border: 1px solid var(--color-brand-divider);
+  max-width: 100%;
+  text-align: left;
+}
+
+.hf-chip svg {
+  flex-shrink: 0;
+  color: var(--color-brand-primary);
+}
+
+.hf-chip--type {
+  background: color-mix(in srgb, var(--color-brand-accent) 12%, transparent);
+  color: var(--color-brand-primary);
+  border-color: transparent;
+}
+
+.hf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.hf-btn-outline {
+  background: transparent;
+  border: 2px solid var(--color-brand-primary);
+  color: var(--color-brand-primary);
+  padding: calc(1rem - 2px) calc(2rem - 2px);
+}
+
+.hf-btn-soon {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.hf-btn-soon:hover {
+  filter: none;
+  transform: none;
+}
+
+.hf-note {
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--color-brand-deep) 55%, transparent);
+  margin-top: 0.875rem;
+}
+
+.hf-visual {
+  position: relative;
+}
+
+.hf-frame {
+  border-radius: 1.25rem;
+  overflow: hidden;
+  box-shadow: var(--shadow-md-soft);
+  border: 1px solid var(--color-brand-divider);
+  background: var(--color-brand-card);
+}
+
+.hf-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hf-datebadge {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  background: var(--color-brand-primary);
+  color: #fff;
+  border-radius: 14px;
+  padding: 10px 14px;
+  text-align: center;
+  line-height: 1;
+  box-shadow: 0 8px 24px rgba(0, 42, 50, 0.3);
+}
+
+.hf-datebadge-day {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.hf-datebadge-month {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+/* Controlos: setas + dots */
+.hf-controls {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 14px;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (min-width: 768px) {
+  .hf-controls {
+    right: 3rem;
+    bottom: 22px;
+  }
+}
+
+.hf-pill {
+  background: color-mix(in srgb, var(--color-brand-bg) 88%, transparent);
+  border: 1px solid var(--color-brand-divider);
+  border-radius: 999px;
+  padding: 4px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: var(--shadow-soft);
+}
+
+.hf-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.hf-arrow:hover {
+  color: var(--color-brand-primary);
+}
+
+.hf-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+}
+
+.hf-dots button {
+  width: 24px;
+  height: 4px;
+  border-radius: 99px;
+  border: 0;
+  background: var(--color-brand-divider);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.2s ease, width 0.2s ease;
+}
+
+.hf-dots button[aria-current="true"] {
+  background: var(--color-brand-primary);
+  width: 40px;
+}
+
+@media (min-width: 1024px) {
+  .hf-content {
+    text-align: left;
+  }
+
+  .hf-excerpt {
+    margin-left: 0;
+  }
+
+  .hf-meta,
+  .hf-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Ecrãs pequenos: imagem acima do texto; controlos em baixo, sem sobrepor */
+@media (max-width: 1023px) {
+  .hf-visual {
+    order: -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .hf-tag {
+    display: none;
+  }
+
+  .hf-controls {
+    position: static;
+    justify-content: center;
+    padding: 0 1.5rem 1.25rem;
+  }
+}

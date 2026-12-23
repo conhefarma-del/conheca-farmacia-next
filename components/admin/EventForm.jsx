@@ -43,6 +43,9 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
   const [category, setCategory] = useState(initialData?.category || '')
   const [status, setStatus] = useState(initialData?.status || 'draft')
   const [featuredLangs, setFeaturedLangs] = useState(initialData?.featured_langs || [])
+  // Destaque no Hero da homepage (migration 313) — separado de featured_langs.
+  const [heroFeaturedLangs, setHeroFeaturedLangs] = useState(initialData?.hero_featured_langs || [])
+  const [heroOrder, setHeroOrder] = useState(initialData?.hero_order ?? '')
   const [excerpt, setExcerpt] = useState(initialData?.excerpt || '')
   // Descrição longa em Markdown (corpo da página do evento) — migração 304.
   const [content, setContent] = useState(initialData?.content || '')
@@ -114,6 +117,7 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
 
     const formData = {
       title, slug, category, category_label: categoryLabel, status, featured_langs: featuredLangs,
+      hero_featured_langs: heroFeaturedLangs, hero_order: heroOrder,
       excerpt, content, date, time, end_time: endTime, location, location_maps_url: locationMapsUrl,
       location_maps_embed_url: locationMapsEmbedUrl, type, capacity: semLimite ? '' : capacity,
       expected_updated_at: initialData?.updated_at || null,
@@ -150,7 +154,7 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
     } finally {
       setSaving(false)
     }
-  }, [title, slug, category, status, featuredLangs, excerpt, content, date, time, endTime,
+  }, [title, slug, category, status, featuredLangs, heroFeaturedLangs, heroOrder, excerpt, content, date, time, endTime,
     location, locationMapsUrl, locationMapsEmbedUrl, type, capacity, semLimite, inscriptionCount, registrationLink,
     platform, accessLink, meetingId, password, materials, topic, registrationEnabled,
     imageUrl, hosts,
@@ -219,6 +223,55 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
             <span>EN</span>
           </label>
         </div>
+      </div>
+
+      <div className="admin-form-group">
+        <label className="admin-checkbox-label">
+          <span style={{ marginRight: '0.5rem', fontWeight: 500 }}>Destaque no Hero (topo da página inicial):</span>
+        </label>
+        <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <label className="admin-checkbox-label">
+            <input
+              type="checkbox"
+              checked={heroFeaturedLangs.includes('pt')}
+              onChange={(e) => {
+                const next = new Set(heroFeaturedLangs)
+                if (e.target.checked) next.add('pt')
+                else next.delete('pt')
+                setHeroFeaturedLangs([...next])
+              }}
+            />
+            <span>PT</span>
+          </label>
+          <label className="admin-checkbox-label">
+            <input
+              type="checkbox"
+              checked={heroFeaturedLangs.includes('en')}
+              onChange={(e) => {
+                const next = new Set(heroFeaturedLangs)
+                if (e.target.checked) next.add('en')
+                else next.delete('en')
+                setHeroFeaturedLangs([...next])
+              }}
+            />
+            <span>EN</span>
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+            <span>Ordem no Hero:</span>
+            <input
+              type="number"
+              value={heroOrder}
+              onChange={(e) => setHeroOrder(e.target.value)}
+              className="admin-input"
+              style={{ width: 90 }}
+              step={1}
+              placeholder="—"
+            />
+          </label>
+        </div>
+        <small className="admin-field-hint" style={{ display: 'block', marginTop: 4, color: 'var(--admin-text-muted)', fontSize: 12 }}>
+          O evento aparece no carrossel do topo da homepage (1.º slide) até ao dia seguinte à data do evento. Ordem numérica: menor aparece primeiro (vazio = fim). Sem eventos no Hero, a homepage mostra o Hero normal.
+        </small>
       </div>
 
       <div className="admin-form-group">
