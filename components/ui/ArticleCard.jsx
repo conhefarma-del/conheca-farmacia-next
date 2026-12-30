@@ -2,6 +2,7 @@
 
 import { useContext } from 'react'
 import { LangContext } from '@/lib/contexts'
+import { getSectionHref } from '@/lib/i18n-routes'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ARTICLE_CATEGORY_COLORS } from '@/lib/constants'
@@ -11,10 +12,11 @@ export default function ArticleCard({ article, lang = 'pt' }) {
   const { t } = useContext(LangContext)
   const color = ARTICLE_CATEGORY_COLORS[article.category] || '#666'
   const lerMais = t('content.ler_mais')
+  const artigosHref = getSectionHref(lang, 'artigos')
 
   return (
     <article className="article-card">
-      <Link href={`/${lang}/artigos/${article.slug}`} className="block">
+      <Link href={`${artigosHref}/${article.slug}`} className="block">
         {article.image && (
           <Image
             src={article.image}
@@ -39,12 +41,12 @@ export default function ArticleCard({ article, lang = 'pt' }) {
         >
           {article.categoryLabel}
         </span>
-        <Link href={`/${lang}/artigos/${article.slug}`}>
+        <Link href={`${artigosHref}/${article.slug}`}>
           <h3 className="article-card-title">{article.title}</h3>
         </Link>
         <p className="article-card-excerpt">{article.excerpt}</p>
         <Link
-          href={`/${lang}/artigos/${article.slug}`}
+          href={`${artigosHref}/${article.slug}`}
           className="article-card-link"
         >
           {lerMais}

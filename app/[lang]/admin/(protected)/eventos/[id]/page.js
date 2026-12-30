@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
+import { Users, Download } from 'lucide-react'
 import EventForm from '@/components/admin/EventForm'
 import BilingualTabs from '@/components/admin/BilingualTabs'
 import { getTranslationByEntityId } from '@/lib/api/translations'
@@ -47,9 +49,19 @@ export default async function EditEventPage({ params }) {
 
   return (
     <>
-      <div className="admin-page-header">
-        <h1 className="admin-page-title">Editar Evento</h1>
-        <p className="admin-page-subtitle">{event.title}</p>
+      <div className="admin-page-header has-action">
+        <div>
+          <h1 className="admin-page-title">Editar Evento</h1>
+          <p className="admin-page-subtitle">{event.title}</p>
+        </div>
+        <div className="admin-page-actions">
+          <Link href={`/${lang}/admin/inscritos?evento=${id}`} className="admin-btn admin-btn-secondary">
+            <Users size={16} /> Ver inscritos
+          </Link>
+          <a href={`/api/admin/inscricoes/export?evento=${id}`} download className="admin-btn admin-btn-secondary">
+            <Download size={16} /> Exportar CSV
+          </a>
+        </div>
       </div>
       <EventForm
         mode="edit"

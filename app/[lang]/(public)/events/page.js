@@ -1,5 +1,6 @@
 import { loadTranslations, t, SUPPORTED_LANGS, DEFAULT_LANG } from '@/lib/i18n'
 import { getEvents } from '@/lib/api/events'
+import { buildListingSchema } from '@/lib/seo'
 import EventosPageClient from '@/components/pages/EventosPageClient'
 
 export const revalidate = 3600
@@ -13,7 +14,10 @@ export async function generateMetadata({ params }) {
   return {
     title: `${tFn('eventos_page.hero_title')} | Conheça Farmácia`,
     description: tFn('eventos_page.hero_subtitle'),
-    alternates: { languages: { pt: '/pt/eventos', en: '/en/events' } },
+    alternates: {
+      canonical: '/en/events',
+      languages: { pt: '/pt/eventos', en: '/en/events' },
+    },
   }
 }
 
@@ -28,10 +32,18 @@ export default async function EventsPage({ params }) {
     console.error('Error fetching events:', err)
   }
 
+  const listingSchema = buildListingSchema({ section: 'eventos', items: events, lang: safeLang })
+
   return (
-    <EventosPageClient
-      events={events}
-      lang={safeLang}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(listingSchema) }}
+      />
+      <EventosPageClient
+        events={events}
+        lang={safeLang}
+      />
+    </>
   )
 }

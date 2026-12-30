@@ -1,6 +1,7 @@
 'use client'
 
 import { useContext, useState } from 'react'
+import Image from 'next/image'
 import { LangContext } from '@/lib/contexts'
 
 const KIND_ORDER = ['patrocinador', 'parceiro', 'apoio_institucional']
@@ -61,7 +62,7 @@ function SponsorCard({ org, open, onToggle, t }) {
       >
         <span className="sponsor-logo-box">
           {org.logoUrl ? (
-            <img src={org.logoUrl} alt="" loading="lazy" />
+            <Image src={org.logoUrl} alt="" width={64} height={64} sizes="64px" />
           ) : (
             <span className="sponsor-logo-monogram">{monogram(org.name)}</span>
           )}
@@ -127,7 +128,7 @@ function SponsorCard({ org, open, onToggle, t }) {
  * apoios institucionais). Cards expansivos; o primeiro abre por defeito.
  * Sem página interna própria — só links externos (site + redes sociais).
  */
-export default function EventOrganizations({ organizations = [], lang = 'pt' }) {
+export default function EventOrganizations({ organizations = [] }) {
   const { t } = useContext(LangContext)
   const [openId, setOpenId] = useState(() => organizations[0]?.id || null)
 

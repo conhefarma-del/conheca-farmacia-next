@@ -18,7 +18,6 @@ import SimilarEvents from '@/components/content/SimilarEvents'
 import EventViewTracker from '@/components/content/EventViewTracker'
 import TranslationFallbackBanner from '@/components/i18n/TranslationFallbackBanner'
 import Image from 'next/image'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 // Detalhe de evento é renderizado dinamicamente (NÃO ISR):
@@ -43,7 +42,7 @@ export async function generateMetadata({ params }) {
 
   // Build hreflang with the correct slug for each language
   const langs = { 'pt': `/pt/eventos/${event.slug}` }
-  if (safeLang === 'en' && event.hasOwnProperty('event_id')) {
+  if (safeLang === 'en' && Object.prototype.hasOwnProperty.call(event, 'event_id')) {
     // We came in via EN translation; the base row is the PT row above,
     // so event.slug IS the PT slug and we just need the EN slug.
     const enSlug = slug
@@ -120,7 +119,6 @@ export default async function EventDetailPage({ params }) {
   if (!event) notFound()
 
   const color = EVENT_CATEGORY_COLORS[event.category] || '#00493a'
-  const eventUrl = `${SITE_URL}/${safeLang}/eventos/${event.slug}`
   const isPast = event.date < new Date().toISOString().split('T')[0]
   const duration = calculateDuration(event.time, event.endTime)
 
@@ -217,7 +215,6 @@ export default async function EventDetailPage({ params }) {
                     width={1200}
                     height={600}
                     className="event-featured-image"
-                    unoptimized
                     placeholder="blur"
                     blurDataURL={BLUR_PLACEHOLDER}
                     priority

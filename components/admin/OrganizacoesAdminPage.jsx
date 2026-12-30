@@ -3,7 +3,7 @@
 import { useState, useMemo, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Plus, Pencil, Archive, ArchiveRestore, Trash2, Save, X, Building2 } from 'lucide-react'
+import { Plus, Pencil, Archive, ArchiveRestore, Trash2, Save, X, ChevronUp, ChevronDown } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
 import {
   archiveOrganization,
@@ -11,6 +11,7 @@ import {
   deleteOrganization,
   saveOrganizationTier,
   deleteOrganizationTier,
+  reorderOrganizationTier,
 } from '@/lib/actions/organizations'
 import ConfirmModal from '@/components/admin/ConfirmModal'
 import {
@@ -42,8 +43,20 @@ export default function OrganizacoesAdminPage({ organizations = [], tiers = [], 
   const [tierEditingId, setTierEditingId] = useState(null)
   const [tierSaving, setTierSaving] = useState(false)
   const [tierError, setTierError] = useState('')
+  const [tierMovingId, setTierMovingId] = useState(null)
 
   const ehSuper = currentUserRole === 'superadmin'
+
+  const sortedTiers = useMemo(() => {
+    const kindOrder = ['patrocinador', 'parceiro', 'apoio_institucional']
+    return [...tiers].sort((a, b) => {
+      const ka = kindOrder.indexOf(a.kind)
+      const kb = kindOrder.indexOf(b.kind)
+      if (ka !== kb) return ka - kb
+      if ((a.position ?? 0) !== (b.position ?? 0)) return (a.position ?? 0) - (b.position ?? 0)
+      return (a.name_pt || '').localeCompare(b.name_pt || '', 'pt')
+    })
+  }, [tiers])
 
   const tabs = useMemo(() => KIND_TABS.map((tab) => ({
     ...tab,
@@ -61,17 +74,6 @@ export default function OrganizacoesAdminPage({ organizations = [], tiers = [], 
     })
   }, [organizations, kindFilter, searchQuery])
 
-  const handleArchive = useCallback(async (id) => {
-    setActionLoading(`archive-${id}`)
-    try {
-      const result = await archiveOrganization(id)
-      if (!result.success) alert(result.error)
-      else router.refresh()
-    } finally {
-      setActionLoading(null)
-    }
-  }, [router])
-
   const handleRestore = useCallback(async (id) => {
     setActionLoading(`restore-${id}`)
     try {
@@ -80,6 +82,17 @@ export default function OrganizacoesAdminPage({ organizations = [], tiers = [], 
       else router.refresh()
     } finally {
       setActionLoading(null)
+    }
+  }, [router])
+
+  const handleMoveTier = useCallback(async (id, direction) => {
+    setTierMovingId(id)
+    try {
+      const result = await reorderOrganizationTier(id, direction)
+      if (!result.success) alert(result.error)
+      else router.refresh()
+    } finally {
+      setTierMovingId(null)
     }
   }, [router])
 
@@ -129,14 +142,18 @@ export default function OrganizacoesAdminPage({ organizations = [], tiers = [], 
       <section className="admin-card" style={{ marginBottom: 24, padding: 20 }}>
         <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px' }}>Níveis de destaque</h2>
         <p style={{ fontSize: 13, color: 'var(--admin-text-muted)', margin: '0 0 16px' }}>
-          Configure os níveis por tipo (ex.: Destaque, Ouro, Prata). A posição menor aparece primeiro.
+          Configure os níveis por tipo (ex.: Destaque, Ouro, Prata). A posição menor aparece primeiro; use as setas para mudar a ordem.
         </p>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-          {tiers.length === 0 && (
+          {sortedTiers.length === 0 && (
             <span style={{ fontSize: 13, color: 'var(--admin-text-muted)' }}>Ainda não há níveis.</span>
           )}
-          {tiers.map((tier) => (
+          {sortedTiers.map((tier) => {
+            const peers = sortedTiers.filter((t) => t.kind === tier.kind)
+            const peerIndex = peers.findIndex((t) => t.id === tier.id)
+            const moving = tierMovingId === tier.id
+            return (
             <div key={tier.id} style={{
               display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px',
               border: '1px solid var(--admin-border)', borderRadius: 10, fontSize: 13,
@@ -145,6 +162,26 @@ export default function OrganizacoesAdminPage({ organizations = [], tiers = [], 
               <span style={{ color: 'var(--admin-text-muted)' }}>
                 {KIND_LABELS[tier.kind] || tier.kind} · #{tier.position}
               </span>
+              <button
+                type="button"
+                className="admin-btn admin-btn-sm"
+                title="Mover para cima"
+                aria-label={`Mover ${tier.name_pt} para cima`}
+                disabled={moving || peerIndex === 0}
+                onClick={() => handleMoveTier(tier.id, 'up')}
+              >
+                <ChevronUp size={13} />
+              </button>
+              <button
+                type="button"
+                className="admin-btn admin-btn-sm"
+                title="Mover para baixo"
+                aria-label={`Mover ${tier.name_pt} para baixo`}
+                disabled={moving || peerIndex === peers.length - 1}
+                onClick={() => handleMoveTier(tier.id, 'down')}
+              >
+                <ChevronDown size={13} />
+              </button>
               <button
                 type="button"
                 className="admin-btn admin-btn-sm"
@@ -170,7 +207,8 @@ export default function OrganizacoesAdminPage({ organizations = [], tiers = [], 
                 <Trash2 size={13} />
               </button>
             </div>
-          ))}
+            )
+          })}
         </div>
 
         <form onSubmit={handleSaveTier} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end' }}>

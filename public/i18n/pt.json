@@ -230,7 +230,8 @@
     "newsletter_exists": "Este email já está subscrito.",
     "newsletter_error": "Ocorreu um erro. Tente novamente.",
     "filtering_author": "Artigos de {name}",
-    "clear_filter": "Limpar filtro"
+    "clear_filter": "Limpar filtro",
+    "clear_filters": "Limpar pesquisa e filtros"
   },
   "eventos_page": {
     "hero_title": "Próximos Eventos",
@@ -254,7 +255,10 @@
     "newsletter_submitting": "A subscrever...",
     "newsletter_privacy": "Respeitamos sua privacidade!",
     "filter_live": "Live",
-    "filter_webinar": "Webinar"
+    "filter_webinar": "Webinar",
+    "search_placeholder": "Pesquisar por título, local ou tema...",
+    "clear_filters": "Limpar pesquisa e filtros",
+    "results_count": "{count} resultados"
   },
   "lives_page": {
     "hero_title": "Lives e Webinars",

@@ -3,7 +3,7 @@
 import { useState, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Pencil, Plus, Archive, ArchiveRestore, Trash2, CheckCircle2, PenLine, Calendar, CalendarPlus, CalendarX } from 'lucide-react'
+import { Pencil, Plus, Archive, ArchiveRestore, Trash2, CheckCircle2, PenLine, Calendar, CalendarPlus, CalendarX, Users, Download } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
 import { deleteEvent, toggleEventStatus, toggleEventRegistration, archiveEvent, restoreEvent } from '@/lib/actions/content'
 import AnalyticsCard from '@/components/admin/AnalyticsCard'
@@ -353,6 +353,14 @@ export default function EventosListPage({ events = [], stats, lang = 'pt', topEv
                           Editar
                         </Link>
                         <RowMenu>
+                          <Link href={`/${lang}/admin/inscritos?evento=${event.id}`}>
+                            <Users />
+                            Ver inscritos
+                          </Link>
+                          <a href={`/api/admin/inscricoes/export?evento=${event.id}`} download>
+                            <Download />
+                            Exportar CSV
+                          </a>
                           {!event.is_archived && (
                             <>
                               <button

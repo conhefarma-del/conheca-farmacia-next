@@ -49,7 +49,7 @@ export async function generateMetadata({ params }) {
   // Build hreflang with the correct slug for each language
   // Both /pt/artigos and /en/articles are valid URL paths for the same content.
   const langs = { 'pt': `/pt/artigos/${article.slug}` }
-  if (safeLang === 'en' && article.hasOwnProperty('article_id')) {
+  if (safeLang === 'en' && Object.prototype.hasOwnProperty.call(article, 'article_id')) {
     // We came in via EN translation; the base row is the PT row above,
     // so article.slug IS the PT slug and we just need the EN slug.
     const enSlug = slug
@@ -206,7 +206,6 @@ export default async function ArticleDetailPage({ params }) {
                 width={1200}
                 height={600}
                 className="article-featured-image"
-                unoptimized
                 placeholder="blur"
                 blurDataURL={BLUR_PLACEHOLDER}
                 priority

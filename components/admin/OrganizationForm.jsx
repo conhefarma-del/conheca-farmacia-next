@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Save, X } from 'lucide-react'
 import ImageUpload from '@/components/admin/ImageUpload'
+import { isValidHttpUrl } from '@/lib/security'
 import { createOrganization, updateOrganization } from '@/lib/actions/organizations'
 
 const KINDS = [
@@ -36,6 +37,19 @@ export default function OrganizationForm({ mode = 'create', initialData = null, 
     if (!name.trim()) {
       setError('O nome é obrigatório.')
       return
+    }
+    const linkChecks = [
+      ['Website', websiteUrl],
+      ['Instagram', instagramUrl],
+      ['LinkedIn', linkedinUrl],
+      ['Facebook', facebookUrl],
+    ]
+    for (const [label, value] of linkChecks) {
+      const trimmed = value.trim()
+      if (trimmed && !isValidHttpUrl(trimmed)) {
+        setError(`${label}: introduza um link válido que comece por http:// ou https://.`)
+        return
+      }
     }
     setSaving(true)
     const payload = {
