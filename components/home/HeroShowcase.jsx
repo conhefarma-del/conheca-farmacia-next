@@ -234,7 +234,7 @@ export default function HeroShowcase({ events = [], lang = 'pt' }) {
                           </span>
                         )}
                         {timeLabel && (
-                          <span className="hf-chip">
+                          <span className="hf-chip hf-chip--time">
                             <Clock size={16} aria-hidden="true" />
                             {timeLabel}
                           </span>

@@ -14477,10 +14477,11 @@ a.alvo-pill:hover::after {
   }
 }
 
-/* Tabs (desktop) */
+/* Tabs (desktop) — alinhadas com a margem esquerda do .hero-container
+   (max-w 1400px centrado + px-12), em vez do canto da página. */
 .hf-tag {
   position: absolute;
-  left: 3rem;
+  left: max(1.5rem, calc((100% - 1400px) / 2 + 3rem));
   top: 22px;
   z-index: 5;
   display: inline-flex;
@@ -14750,6 +14751,12 @@ a.alvo-pill:hover::after {
 
 @media (max-width: 767px) {
   .hf-tag {
+    display: none;
+  }
+
+  /* Mobile: só data e local; tipo e horário ficam de fora. */
+  .hf-chip--type,
+  .hf-chip--time {
     display: none;
   }
 
