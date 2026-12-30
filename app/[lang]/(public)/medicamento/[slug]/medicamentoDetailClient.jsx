@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   Apple,
   ArrowLeft,
+  ArrowLeftRight,
   ArrowUpRight,
   Baby,
   BookOpen,
@@ -177,6 +178,7 @@ export default function MedicamentoDetailClient({
 
   const listPath = `/${lang}/${lang === "pt" ? "medicamentos" : "medicines"}`;
   const checkerPath = `/${lang}/${lang === "pt" ? "interacoes" : "interactions"}?farmaco=${drug.slug}`;
+  const compararPath = `/${lang}/${lang === "pt" ? "comparar" : "compare"}?f=${drug.slug}`;
   const detailPath = (slug) =>
     `/${lang}/${lang === "pt" ? "medicamento" : "medicine"}/${slug}`;
   const drugsById = useMemo(() => {
@@ -313,6 +315,12 @@ export default function MedicamentoDetailClient({
                 {t("medicamento_detalhe.verificar_interacoes", {
                   name: drug.name,
                 })}
+              </Link>
+            </p>
+            <p className="text-center mt-3">
+              <Link href={compararPath} className="medicamento-checker-btn">
+                <ArrowLeftRight size={14} aria-hidden="true" />
+                {t("comparador_page.compare_card_cta")}
               </Link>
             </p>
           </div>

@@ -35,6 +35,7 @@ import {
   Plus,
   Building2,
   Images,
+  Table2,
 } from 'lucide-react'
 
 /**
@@ -368,6 +369,16 @@ export default function AdminSidebar({ lang, user, onLogout }) {
                   </div>
                 )}
               </div>
+            )
+          })()}
+
+          {/* Comparador */}
+          {(() => {
+            const href = `/${lang}/admin/comparador`
+            return (
+              <Link href={href} className={isActive(href) ? 'active' : ''}>
+                <Table2 size={16} /> Comparador
+              </Link>
             )
           })()}
 

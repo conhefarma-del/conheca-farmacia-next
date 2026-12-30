@@ -244,6 +244,8 @@ export default function MedicamentosPageClient({ lang, drugs }) {
     );
   };
 
+  const compararPath = `/${lang}/${lang === "pt" ? "comparar" : "compare"}`;
+
   return (
     <div className="medicamentos-page">
       {/* Hero */}
@@ -255,6 +257,11 @@ export default function MedicamentosPageClient({ lang, drugs }) {
             </h1>
             <p className="hero-subtitle text-center">
               {t("medicamentos_page.hero_subtitle")}
+            </p>
+            <p className="text-center mt-4">
+              <Link href={compararPath} className="medicamento-checker-btn">
+                {t("comparador_page.medicamentos_link")}
+              </Link>
             </p>
           </div>
         </div>
