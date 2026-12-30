@@ -2,6 +2,7 @@
    Tokens do site em styles/globals.css; modo escuro via html.dark. */
 
 .cmp-page {
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   --cmp-bg: var(--color-brand-bg);
   --cmp-bg-alt: var(--color-brand-bg-alt);
   --cmp-card: var(--color-brand-card);
@@ -65,7 +66,7 @@ html.dark .cmp-page {
 }
 
 .cmp-page .cmp-title {
-  font-family: var(--font-display, Georgia, serif);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   font-weight: 700;
   font-size: clamp(2rem, 3.6vw, 2.8rem);
   line-height: 1.08;
@@ -371,7 +372,7 @@ html.dark .cmp-page {
 }
 
 .cmp-page .cmp-col-head h3 {
-  font-family: var(--font-display, Georgia, serif);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   font-size: 1.35rem;
   font-weight: 600;
   line-height: 1.15;
@@ -684,7 +685,7 @@ html.dark .cmp-page {
 }
 
 .cmp-page .cmp-explorer-head h2 {
-  font-family: var(--font-display, Georgia, serif);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   font-size: 1.5rem;
   margin: 0 0 4px;
   font-weight: 600;
@@ -716,7 +717,7 @@ html.dark .cmp-page {
 }
 
 .cmp-page .cmp-rank {
-  font-family: var(--font-display, Georgia, serif);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   font-size: 1.15rem;
   color: var(--cmp-muted);
   width: 26px;
@@ -823,7 +824,7 @@ html.dark .cmp-page {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-display, Georgia, serif);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   font-size: 1.25rem;
   font-weight: 600;
   margin: 0 0 10px;
