@@ -1,14 +1,17 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Plus, Pencil, Archive, ArchiveRestore, Trash2, Save, X, ChevronUp, ChevronDown } from 'lucide-react'
+import { Plus, Pencil, Archive, ArchiveRestore, Trash2, Save, X, ChevronUp, ChevronDown, Copy, Download, Upload, CalendarDays } from 'lucide-react'
 import { escapeHtml } from '@/lib/security'
+import { buildCsv, downloadCsv, parseCsv } from '@/lib/csv'
 import {
   archiveOrganization,
   restoreOrganization,
   deleteOrganization,
+  duplicateOrganization,
+  importOrganizationsCsv,
   saveOrganizationTier,
   deleteOrganizationTier,
   reorderOrganizationTier,
@@ -44,8 +47,66 @@ export default function OrganizacoesAdminPage({ organizations = [], tiers = [], 
   const [tierSaving, setTierSaving] = useState(false)
   const [tierError, setTierError] = useState('')
   const [tierMovingId, setTierMovingId] = useState(null)
+  const [duplicatingId, setDuplicatingId] = useState(null)
+  const [importing, setImporting] = useState(false)
+  const [importMessage, setImportMessage] = useState('')
+  const fileInputRef = useRef(null)
 
   const ehSuper = currentUserRole === 'superadmin'
+
+  const handleExportCsv = useCallback(() => {
+    const headers = ['name', 'kind', 'tier', 'logo_url', 'description_pt', 'description_en', 'website_url', 'instagram_url', 'linkedin_url', 'facebook_url']
+    const rows = organizations.map((org) => [
+      org.name || '',
+      org.kind || '',
+      org.tier?.name_pt || '',
+      org.logo_url || '',
+      org.description_pt || '',
+      org.description_en || '',
+      org.website_url || '',
+      org.instagram_url || '',
+      org.linkedin_url || '',
+      org.facebook_url || '',
+    ])
+    downloadCsv(`organizacoes-${new Date().toISOString().slice(0, 10)}.csv`, buildCsv(headers, rows))
+  }, [organizations])
+
+  const handleImportFile = useCallback(async (file) => {
+    if (!file) return
+    setImportMessage('')
+    setImporting(true)
+    try {
+      const text = await file.text()
+      const rows = parseCsv(text)
+      if (rows.length === 0) {
+        setImportMessage('O ficheiro CSV não tem linhas para importar.')
+        return
+      }
+      const result = await importOrganizationsCsv(rows)
+      if (!result.success) {
+        setImportMessage(result.error || 'Erro ao importar CSV.')
+      } else {
+        setImportMessage(`Importadas ${result.imported} organizações${result.skipped ? ` (${result.skipped} ignoradas)` : ''}.`)
+        router.refresh()
+      }
+    } catch {
+      setImportMessage('Não foi possível ler o ficheiro CSV.')
+    } finally {
+      setImporting(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }, [router])
+
+  const handleDuplicate = useCallback(async (id) => {
+    setDuplicatingId(id)
+    try {
+      const result = await duplicateOrganization(id)
+      if (!result.success) alert(result.error)
+      else router.refresh()
+    } finally {
+      setDuplicatingId(null)
+    }
+  }, [router])
 
   const sortedTiers = useMemo(() => {
     const kindOrder = ['patrocinador', 'parceiro', 'apoio_institucional']
@@ -133,10 +194,35 @@ export default function OrganizacoesAdminPage({ organizations = [], tiers = [], 
             Patrocinadores, parceiros e apoios institucionais — reutilizáveis em vários eventos.
           </p>
         </div>
-        <Link href={`/${lang}/admin/organizacoes/new`} className="admin-btn admin-btn-primary">
-          <Plus size={16} /> Nova organização
-        </Link>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" className="admin-btn admin-btn-secondary" onClick={handleExportCsv} disabled={organizations.length === 0}>
+            <Download size={16} /> Exportar CSV
+          </button>
+          <button
+            type="button"
+            className="admin-btn admin-btn-secondary"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={importing}
+          >
+            <Upload size={16} /> {importing ? 'A importar...' : 'Importar CSV'}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            style={{ display: 'none' }}
+            onChange={(e) => handleImportFile(e.target.files?.[0])}
+          />
+          <Link href={`/${lang}/admin/organizacoes/new`} className="admin-btn admin-btn-primary">
+            <Plus size={16} /> Nova organização
+          </Link>
+        </div>
       </div>
+      {importMessage && (
+        <p style={{ fontSize: 13, marginBottom: 16, color: 'var(--admin-text-muted)' }} role="status">
+          {importMessage}
+        </p>
+      )}
 
       {/* Níveis configuráveis */}
       <section className="admin-card" style={{ marginBottom: 24, padding: 20 }}>
@@ -296,12 +382,13 @@ export default function OrganizacoesAdminPage({ organizations = [], tiers = [], 
           <SheetEmpty>Nenhuma organização encontrada.</SheetEmpty>
         ) : (
           <div className="admin-sheet-scroll">
-            <table className="admin-dt" style={{ '--dt-cols': '2.5fr .9fr .9fr 54px' }}>
+            <table className="admin-dt" style={{ '--dt-cols': '2.3fr .85fr .85fr .7fr 54px' }}>
               <thead>
                 <tr>
                   <th>Organização</th>
                   <th>Tipo</th>
                   <th>Nível</th>
+                  <th>Eventos</th>
                   <th>Ações</th>
                 </tr>
               </thead>
@@ -323,10 +410,25 @@ export default function OrganizacoesAdminPage({ organizations = [], tiers = [], 
                     <td className="admin-dt-cell admin-dt-muted" data-label="Nível">
                       {org.tier?.name_pt || '—'}
                     </td>
+                    <td className="admin-dt-cell admin-dt-muted" data-label="Eventos">
+                      <span title={`Aparece em ${org.events_count ?? 0} evento(s)`}>
+                        <CalendarDays size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} aria-hidden="true" />
+                        {org.events_count ?? 0}
+                      </span>
+                    </td>
                     <td className="admin-dt-actions">
                       <Link href={`/${lang}/admin/organizacoes/${org.id}`} className="admin-act admin-act-primary">
                         <Pencil /> Editar
                       </Link>
+                      <button
+                        type="button"
+                        className="admin-act"
+                        onClick={() => handleDuplicate(org.id)}
+                        disabled={duplicatingId === org.id}
+                        title="Criar uma cópia desta organização"
+                      >
+                        <Copy /> Duplicar
+                      </button>
                       {!org.is_archived ? (
                         <button
                           type="button"

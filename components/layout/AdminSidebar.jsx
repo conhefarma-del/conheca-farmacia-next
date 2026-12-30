@@ -34,6 +34,7 @@ import {
   School,
   Plus,
   Building2,
+  Images,
 } from 'lucide-react'
 
 /**
@@ -147,6 +148,16 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             return (
               <Link href={href} className={isActive(href) ? 'active' : ''}>
                 <Home size={16} /> Dashboard
+              </Link>
+            )
+          })()}
+
+          {/* Biblioteca de imagens (media reutilizável) */}
+          {(() => {
+            const href = `/${lang}/admin/media`
+            return (
+              <Link href={href} className={isActive(href) ? 'active' : ''}>
+                <Images size={16} /> Media
               </Link>
             )
           })()}

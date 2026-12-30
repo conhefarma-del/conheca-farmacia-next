@@ -5,7 +5,7 @@ import { buildEventSchema, buildBreadcrumbSchema } from '@/lib/seo'
 import { EVENT_CATEGORY_COLORS, SITE_URL } from '@/lib/constants'
 import { BLUR_PLACEHOLDER } from '@/lib/images'
 import { createClient } from '@/lib/supabase/server'
-import { findTranslationByEntityId } from '@/lib/api/translations'
+import { getEntityAlternateSlugs } from '@/lib/api/translations'
 import { formatEventType } from '@/lib/utils/event-type'
 import Breadcrumb from '@/components/ui/Breadcrumb'
 import CapacityBar from '@/components/content/CapacityBar'
@@ -13,6 +13,7 @@ import RegistrationButton from '@/components/content/RegistrationButton'
 import ArticleContent from '@/components/content/ArticleContent'
 import SpeakersList from '@/components/content/SpeakersList'
 import EventOrganizations from '@/components/content/EventOrganizations'
+import EventShareSection from '@/components/content/EventShareSection'
 import SimilarEvents from '@/components/content/SimilarEvents'
 import EventViewTracker from '@/components/content/EventViewTracker'
 import TranslationFallbackBanner from '@/components/i18n/TranslationFallbackBanner'
@@ -39,24 +40,17 @@ export async function generateMetadata({ params }) {
     return { title: 'Evento não encontrado — Conheça Farmácia' }
   }
 
-  // Build hreflang with the correct slug for each language
-  // Both /pt/eventos and /en/events are valid URL paths for the same content.
-  const langs = { 'pt': `/pt/eventos/${event.slug}` }
-  if (safeLang === 'en' && Object.prototype.hasOwnProperty.call(event, 'event_id')) {
-    // We came in via EN translation; the base row is the PT row above,
-    // so event.slug IS the PT slug and we just need the EN slug.
-    const enSlug = slug
-    langs['en'] = `/en/events/${enSlug}`
-  } else {
-    // We came in via PT (or PT fallback). Look up the EN slug.
-    try {
-      // Client com cookies: só seguro fora de render estático/ISR —
-      // esta página é force-dynamic (ver topo do ficheiro).
-      const supabase = await createClient()
-      const enTr = await findTranslationByEntityId(supabase, 'event', event.id, 'en')
-      if (enTr) langs['en'] = `/en/events/${enTr.slug}`
-    } catch { /* leave out */ }
-  }
+  // Build hreflang with the correct slug for each language.
+  // PT e EN usam secções e slugs diferentes (eventos/events).
+  const langs = {}
+  try {
+    // Client com cookies: só seguro fora de render estático/ISR —
+    // esta página é force-dynamic (ver topo do ficheiro).
+    const supabase = await createClient()
+    const slugs = await getEntityAlternateSlugs(supabase, 'event', { slug, lang: safeLang })
+    if (slugs.pt) langs.pt = `/pt/eventos/${slugs.pt}`
+    if (slugs.en) langs.en = `/en/events/${slugs.en}`
+  } catch { /* leave out */ }
 
   const eventUrl = `${SITE_URL}/${safeLang}/events/${event.slug}`
 
@@ -147,6 +141,8 @@ export default async function EventDetailPage({ params }) {
 
   // Organizações do evento (patrocinadores, parceiros, apoios institucionais)
   const organizations = await getEventOrganizations(event.id, safeLang)
+
+  const eventUrl = `${SITE_URL}/${safeLang}/${safeLang === 'en' ? 'events' : 'eventos'}/${event.slug}`
 
   const eventSchema = buildEventSchema(event, safeLang)
   const breadcrumbSchema = buildBreadcrumbSchema(
@@ -395,6 +391,17 @@ export default async function EventDetailPage({ params }) {
           <SimilarEvents events={similarEvents} lang={safeLang} title={tFn('evento_detail.related_events')} />
         )}
       </main>
+
+      {/* Adicionar ao calendário + partilhar */}
+      <EventShareSection
+        title={event.title}
+        url={eventUrl}
+        date={event.date}
+        time={event.time}
+        endTime={event.endTime}
+        location={event.location}
+        lang={safeLang}
+      />
     </>
   )
 }

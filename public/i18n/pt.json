@@ -325,7 +325,13 @@
     "organizations_kind_patrocinador": "Patrocinadores",
     "organizations_kind_parceiro": "Parceiros",
     "organizations_kind_apoio": "Apoios Institucionais",
-    "organizations_visit_site": "Visitar site"
+    "organizations_visit_site": "Visitar site",
+    "add_to_calendar_title": "Adicionar ao calendário",
+    "calendar_google": "Google Calendar",
+    "calendar_ics": "Outlook / Apple (.ics)",
+    "share_title": "Partilhar este evento",
+    "share_btn": "Partilhar",
+    "link_copied": "Link copiado!"
   },
   "live_detail": {
     "quick_access": "Acesso Rápido",

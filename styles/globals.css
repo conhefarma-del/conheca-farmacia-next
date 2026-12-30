@@ -1515,6 +1515,30 @@ html.dark .form-note {
   .share-generic {
     background: #374151;
   }
+
+  .share-calendar-google {
+    background: #1a73e8;
+  }
+  .share-calendar-google:hover {
+    background: #1558b0;
+    transform: translateY(-1px);
+  }
+
+  .share-calendar-ics {
+    background: #00493a;
+  }
+  .share-calendar-ics:hover {
+    background: #00382c;
+    transform: translateY(-1px);
+  }
+
+  .share-x {
+    background: #111827;
+  }
+  .share-x:hover {
+    background: #000000;
+    transform: translateY(-1px);
+  }
   .share-generic:hover {
     background: #1f2937;
     transform: translateY(-1px);

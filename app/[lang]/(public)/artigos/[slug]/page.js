@@ -4,7 +4,7 @@ import { buildArticleSchema, buildBreadcrumbSchema } from '@/lib/seo'
 import { ARTICLE_CATEGORY_COLORS, SITE_URL } from '@/lib/constants'
 import { BLUR_PLACEHOLDER } from '@/lib/images'
 import { createClient } from '@/lib/supabase/server'
-import { findTranslationByEntityId } from '@/lib/api/translations'
+import { getEntityAlternateSlugs } from '@/lib/api/translations'
 import Breadcrumb from '@/components/ui/Breadcrumb'
 import ArticleContent from '@/components/content/ArticleContent'
 import ShareSection from '@/components/content/ShareSection'
@@ -48,23 +48,17 @@ export async function generateMetadata({ params }) {
     return { title: 'Artigo não encontrado — Conheça Farmácia' }
   }
 
-  // Build hreflang with the correct slug for each language
-  const langs = { 'pt': `/pt/artigos/${article.slug}` }
-  if (safeLang === 'en' && Object.prototype.hasOwnProperty.call(article, 'article_id')) {
-    // We came in via EN translation; the base row is the PT row above,
-    // so article.slug IS the PT slug and we just need the EN slug.
-    const enSlug = slug
-    langs['en'] = `/en/artigos/${enSlug}`
-  } else {
-    // We came in via PT (or PT fallback). Look up the EN slug.
-    try {
-      // Client com cookies: só seguro fora de render estático/ISR —
-      // esta página é force-dynamic (ver topo do ficheiro).
-      const supabase = await createClient()
-      const enTr = await findTranslationByEntityId(supabase, 'article', article.id, 'en')
-      if (enTr) langs['en'] = `/en/artigos/${enTr.slug}`
-    } catch { /* leave out */ }
-  }
+  // Build hreflang with the correct slug for each language.
+  // PT e EN usam secções e slugs diferentes (artigos/articles).
+  const langs = {}
+  try {
+    // Client com cookies: só seguro fora de render estático/ISR —
+    // esta página é force-dynamic (ver topo do ficheiro).
+    const supabase = await createClient()
+    const slugs = await getEntityAlternateSlugs(supabase, 'article', { slug, lang: safeLang })
+    if (slugs.pt) langs.pt = `/pt/artigos/${slugs.pt}`
+    if (slugs.en) langs.en = `/en/articles/${slugs.en}`
+  } catch { /* leave out */ }
 
   const articleUrl = `${SITE_URL}/${safeLang}/artigos/${article.slug}`
 
