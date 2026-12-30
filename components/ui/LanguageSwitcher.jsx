@@ -31,9 +31,35 @@ export default function LanguageSwitcher({ currentLang }) {
    * acontece logo depois. Sem sessão (ou sem rede), nada disto corre e o
    * caminho normal do site continua a funcionar.
    */
+  /**
+   * Lê o `hreflang` do idioma pedido a partir dos `<link rel="alternate">`
+   * gerados pelos metadados da página. Em páginas de detalhe (eventos,
+   * artigos, etc.) o slug muda entre PT e EN; sem isto, o switcher mantinha
+   * o slug actual e caía no fallback "ainda não traduzido".
+   */
+  const getAlternateHref = (newLang) => {
+    if (typeof document === 'undefined') return null
+    const links = document.querySelectorAll('link[rel="alternate"][hreflang]')
+    for (const link of links) {
+      const linkLang = (link.getAttribute('hreflang') || '').toLowerCase()
+      if (linkLang !== newLang) continue
+      const href = link.getAttribute('href')
+      if (!href) continue
+      try {
+        // Os metadados usam metadataBase (pode ser o apex ou www), por isso
+        // só interessa o path — mantém-nos no host onde a pessoa está.
+        const url = new URL(href, window.location.origin)
+        return `${url.pathname}${url.search}`
+      } catch {
+        // href inválido — ignora e tenta o próximo.
+      }
+    }
+    return null
+  }
+
   const switchLang = (newLang) => {
     setOpen(false)
-    const destino = getLocalizedPath(pathname, newLang)
+    const destino = getAlternateHref(newLang) || getLocalizedPath(pathname, newLang)
 
     if (newLang !== currentLang) {
       try {

@@ -33,6 +33,9 @@ import {
   Trophy,
   School,
   Plus,
+  Building2,
+  Images,
+  Table2,
 } from 'lucide-react'
 
 /**
@@ -150,6 +153,16 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             )
           })()}
 
+          {/* Biblioteca de imagens (media reutilizável) */}
+          {(() => {
+            const href = `/${lang}/admin/media`
+            return (
+              <Link href={href} className={isActive(href) ? 'active' : ''}>
+                <Images size={16} /> Media
+              </Link>
+            )
+          })()}
+
           {/* Artigos → submenu: Traduções EN, Científicos */}
           {(() => {
             const artigosHref = `/${lang}/admin/artigos`
@@ -193,13 +206,15 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             )
           })()}
 
-          {/* Eventos → submenu: Inscritos */}
+          {/* Eventos → submenu: Inscritos, Organizações */}
           {(() => {
             const eventosHref = `/${lang}/admin/eventos`
             const inscritosHref = `/${lang}/admin/inscritos`
+            const organizacoesHref = `/${lang}/admin/organizacoes`
             const eventosActive = isActive(eventosHref)
             const inscritosActive = isActive(inscritosHref)
-            const grupoAtivo = eventosActive || inscritosActive
+            const organizacoesActive = isActive(organizacoesHref)
+            const grupoAtivo = eventosActive || inscritosActive || organizacoesActive
             const aberto = abertoDe('eventos', grupoAtivo)
             return (
               <div
@@ -224,6 +239,9 @@ export default function AdminSidebar({ lang, user, onLogout }) {
                   <div className="admin-nav-submenu">
                     <Link href={inscritosHref} className={inscritosActive ? 'active' : ''}>
                       <Users size={14} /> Inscritos
+                    </Link>
+                    <Link href={organizacoesHref} className={organizacoesActive ? 'active' : ''}>
+                      <Building2 size={14} /> Organizações
                     </Link>
                   </div>
                 )}
@@ -351,6 +369,16 @@ export default function AdminSidebar({ lang, user, onLogout }) {
                   </div>
                 )}
               </div>
+            )
+          })()}
+
+          {/* Comparador */}
+          {(() => {
+            const href = `/${lang}/admin/comparador`
+            return (
+              <Link href={href} className={isActive(href) ? 'active' : ''}>
+                <Table2 size={16} /> Comparador
+              </Link>
             )
           })()}
 

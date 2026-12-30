@@ -1,13 +1,17 @@
 'use client'
 
 import { useState, useRef, useCallback } from 'react'
-import { Upload, X, Check } from 'lucide-react'
-import { createClient } from '../../lib/supabase/client'
+import { Upload, X, Images } from 'lucide-react'
+import { uploadImageFile } from '@/lib/media-client'
+import MediaLibraryModal from '@/components/admin/MediaLibraryModal'
 
 /**
  * ImageUpload — Client Component
  *
- * Upload com compressão client-side + validação.
+ * Upload com compressão client-side + validação, e acesso à biblioteca de
+ * imagens reutilizável (MediaLibraryModal) para escolher uma imagem já
+ * carregada em vez de repetir o upload.
+ *
  * SEC-UPL-01: 5MB max, JPEG/PNG/WebP/GIF only.
  *
  * Props:
@@ -18,95 +22,24 @@ import { createClient } from '../../lib/supabase/client'
  *   - label: string
  */
 
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
-const MAX_SIZE = 5 * 1024 * 1024 // 5MB
-
 export default function ImageUpload({ value = '', onChange, bucket = 'article-images', folder = 'articles', label = 'Imagem' }) {
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
   const [dragOver, setDragOver] = useState(false)
+  const [libraryOpen, setLibraryOpen] = useState(false)
   const inputRef = useRef(null)
 
-  // Comprimir imagem antes de upload
-  const compressImage = useCallback(async (file) => {
-    return new Promise((resolve) => {
-      const canvas = document.createElement('canvas')
-      const ctx = canvas.getContext('2d')
-      const img = new Image()
-
-      img.onload = () => {
-        const MAX_WIDTH = 1200
-        let { width, height } = img
-
-        if (width > MAX_WIDTH) {
-          height = (height * MAX_WIDTH) / width
-          width = MAX_WIDTH
-        }
-
-        canvas.width = width
-        canvas.height = height
-        ctx.drawImage(img, 0, 0, width, height)
-
-        canvas.toBlob(
-          (blob) => resolve(blob || file),
-          file.type === 'image/png' ? 'image/png' : 'image/jpeg',
-          0.85
-        )
-      }
-
-      img.onerror = () => resolve(file)
-      img.src = URL.createObjectURL(file)
-    })
-  }, [])
-
-  // Upload para Supabase Storage
   const handleFile = useCallback(async (file) => {
     setError('')
-
-    // SEC-UPL-01: Validação de MIME type
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setError('Tipo de ficheiro não permitido. Use JPEG, PNG, WebP ou GIF.')
-      return
-    }
-
-    // SEC-UPL-01: Validação de tamanho (5MB)
-    if (file.size > MAX_SIZE) {
-      setError(`Ficheiro demasiado grande (${(file.size / 1024 / 1024).toFixed(1)}MB). Máximo: 5MB.`)
-      return
-    }
-
     setUploading(true)
-
     try {
-      const supabase = createClient()
-      const compressed = await compressImage(file)
-      const fileName = `${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
-
-      const { data, error: uploadError } = await supabase.storage
-        .from(bucket)
-        .upload(fileName, compressed, {
-          cacheControl: '3600',
-          upsert: false,
-        })
-
-      if (uploadError) {
-        setError('Erro ao carregar imagem. Tente novamente.')
-        return
-      }
-
-      const { data: urlData } = supabase.storage
-        .from(bucket)
-        .getPublicUrl(data.path)
-
-      if (urlData?.publicUrl) {
-        onChange?.(urlData.publicUrl)
-      }
-    } catch {
-      setError('Erro ao processar imagem.')
+      const result = await uploadImageFile(file, { bucket, folder })
+      if (result.error) setError(result.error)
+      else if (result.url) onChange?.(result.url)
     } finally {
       setUploading(false)
     }
-  }, [bucket, folder, compressImage, onChange])
+  }, [bucket, folder, onChange])
 
   const handleInputChange = useCallback((e) => {
     const file = e.target.files?.[0]
@@ -127,7 +60,16 @@ export default function ImageUpload({ value = '', onChange, bucket = 'article-im
 
   return (
     <div className="admin-form-group">
-      <label>{label}</label>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <label>{label}</label>
+        <button
+          type="button"
+          className="admin-btn admin-btn-sm"
+          onClick={() => setLibraryOpen(true)}
+        >
+          <Images size={14} /> Escolher da biblioteca
+        </button>
+      </div>
 
       {/* URL input */}
       <input
@@ -183,6 +125,7 @@ export default function ImageUpload({ value = '', onChange, bucket = 'article-im
           <button
             type="button"
             onClick={handleRemove}
+            aria-label="Remover imagem"
             style={{
               position: 'absolute', top: 8, right: 8,
               background: 'rgba(0,0,0,0.6)', color: 'white',
@@ -198,6 +141,14 @@ export default function ImageUpload({ value = '', onChange, bucket = 'article-im
       {error && (
         <div style={{ color: 'var(--admin-danger, #dc2626)', fontSize: 13, marginTop: 4 }}>{error}</div>
       )}
+
+      <MediaLibraryModal
+        open={libraryOpen}
+        onClose={() => setLibraryOpen(false)}
+        onSelect={(url) => onChange?.(url)}
+        bucket={bucket}
+        folder={folder}
+      />
     </div>
   )
 }

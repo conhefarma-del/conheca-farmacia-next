@@ -1,0 +1,309 @@
+'use client'
+
+import { useContext, useEffect, useMemo, useState } from 'react'
+import { ArrowLeftRight, ChevronRight, Search, X } from 'lucide-react'
+import { LangContext } from '@/lib/contexts'
+import '@/styles/comparador.css'
+import LevelBadge, { LEVEL_META } from './LevelBadge'
+import ComparisonCards from './ComparisonCards'
+import TargetExplorer from './TargetExplorer'
+import SourcesSection from './SourcesSection'
+
+const MAX_DRUGS = 4
+
+function cellKey(targetId, drugId) {
+  return `${targetId}:${drugId}`
+}
+
+function readInitialState(drugs) {
+  if (typeof window === 'undefined') return { mode: 'compare', selectedIds: [] }
+  const params = new URLSearchParams(window.location.search)
+  const raw = params.get('f') || ''
+  const slugs = raw.split(',').map((s) => s.trim()).filter(Boolean)
+  const ids = drugs.filter((d) => slugs.includes(d.slug)).map((d) => d.id).slice(0, MAX_DRUGS)
+  const mode = params.get('modo') === 'alvo' ? 'target' : ids.length > 0 ? 'compare' : 'target'
+  return { mode, selectedIds: ids }
+}
+
+export default function ComparadorPageClient({ lang, drugs, catalog, cells }) {
+  const { t } = useContext(LangContext)
+
+  const groups = catalog?.groups || []
+  const targets = catalog?.targets || []
+
+  const drugById = useMemo(() => {
+    const map = new Map()
+    for (const d of drugs) map.set(d.id, d)
+    return map
+  }, [drugs])
+
+  const targetById = useMemo(() => {
+    const map = new Map()
+    for (const tg of targets) map.set(tg.id, tg)
+    return map
+  }, [targets])
+
+  // Só células publicadas de alvos e fármacos publicados.
+  const publicCells = useMemo(
+    () => cells.filter((c) => targetById.has(c.targetId) && drugById.has(c.drugId)),
+    [cells, targetById, drugById]
+  )
+
+  const cellMap = useMemo(() => {
+    const map = new Map()
+    for (const c of publicCells) map.set(cellKey(c.targetId, c.drugId), c)
+    return map
+  }, [publicCells])
+
+  // Fármacos com pelo menos uma célula publicada (só estes entram no picker).
+  const availableDrugs = useMemo(() => {
+    const ids = new Set(publicCells.map((c) => c.drugId))
+    return drugs
+      .filter((d) => ids.has(d.id))
+      .sort((a, b) => (a.name || '').localeCompare(b.name || ''))
+  }, [drugs, publicCells])
+
+  const [initial] = useState(() => readInitialState(availableDrugs))
+  const [mode, setMode] = useState(initial.mode)
+  const [selectedIds, setSelectedIds] = useState(initial.selectedIds)
+  const [tray, setTray] = useState([])
+  const [activeTargetId, setActiveTargetId] = useState(() => {
+    const firstWithCells = targets.find((tg) => publicCells.some((c) => c.targetId === tg.id))
+    return firstWithCells?.id || null
+  })
+  const [differencesOnly, setDifferencesOnly] = useState(false)
+  const [openCell, setOpenCell] = useState(null)
+  const [query, setQuery] = useState('')
+  const [focused, setFocused] = useState(false)
+
+  // Sincroniza o URL (?f=slug1,slug2 e ?modo=alvo) para partilhar.
+  useEffect(() => {
+    const slugs = selectedIds.map((id) => drugById.get(id)?.slug).filter(Boolean)
+    const params = new URLSearchParams()
+    if (mode === 'target') params.set('modo', 'alvo')
+    if (slugs.length > 0) params.set('f', slugs.join(','))
+    const qs = params.toString()
+    const url = `${window.location.pathname}${qs ? `?${qs}` : ''}`
+    window.history.replaceState(null, '', url)
+  }, [selectedIds, mode, drugById])
+
+  const selectedDrugs = selectedIds.map((id) => drugById.get(id)).filter(Boolean)
+
+  const suggestions = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return []
+    return availableDrugs
+      .filter((d) => !selectedIds.includes(d.id))
+      .filter(
+        (d) =>
+          d.name.toLowerCase().includes(q) ||
+          (d.className || '').toLowerCase().includes(q) ||
+          (d.aliases || []).some((a) => a.toLowerCase().includes(q))
+      )
+      .slice(0, 8)
+  }, [query, availableDrugs, selectedIds])
+
+  const addDrug = (id) => {
+    if (selectedIds.includes(id)) return
+    if (selectedIds.length >= MAX_DRUGS) return
+    setSelectedIds([...selectedIds, id])
+    setOpenCell(null)
+    setQuery('')
+  }
+
+  const removeDrug = (id) => {
+    setSelectedIds(selectedIds.filter((x) => x !== id))
+    setOpenCell(null)
+  }
+
+  const toggleTray = (id) => {
+    setTray((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id)
+      if (prev.length >= MAX_DRUGS) return prev
+      return [...prev, id]
+    })
+  }
+
+  const compareFromTray = () => {
+    if (tray.length < 2) return
+    setSelectedIds(tray.slice(0, MAX_DRUGS))
+    setOpenCell(null)
+    setMode('compare')
+  }
+
+  // Fontes a mostrar no fim: todas as células visíveis no modo actual.
+  const visibleSources = useMemo(() => {
+    if (mode === 'target') {
+      return publicCells
+        .filter((c) => c.targetId === activeTargetId)
+        .map((c) => c.source)
+        .filter(Boolean)
+    }
+    const idSet = new Set(selectedIds)
+    return publicCells
+      .filter((c) => idSet.has(c.drugId))
+      .map((c) => c.source)
+      .filter(Boolean)
+  }, [mode, publicCells, activeTargetId, selectedIds])
+
+  const hasData = availableDrugs.length > 0 && publicCells.length > 0
+
+  return (
+    <div className="cmp-page">
+      <section className="cmp-hero">
+        <div className="container-center">
+          <div className="cmp-hero-inner">
+            <span className="cmp-eyebrow">{t('comparador_page.eyebrow')}</span>
+            <h1 className="cmp-title">{t('comparador_page.hero_title')}</h1>
+            <p className="cmp-subtitle">{t('comparador_page.hero_subtitle')}</p>
+            <div className="cmp-mode-tabs" role="tablist" aria-label={t('comparador_page.hero_title')}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'compare'}
+                className={mode === 'compare' ? 'is-active' : ''}
+                onClick={() => setMode('compare')}
+              >
+                <ArrowLeftRight size={14} aria-hidden="true" />
+                {t('comparador_page.mode_compare')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'target'}
+                className={mode === 'target' ? 'is-active' : ''}
+                onClick={() => setMode('target')}
+              >
+                <ChevronRight size={14} aria-hidden="true" />
+                {t('comparador_page.mode_target')}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="container-center cmp-body">
+        {!hasData ? (
+          <div className="cmp-empty-state">{t('comparador_page.picker_empty')}</div>
+        ) : mode === 'compare' ? (
+          <>
+            <section className="cmp-picker" aria-label={t('comparador_page.picker_label')}>
+              <div className="cmp-picker-row">
+                <div className="cmp-chips">
+                  {selectedDrugs.map((d) => (
+                    <span key={d.id} className="cmp-chip">
+                      <span className="cmp-chip-dot" aria-hidden="true" />
+                      {d.name}
+                      <button
+                        type="button"
+                        onClick={() => removeDrug(d.id)}
+                        aria-label={t('comparador_page.remove_drug', { name: d.name })}
+                      >
+                        <X size={13} aria-hidden="true" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                <div className="cmp-search-wrap">
+                  <Search size={16} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={query}
+                    disabled={selectedIds.length >= MAX_DRUGS}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => setTimeout(() => setFocused(false), 150)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && suggestions[0]) addDrug(suggestions[0].id)
+                    }}
+                    placeholder={
+                      selectedIds.length >= MAX_DRUGS
+                        ? t('comparador_page.picker_max')
+                        : t('comparador_page.picker_placeholder')
+                    }
+                    aria-label={t('comparador_page.picker_placeholder')}
+                  />
+                  {focused && query.trim() && (
+                    <div className="cmp-dropdown">
+                      {suggestions.length > 0 ? (
+                        suggestions.map((d) => (
+                          <button
+                            key={d.id}
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => addDrug(d.id)}
+                          >
+                            <span>{d.name}</span>
+                            {d.className && <small>{d.className}</small>}
+                          </button>
+                        ))
+                      ) : (
+                        <div className="cmp-dropdown-empty">{t('comparador_page.picker_no_results')}</div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <p className="cmp-hint">{t('comparador_page.picker_hint')}</p>
+            </section>
+
+            <div className="cmp-toolbar">
+              <div className="cmp-legend" aria-label={t('comparador_page.legend')}>
+                {Object.entries(LEVEL_META).map(([level, meta]) => (
+                  <span key={level}>
+                    <LevelBadge level={level} />
+                  </span>
+                ))}
+              </div>
+              <label className="cmp-diff-toggle">
+                <input
+                  type="checkbox"
+                  checked={differencesOnly}
+                  onChange={(e) => setDifferencesOnly(e.target.checked)}
+                />
+                {t('comparador_page.differences_only')}
+              </label>
+            </div>
+
+            {selectedDrugs.length === 0 ? (
+              <div className="cmp-empty-state">{t('comparador_page.no_selection')}</div>
+            ) : (
+              <ComparisonCards
+                lang={lang}
+                selectedDrugs={selectedDrugs}
+                groups={groups}
+                targets={targets}
+                cellMap={cellMap}
+                differencesOnly={differencesOnly}
+                openCell={openCell}
+                onOpenCell={setOpenCell}
+              />
+            )}
+          </>
+        ) : (
+          <TargetExplorer
+            targets={targets}
+            groups={groups}
+            cells={publicCells}
+            drugById={drugById}
+            activeTargetId={activeTargetId}
+            onSelectTarget={setActiveTargetId}
+            tray={tray}
+            onToggleTray={toggleTray}
+            onClearTray={() => setTray([])}
+            onCompareTray={compareFromTray}
+          />
+        )}
+
+        <SourcesSection sources={visibleSources} />
+
+        <div className="cmp-disclaimer" role="note">
+          <span aria-hidden="true">ⓘ</span>
+          <div>
+            <strong>{t('comparador_page.disclaimer_strong')}</strong> {t('comparador_page.disclaimer_rest')}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockups — Patrocinadores em Eventos</title>
+<link rel="stylesheet" href="mockup.css">
+<style>
+  .index-wrap { max-width: 980px; margin: 0 auto; padding: 56px 24px 80px; }
+  .index-kicker { font-size: .72rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--brand-accent); }
+  .index-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 700; margin: 10px 0 12px; letter-spacing: -0.02em; }
+  .index-sub { font-size: .98rem; line-height: 1.65; color: color-mix(in srgb, var(--brand-deep) 62%, transparent); max-width: 640px; margin: 0 0 40px; }
+  .index-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 720px) { .index-grid { grid-template-columns: repeat(2, 1fr); } }
+  .index-card {
+    background: var(--brand-card); border: 1px solid var(--brand-divider); border-radius: 18px;
+    padding: 26px 24px; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; gap: 10px;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .index-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md-soft); border-color: color-mix(in srgb, var(--brand-accent) 45%, var(--brand-divider)); }
+  .index-num { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--brand-accent); }
+  .index-card h2 { font-size: 1.1rem; margin: 0; }
+  .index-card p { font-size: .86rem; line-height: 1.55; color: color-mix(in srgb, var(--brand-deep) 62%, transparent); margin: 0; flex: 1; }
+  .index-go { font-size: .82rem; font-weight: 700; color: var(--brand-primary); }
+  html.dark .index-go { color: #7fd4ab; }
+  .index-note { margin-top: 36px; font-size: .82rem; line-height: 1.65; color: color-mix(in srgb, var(--brand-deep) 55%, transparent); border-top: 1px dashed var(--brand-divider); padding-top: 20px; }
+</style>
+</head>
+<body>
+<div class="utility-bar">
+  <div class="container">
+    <span>Conheça Farmácia — mockups de design</span>
+    <a href="01-evento-detalhe.html">Abrir página de evento</a>
+  </div>
+</div>
+<div class="index-wrap">
+  <div class="index-kicker">Proposta de design</div>
+  <h1 class="index-title">Patrocinadores nos eventos</h1>
+  <p class="index-sub">Ficheiros HTML autónomos, fiéis ao design atual do site. Abra cada um no navegador. O botão redondo no canto superior direito alterna claro/escuro.</p>
+
+  <div class="index-grid">
+    <a class="index-card" href="01-evento-detalhe.html">
+      <span class="index-num">01</span>
+      <h2>Página de detalhe do evento</h2>
+      <p>Secção de Patrocinadores, Parceiros e Apoios Institucionais entre Palestrantes e Eventos relacionados. Cards expansivos por nível configurável, com descrição, site e redes sociais. O primeiro cartão abre por defeito. Sem página dedicada.</p>
+      <span class="index-go">Abrir mockup →</span>
+    </a>
+    <a class="index-card" href="03-estados-cards.html">
+      <span class="index-num">02</span>
+      <h2>Estados do componente</h2>
+      <p>Card fechado, aberto, só site, só redes e variante Destaque. Útil para validar o comportamento antes de implementar em React.</p>
+      <span class="index-go">Abrir mockup →</span>
+    </a>
+  </div>
+
+  <p class="index-note">
+    <strong>Decisões aplicadas:</strong> níveis configuráveis no admin; patrocinadores só na página de detalhe do evento; primeiro card aberto por defeito; sem página dedicada (só site e redes sociais); CRUD reutilizável para Patrocinadores, Parceiros e Apoios Institucionais.<br><br>
+    <strong>Notas:</strong> os nomes de empresas, textos e logos (monogramas) são exemplos para o mockup. A secção usa os tokens de cor, fontes e espaçamentos de <code>styles/globals.css</code>. O evento de exemplo usa a imagem real em <code>public/images/</code>.
+  </p>
+</div>
+</body>
+</html>

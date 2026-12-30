@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Estados dos cards de patrocinador</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<!--
+  MOCKUP — Referência de estados do componente SponsorCard
+  Mostra: fechado / aberto / hover / modo escuro / sem página dedicada / só redes.
+  Serve para validar o componente antes de implementar em React.
+-->
+<div class="utility-bar">
+  <div class="container">
+    <span>Mockup — Estados do componente SponsorCard</span>
+    <a href="index.html">Voltar ao índice</a>
+  </div>
+</div>
+<header class="header">
+  <nav class="nav-container">
+    <a href="index.html" class="logo"><img src="../../../public/logo/3.png" alt="Conheça Farmácia"></a>
+    <div class="nav-links"><a href="01-evento-detalhe.html">Evento</a><a href="03-estados-cards.html" class="active">Estados dos cards</a></div>
+    <div class="header-right">
+      <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+        <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main class="container" style="padding-top:40px;padding-bottom:80px;">
+  <div class="sponsors-head" style="margin-bottom:36px;">
+    <span class="sponsors-eyebrow">Componente</span>
+    <h1 class="sponsors-title">SponsorCard — estados</h1>
+    <p class="sponsors-subtitle">Cada cartão abre ao clique. O chevron roda 180°, o painel desliza e aparecem descrição, botão do site e redes sociais. Sem página dedicada: só links externos. O primeiro cartão da secção abre por defeito.</p>
+  </div>
+
+  <div class="sponsor-grid" style="max-width:1100px;margin:0 auto 24px;">
+    <!-- 1. Fechado -->
+    <div>
+      <p style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:color-mix(in srgb,var(--brand-deep) 50%,transparent);margin:0 0 10px;">1 · Fechado (default)</p>
+      <article class="sponsor-card">
+        <button class="sponsor-card-main" type="button" aria-expanded="false">
+          <span class="sponsor-logo-box"><span class="sponsor-logo-monogram">BM</span></span>
+          <span class="sponsor-card-heading">
+            <span class="sponsor-badge sponsor-badge--ouro">Ouro</span>
+            <h3 class="sponsor-name">BioMed Angola</h3>
+            <p class="sponsor-tagline">Equipamentos e tecnologia médica</p>
+          </span>
+          <span class="sponsor-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+      </article>
+    </div>
+
+    <!-- 2. Aberto -->
+    <div>
+      <p style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:color-mix(in srgb,var(--brand-deep) 50%,transparent);margin:0 0 10px;">2 · Aberto (todos os extras)</p>
+      <article class="sponsor-card is-open">
+        <button class="sponsor-card-main" type="button" aria-expanded="true">
+          <span class="sponsor-logo-box"><span class="sponsor-logo-monogram">FN</span></span>
+          <span class="sponsor-card-heading">
+            <span class="sponsor-badge sponsor-badge--destaque">Destaque</span>
+            <h3 class="sponsor-name">FarmaNova Angola</h3>
+            <p class="sponsor-tagline">Distribuição farmacêutica</p>
+          </span>
+          <span class="sponsor-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+        <div class="sponsor-card-panel">
+          <div class="sponsor-card-panel-inner">
+            <div class="sponsor-card-body">
+              <p>Descrição curta da empresa: o que faz, desde quando e porque apoia o evento.</p>
+              <div class="sponsor-tags"><span class="sponsor-tag">Distribuição</span><span class="sponsor-tag">Logística</span></div>
+              <div class="sponsor-actions">
+                <a class="sponsor-btn sponsor-btn--primary" href="https://example.com" target="_blank" rel="noopener noreferrer">Visitar site</a>
+                <span class="sponsor-socials">
+                  <a class="sponsor-social" href="#" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+                  <a class="sponsor-social" href="#" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- 3. Só site (sem redes, sem página) -->
+    <div>
+      <p style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:color-mix(in srgb,var(--brand-deep) 50%,transparent);margin:0 0 10px;">3 · Só site (mínimo)</p>
+      <article class="sponsor-card is-open">
+        <button class="sponsor-card-main" type="button" aria-expanded="true">
+          <span class="sponsor-logo-box"><span class="sponsor-logo-monogram">LC</span></span>
+          <span class="sponsor-card-heading">
+            <span class="sponsor-badge sponsor-badge--prata">Apoio</span>
+            <h3 class="sponsor-name">LabCentral</h3>
+            <p class="sponsor-tagline">Análises clínicas</p>
+          </span>
+          <span class="sponsor-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+        <div class="sponsor-card-panel">
+          <div class="sponsor-card-panel-inner">
+            <div class="sponsor-card-body">
+              <p>Sem redes sociais nem página dedicada — só o botão do site.</p>
+              <div class="sponsor-actions">
+                <a class="sponsor-btn sponsor-btn--primary" href="https://example.com" target="_blank" rel="noopener noreferrer">Visitar site</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- 4. Só redes (sem site) -->
+    <div>
+      <p style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:color-mix(in srgb,var(--brand-deep) 50%,transparent);margin:0 0 10px;">4 · Só redes sociais</p>
+      <article class="sponsor-card is-open">
+        <button class="sponsor-card-main" type="button" aria-expanded="true">
+          <span class="sponsor-logo-box"><span class="sponsor-logo-monogram">BF</span></span>
+          <span class="sponsor-card-heading">
+            <span class="sponsor-badge sponsor-badge--prata">Apoio</span>
+            <h3 class="sponsor-name">ByFarma</h3>
+            <p class="sponsor-tagline">Produtos naturais</p>
+          </span>
+          <span class="sponsor-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+        <div class="sponsor-card-panel">
+          <div class="sponsor-card-panel-inner">
+            <div class="sponsor-card-body">
+              <p>Empresa sem website — as ligações são só para as redes sociais.</p>
+              <div class="sponsor-actions">
+                <span class="sponsor-socials" style="margin-left:0;">
+                  <a class="sponsor-social" href="#" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+                  <a class="sponsor-social" href="#" aria-label="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg></a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- 5. Destaque -->
+    <div style="grid-column:1/-1;">
+      <p style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:color-mix(in srgb,var(--brand-deep) 50%,transparent);margin:0 0 10px;">5 · Variante Destaque (cartão maior)</p>
+      <article class="sponsor-card sponsor-card--destaque is-open">
+        <button class="sponsor-card-main" type="button" aria-expanded="true">
+          <span class="sponsor-logo-box sponsor-logo-box--lg"><span class="sponsor-logo-monogram">FN</span></span>
+          <span class="sponsor-card-heading">
+            <span class="sponsor-badge sponsor-badge--destaque">Destaque</span>
+            <h3 class="sponsor-name">FarmaNova Angola</h3>
+            <p class="sponsor-tagline">Distribuição farmacêutica e soluções de saúde</p>
+          </span>
+          <span class="sponsor-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+        <div class="sponsor-card-panel">
+          <div class="sponsor-card-panel-inner">
+            <div class="sponsor-card-body">
+              <p>Variante usada no topo da secção: logo maior, nome maior e mais espaço. O comportamento expansivo é igual.</p>
+              <div class="sponsor-actions">
+                <a class="sponsor-btn sponsor-btn--primary" href="https://example.com" target="_blank" rel="noopener noreferrer">Visitar site</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="mockup-note">Abrir <a href="01-evento-detalhe.html" style="text-decoration:underline;color:var(--brand-accent);">01-evento-detalhe.html</a> para ver os cards no contexto real do evento.</div>
+</main>
+
+<script>
+  // toggles dos cards sem is-open inicial
+  document.querySelectorAll('.sponsor-card').forEach((card) => {
+    const btn = card.querySelector('.sponsor-card-main');
+    btn.addEventListener('click', () => {
+      const open = card.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  const root = document.documentElement;
+  const syncIcons = () => {
+    const dark = root.classList.contains('dark');
+    document.getElementById('iconMoon').style.display = dark ? 'none' : 'block';
+    document.getElementById('iconSun').style.display = dark ? 'block' : 'none';
+  };
+  if (localStorage.getItem('mockup-theme') === 'dark') root.classList.add('dark');
+  syncIcons();
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const dark = root.classList.toggle('dark');
+    localStorage.setItem('mockup-theme', dark ? 'dark' : 'light');
+    syncIcons();
+  });
+</script>
+</body>
+</html>

@@ -1,7 +1,8 @@
 import dynamic from 'next/dynamic'
 import { loadTranslations, t, SUPPORTED_LANGS, DEFAULT_LANG } from '@/lib/i18n'
 import { getFeaturedArticles } from '@/lib/api/articles'
-import { getFeaturedEvents } from '@/lib/api/events'
+import { getFeaturedEvents, getHeroEvents } from '@/lib/api/events'
+import HeroShowcase from '@/components/home/HeroShowcase'
 import { buildOrganizationSchema, buildWebSiteSchema } from '@/lib/seo'
 import ToolsShowcase from '@/components/home/ToolsShowcase'
 import FeaturedArticles from '@/components/home/FeaturedArticles'
@@ -57,14 +58,17 @@ export default async function HomePage({ params }) {
 
   let articles = []
   let events = []
+  let heroEvents = []
 
   try {
-    const [a, e] = await Promise.all([
+    const [a, e, h] = await Promise.all([
       getFeaturedArticles(3, safeLang),
       getFeaturedEvents(2, safeLang),
+      getHeroEvents(safeLang),
     ])
     articles = a
     events = e
+    heroEvents = h
   } catch (err) {
     console.error('Error fetching homepage data:', err)
   }
@@ -77,33 +81,38 @@ export default async function HomePage({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema) }} />
 
-      {/* Hero Section */}
-      <section id="inicio" className="hero">
-        <div className="hero-container">
-          {/* Left Column: Text and CTA */}
-          <div className="hero-content">
-            <h1 className="hero-title">
-              {tFn('hero.title')}
-            </h1>
-            <p className="hero-subtitle">
-              {tFn('hero.subtitle')}
-            </p>
-            <div className="hero-actions">
-              <a
-                href="https://wa.me/244925696002?text=Olá,%20Conheça%20Farmácia"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary"
-              >
-                {tFn('hero.cta')}
-              </a>
+      {/* Hero Section — carrossel com eventos em destaque (migration 313).
+          Sem eventos no Hero (ou todos já passados) → Hero institucional normal. */}
+      {heroEvents.length > 0 ? (
+        <HeroShowcase events={heroEvents} lang={safeLang} />
+      ) : (
+        <section id="inicio" className="hero">
+          <div className="hero-container">
+            {/* Left Column: Text and CTA */}
+            <div className="hero-content">
+              <h1 className="hero-title">
+                {tFn('hero.title')}
+              </h1>
+              <p className="hero-subtitle">
+                {tFn('hero.subtitle')}
+              </p>
+              <div className="hero-actions">
+                <a
+                  href="https://wa.me/244925696002?text=Olá,%20Conheça%20Farmácia"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary"
+                >
+                  {tFn('hero.cta')}
+                </a>
+              </div>
             </div>
-          </div>
 
-          {/* Right Column: Animated Card */}
-          <HeroAnimated />
-        </div>
-      </section>
+            {/* Right Column: Animated Card */}
+            <HeroAnimated />
+          </div>
+        </section>
+      )}
 
       {/* Ferramentas + Artigos Científicos em destaque */}
       <ToolsShowcase lang={safeLang} tFn={tFn} />

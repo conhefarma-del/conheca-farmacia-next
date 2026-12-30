@@ -35,7 +35,16 @@
     "animated_eventos": "Eventos Especializados",
     "animated_conteudo": "Conteúdo de Qualidade",
     "animated_artigos": "Artigos Científicos",
-    "animated_lives": "Lives & Webinars"
+    "animated_lives": "Lives & Webinars",
+    "carousel_label": "Destaques da página inicial",
+    "eyebrow": "Evento em destaque",
+    "tab_featured": "Evento em destaque",
+    "tab_institutional": "Conheça Farmácia",
+    "view_details": "Ver detalhes do evento",
+    "register_soon": "Inscrições em breve",
+    "capacity": "Capacidade",
+    "prev": "Slide anterior",
+    "next": "Próximo slide"
   },
   "search": {
     "placeholder": "Pesquisar artigos, eventos, lives, guias, protocolos, fármacos, entrevistas, entrevistados e flashcards...",
@@ -221,7 +230,8 @@
     "newsletter_exists": "Este email já está subscrito.",
     "newsletter_error": "Ocorreu um erro. Tente novamente.",
     "filtering_author": "Artigos de {name}",
-    "clear_filter": "Limpar filtro"
+    "clear_filter": "Limpar filtro",
+    "clear_filters": "Limpar pesquisa e filtros"
   },
   "eventos_page": {
     "hero_title": "Próximos Eventos",
@@ -245,7 +255,10 @@
     "newsletter_submitting": "A subscrever...",
     "newsletter_privacy": "Respeitamos sua privacidade!",
     "filter_live": "Live",
-    "filter_webinar": "Webinar"
+    "filter_webinar": "Webinar",
+    "search_placeholder": "Pesquisar por título, local ou tema...",
+    "clear_filters": "Limpar pesquisa e filtros",
+    "results_count": "{count} resultados"
   },
   "lives_page": {
     "hero_title": "Lives e Webinars",
@@ -305,7 +318,20 @@
     "access_platform": "Plataforma",
     "access_btn": "Aceder à transmissão",
     "meeting_id": "ID da reunião",
-    "meeting_password": "Palavra-passe"
+    "meeting_password": "Palavra-passe",
+    "organizations_eyebrow": "Parceiros",
+    "organizations_title": "Patrocinadores e Parceiros",
+    "organizations_subtitle": "Organizações que tornam este evento possível. Toque num cartão para ver detalhes e ligações.",
+    "organizations_kind_patrocinador": "Patrocinadores",
+    "organizations_kind_parceiro": "Parceiros",
+    "organizations_kind_apoio": "Apoios Institucionais",
+    "organizations_visit_site": "Visitar site",
+    "add_to_calendar_title": "Adicionar ao calendário",
+    "calendar_google": "Google Calendar",
+    "calendar_ics": "Outlook / Apple (.ics)",
+    "share_title": "Partilhar este evento",
+    "share_btn": "Partilhar",
+    "link_copied": "Link copiado!"
   },
   "live_detail": {
     "quick_access": "Acesso Rápido",
@@ -1601,5 +1627,61 @@
     "competitions": "Competições recentes",
     "correct": "corretas",
     "points": "pontos"
+  },
+  "comparador_page": {
+    "eyebrow": "Ferramenta de estudo",
+    "hero_title": "Comparador de medicamentos",
+    "hero_subtitle": "Compare até 4 fármacos lado a lado por cobertura, ou comece pelo que quer tratar.",
+    "breadcrumb_home": "Início",
+    "breadcrumb_medicamentos": "Medicamentos",
+    "breadcrumb_comparador": "Comparador",
+    "mode_compare": "Comparar lado a lado",
+    "mode_target": "O que quero tratar?",
+    "picker_label": "Medicamentos a comparar",
+    "picker_placeholder": "Adicionar medicamento…",
+    "picker_hint": "Escolha 2 a 4 fármacos. Só aparecem dados revistos e publicados.",
+    "picker_max": "Máximo de 4 medicamentos.",
+    "picker_empty": "Ainda não há dados publicados para comparar.",
+    "picker_no_results": "Nenhum medicamento encontrado.",
+    "remove_drug": "Remover {name}",
+    "legend": "Legenda",
+    "level_recommended": "Recomendado",
+    "level_active": "Ativo",
+    "level_variable": "Variável",
+    "level_ineffective": "Ineficaz",
+    "differences_only": "Só diferenças",
+    "no_selection": "Escolha pelo menos um medicamento para começar.",
+    "no_cells_for_selection": "Não há dados publicados para esta seleção.",
+    "no_diff": "Não há diferenças entre os medicamentos escolhidos.",
+    "no_data": "Sem dados publicados",
+    "off_label": "Fora do rótulo",
+    "note_label": "Nota",
+    "source_label": "Fonte",
+    "sources_title": "Fontes e referências",
+    "close_detail": "Fechar",
+    "report_title": "Comunicar erro nesta célula",
+    "report_placeholder": "Descreva o erro ou indique uma fonte melhor…",
+    "report_submit": "Enviar",
+    "report_sending": "A enviar…",
+    "report_done": "Obrigado. O erro foi enviado para revisão.",
+    "report_short": "Escreva pelo menos 3 caracteres.",
+    "report_errors": {
+      "rate_limited": "Demasiados pedidos. Tente novamente em 5 minutos.",
+      "invalid": "Dados inválidos.",
+      "failed": "Não foi possível enviar. Tente novamente."
+    },
+    "disclaimer_strong": "Ferramenta de estudo.",
+    "disclaimer_rest": "Não substitui a RCM nem a decisão clínica.",
+    "explorer_empty": "Ainda não há alvos com dados publicados.",
+    "explorer_targets": "Alvos",
+    "explorer_drugs_count": "{n} fármacos",
+    "explorer_add": "Adicionar à comparação",
+    "explorer_added": "Adicionado ✓",
+    "explorer_tray_hint": "Escolha 2 a 4 fármacos para comparar lado a lado.",
+    "explorer_tray_go": "Comparar {n} selecionados",
+    "explorer_tray_min": "Escolha pelo menos 2",
+    "clear": "Limpar",
+    "compare_card_cta": "Comparar este medicamento",
+    "medicamentos_link": "Comparar medicamentos"
   }
 }

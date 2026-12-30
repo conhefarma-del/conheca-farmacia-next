@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useContext } from 'react'
 import { LangContext } from '@/lib/contexts'
+import { getSectionHref } from '@/lib/i18n-routes'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ARTICLE_CATEGORY_COLORS, ARTICLE_CATEGORIES } from '@/lib/constants'
@@ -51,6 +52,8 @@ export default function ArtigosPageClient({ articles, lang, autorFilter = '' }) 
   }, [articles, autorFilter])
 
   const lerMais = t('content.ler_mais')
+  const artigosHref = getSectionHref(lang, 'artigos')
+  const mostraLimpar = activeFilter !== 'all' || Boolean(searchTerm.trim())
 
   return (
     <>
@@ -108,6 +111,20 @@ export default function ArtigosPageClient({ articles, lang, autorFilter = '' }) 
                 </button>
               ))}
             </div>
+
+            {mostraLimpar && (
+              <div className="flex flex-wrap items-center justify-center gap-3 pb-6 text-sm text-brand-deep/70">
+                <span>{filteredArticles.length}</span>
+                <button
+                  type="button"
+                  onClick={() => { setSearchTerm(''); setActiveFilter('all') }}
+                  className="inline-flex items-center gap-1.5 font-semibold text-brand-accent hover:underline"
+                >
+                  <X size={14} aria-hidden="true" />
+                  {t('artigos_page.clear_filters') || 'Limpar pesquisa e filtros'}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -122,7 +139,7 @@ export default function ArtigosPageClient({ articles, lang, autorFilter = '' }) 
                 {t('artigos_page.filtering_author', { name: autorName })}
               </p>
               <Link
-                href={`/${lang}/artigos`}
+                href={artigosHref}
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-accent hover:underline"
               >
                 <X size={14} /> {t('artigos_page.clear_filter')}
@@ -142,7 +159,7 @@ export default function ArtigosPageClient({ articles, lang, autorFilter = '' }) 
               const color = ARTICLE_CATEGORY_COLORS[article.category] || '#666'
               return (
                 <article key={article.slug} className="article-card border border-brand-divider/10">
-                  <Link href={`/${lang}/artigos/${article.slug}`} className="block">
+                  <Link href={`${artigosHref}/${article.slug}`} className="block">
                     {article.image && (
                       <Image
                         src={article.image}
@@ -167,12 +184,12 @@ export default function ArtigosPageClient({ articles, lang, autorFilter = '' }) 
                     >
                       {article.categoryLabel}
                     </span>
-                    <Link href={`/${lang}/artigos/${article.slug}`}>
+                    <Link href={`${artigosHref}/${article.slug}`}>
                       <h3 className="article-card-title">{article.title}</h3>
                     </Link>
                     <p className="article-card-excerpt">{article.excerpt}</p>
                     <Link
-                      href={`/${lang}/artigos/${article.slug}`}
+                      href={`${artigosHref}/${article.slug}`}
                       className="article-card-link"
                       aria-label={`Ler artigo: ${article.title}`}
                     >

@@ -1,5 +1,6 @@
 import { loadTranslations, t, SUPPORTED_LANGS, DEFAULT_LANG } from '@/lib/i18n'
 import { getArticles } from '@/lib/api/articles'
+import { buildListingSchema } from '@/lib/seo'
 import ArtigosPageClient from '@/components/pages/ArtigosPageClient'
 
 export const dynamic = 'force-dynamic'
@@ -13,7 +14,10 @@ export async function generateMetadata({ params }) {
   return {
     title: `${tFn('artigos_page.hero_title')} | Conheça Farmácia`,
     description: tFn('artigos_page.hero_subtitle'),
-    alternates: { languages: { pt: '/pt/articles', en: '/en/articles' } },
+    alternates: {
+      canonical: '/en/articles',
+      languages: { pt: '/pt/artigos', en: '/en/articles' },
+    },
   }
 }
 
@@ -28,10 +32,18 @@ export default async function ArticlesPage({ params }) {
     console.error('Error fetching articles:', err)
   }
 
+  const listingSchema = buildListingSchema({ section: 'artigos', items: articles, lang: safeLang })
+
   return (
-    <ArtigosPageClient
-      articles={articles}
-      lang={safeLang}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(listingSchema) }}
+      />
+      <ArtigosPageClient
+        articles={articles}
+        lang={safeLang}
+      />
+    </>
   )
 }

@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useMemo, useContext } from 'react'
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { LangContext } from '@/lib/contexts'
+import { getSectionHref } from '@/lib/i18n-routes'
 import Link from 'next/link'
 import Image from 'next/image'
 import { EVENT_CATEGORY_COLORS } from '@/lib/constants'
@@ -14,6 +15,7 @@ export default function EventosPageClient({ events, lang }) {
   const { t } = useContext(LangContext)
   const [activeStatus, setActiveStatus] = useState('upcoming')
   const [activeCategory, setActiveCategory] = useState('all')
+  const [searchTerm, setSearchTerm] = useState('')
 
   const today = new Date()
   today.setHours(0, 0, 0, 0)
@@ -33,6 +35,14 @@ export default function EventosPageClient({ events, lang }) {
       result = result.filter(e => e.category === activeCategory)
     }
 
+    const term = searchTerm.trim().toLowerCase()
+    if (term) {
+      result = result.filter(e =>
+        [e.title, e.excerpt, e.location, e.platform, e.categoryLabel]
+          .some(value => (value || '').toLowerCase().includes(term))
+      )
+    }
+
     if (activeStatus === 'upcoming') {
       result.sort((a, b) => new Date(a.date) - new Date(b.date))
     } else {
@@ -40,7 +50,16 @@ export default function EventosPageClient({ events, lang }) {
     }
 
     return result
-  }, [events, activeStatus, activeCategory, today])
+  }, [events, activeStatus, activeCategory, searchTerm, today])
+
+  const limparFiltros = () => {
+    setSearchTerm('')
+    setActiveCategory('all')
+  }
+
+  const eventosHref = getSectionHref(lang, 'eventos')
+  const inscricaoHref = getSectionHref(lang, 'inscricao')
+  const mostraFiltrosProcurados = Boolean(searchTerm.trim()) || activeCategory !== 'all'
 
   const formatDay = (dateStr) => {
     const dateObj = new Date(dateStr + 'T00:00:00')
@@ -73,6 +92,24 @@ export default function EventosPageClient({ events, lang }) {
       <section className="events-filter-section">
         <div className="container-center">
           <div className="max-w-5xl mx-auto">
+            {/* Search Bar */}
+            <div className="relative max-w-2xl mx-auto mb-10">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-brand-deep/40">
+                <Search size={18} aria-hidden="true" />
+              </span>
+              <label htmlFor="events-search" className="sr-only">
+                {t('eventos_page.search_placeholder') || 'Pesquisar eventos'}
+              </label>
+              <input
+                id="events-search"
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder={t('eventos_page.search_placeholder') || 'Pesquisar por título, local ou tema...'}
+                className="w-full pl-12 pr-4 py-4 rounded-2xl border border-brand-divider shadow-soft focus:ring-2 focus:ring-brand-accent focus:outline-none transition-all text-brand-deep"
+              />
+            </div>
+
             {/* Temporal Filter (Toggle) */}
             <div className="temporal-filter mb-12">
               <div className="flex justify-center gap-4 flex-wrap">
@@ -115,6 +152,20 @@ export default function EventosPageClient({ events, lang }) {
                 ))}
               </div>
             </div>
+
+            {mostraFiltrosProcurados && (
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm text-brand-deep/70">
+                <span>{t('eventos_page.results_count', { count: filteredEvents.length }) || `${filteredEvents.length} resultados`}</span>
+                <button
+                  type="button"
+                  onClick={limparFiltros}
+                  className="inline-flex items-center gap-1.5 font-semibold text-brand-accent hover:underline"
+                >
+                  <X size={14} aria-hidden="true" />
+                  {t('eventos_page.clear_filters') || 'Limpar pesquisa e filtros'}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -201,7 +252,7 @@ export default function EventosPageClient({ events, lang }) {
 
                     <div className="event-card-actions mt-auto">
                       <Link
-                        href={`/${lang}/eventos/${event.slug}`}
+                        href={`${eventosHref}/${event.slug}`}
                         className="btn btn-secondary btn-small"
                         aria-label={`Ver evento: ${event.title}`}
                       >
@@ -213,7 +264,7 @@ export default function EventosPageClient({ events, lang }) {
                         </span>
                       ) : canRegister ? (
                         <Link
-                          href={`/${lang}/inscricao?evento=${event.slug}`}
+                          href={`${inscricaoHref}?evento=${event.slug}`}
                           className={`btn btn-primary btn-small ${isCapacityFull ? 'opacity-50 pointer-events-none' : ''}`}
                         >
                           {isCapacityFull
