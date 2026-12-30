@@ -1,6 +1,6 @@
 # Comparador de medicamentos — plano de implementação
 
-Data: 2026-12-30 · Estado: Fase 1 implementada e migração 315 aplicada; Fase 2 implementada (importadores, CSV, cron, parser Angola); Fase 3 implementada (rotas `/pt/comparar` e `/en/compare`, vistas B/C, fontes, «comunicar erro», cartão na ficha e link em medicamentos) — falta teste manual no browser; Fase 4 por fazer
+Data: 2026-12-30 · Estado: Fase 1 implementada e migração 315 aplicada; Fase 2 implementada (importadores, CSV, cron, parser Angola); Fase 3 implementada (rotas `/pt/comparar` e `/en/compare`, vistas B/C, fontes, «comunicar erro», cartão na ficha e link em medicamentos) — falta teste manual no browser; seed inicial em `supabase/migrations/316_comparador_seed.sql` (7 fontes + 98 células, pendente de aplicar); Fase 4 por fazer
 
 Complementa `docs/PLANO_FONTES_DADOS_COMPARADOR.md` e `docs/CHECKLIST_REVISAO_COMPARADOR.md`.
 
