@@ -14769,7 +14769,7 @@ html.dark .sponsors-section {
 }
 
 .sponsors-title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: clamp(1.75rem, 3.2vw, 2.5rem);
   color: var(--color-brand-deep);

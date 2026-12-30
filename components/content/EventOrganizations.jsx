@@ -146,7 +146,7 @@ export default function EventOrganizations({ organizations = [], lang = 'pt' }) 
         <div className="sponsors-head">
           <span className="sponsors-eyebrow">{t('evento_detail.organizations_eyebrow') || 'Parceiros'}</span>
           <h2 className="sponsors-title" id="sponsors-title">
-            {t('evento_detail.organizations_title') || 'Patrocinadores e parceiros'}
+            {t('evento_detail.organizations_title') || 'Patrocinadores e Parceiros'}
           </h2>
           <p className="sponsors-subtitle">
             {t('evento_detail.organizations_subtitle') || 'Organizações que tornam este evento possível. Toque num cartão para ver detalhes e ligações.'}
