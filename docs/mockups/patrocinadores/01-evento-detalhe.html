@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Evento com Patrocinadores · Conheça Farmácia</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<!--
+  MOCKUP (huashu-design · Junior pass)
+  Assumptions:
+  - Página de detalhe de evento existente (app/[lang]/(public)/eventos/[slug]/page.js)
+  - Nova secção "Patrocinadores" entre Palestrantes e Eventos relacionados
+  - 3 níveis de destaque: Destaque / Ouro / Prata (proposta — confirmar nas perguntas)
+  - Card expansivo: click abre descrição + tags + site + redes sociais + página dedicada
+  - Logos são placeholders honestos (monograma) — substituir por logos reais
+  - Dark mode via botão no header
+-->
+<div class="utility-bar">
+  <div class="container">
+    <span>Conheça Farmácia — plataforma de educação farmacêutica</span>
+    <a href="#">Entrar</a>
+  </div>
+</div>
+<header class="header">
+  <nav class="nav-container">
+    <a href="#" class="logo"><img src="../../../public/logo/3.png" alt="Conheça Farmácia"></a>
+    <div class="nav-links">
+      <a href="#">Início</a>
+      <a href="#">Artigos</a>
+      <a href="#">Científicos</a>
+      <a href="#" class="active">Eventos</a>
+      <a href="#">Entrevistas</a>
+      <a href="#">Sobre</a>
+      <a href="#">Ferramentas ▾</a>
+    </div>
+    <div class="header-right">
+      <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+        <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <a href="#" class="login-link">Entrar</a>
+    </div>
+  </nav>
+</header>
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="#">Início</a><span class="sep">/</span>
+  <a href="#">Eventos</a><span class="sep">/</span>
+  <span class="current">Congresso Sinergia Clínica 2027</span>
+</nav>
+
+<main>
+  <!-- Hero (igual ao existente) -->
+  <section class="event-hero">
+    <div class="container">
+      <div class="event-hero-content">
+        <span class="event-category-badge" style="background: rgba(10,132,79,.14); color:#0a844f;">Congresso</span>
+        <h1 class="event-hero-title">Congresso Sinergia Clínica 2027</h1>
+        <div class="event-hero-image-wrapper">
+          <img src="../../../public/images/Sinergia%20Cl%C3%ADnica%20-%20Save%20the%20Date.png" alt="Congresso Sinergia Clínica 2027">
+        </div>
+        <div class="event-meta-bar">
+          <div class="event-meta-group">
+            <span class="event-meta-badge" style="background: rgba(10,132,79,.14); color:#0a844f;">📍 Presencial</span>
+            <span class="event-meta-text">12 de março de 2027</span>
+          </div>
+          <div class="event-meta-group"><span class="event-meta-text light">Centro de Convenções, Luanda</span></div>
+          <div class="event-meta-group"><span class="event-meta-text light">09:00 — 18:00</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="event-content-section">
+    <div class="container">
+      <div class="event-body-wrapper">
+        <div class="event-body">
+          <p>O Congresso Sinergia Clínica reúne farmacêuticos, estudantes e profissionais de saúde para dois dias de partilha sobre prática clínica, inovação e o futuro da profissão em Angola.</p>
+        </div>
+
+        <div class="event-details-card">
+          <h2>Detalhes do Evento</h2>
+          <div class="event-details-grid">
+            <div><p class="event-detail-label">Tipo de Evento</p><p class="event-detail-value">📍 Presencial</p></div>
+            <div><p class="event-detail-label">Data</p><p class="event-detail-value">12 de março de 2027</p></div>
+            <div><p class="event-detail-label">Horário</p><p class="event-detail-value">09:00 — 18:00 (9h)</p></div>
+            <div><p class="event-detail-label">Localização</p><p class="event-detail-value">Centro de Convenções, Luanda</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Palestrantes (existente) -->
+      <section class="speakers-section">
+        <h3 class="speakers-title">Conheça os Palestrantes</h3>
+        <div class="speakers-grid">
+          <div class="speaker-card"><div class="speaker-avatar" style="background:#0a844f">AM</div><div class="speaker-name">Ana Manuel</div><div class="speaker-role">Farmacêutica Comunitária</div></div>
+          <div class="speaker-card"><div class="speaker-avatar" style="background:#006171">JC</div><div class="speaker-name">João Cabral</div><div class="speaker-role">Investigador Clínico</div></div>
+          <div class="speaker-card"><div class="speaker-avatar" style="background:#00493a">MS</div><div class="speaker-name">Marta Silva</div><div class="speaker-role">Docente Universitária</div></div>
+          <div class="speaker-card"><div class="speaker-avatar" style="background:#7c3aed">PN</div><div class="speaker-name">Paulo Neto</div><div class="speaker-role">Diretor Clínico</div></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       NOVO: SECÇÃO DE PATROCINADORES
+       ===================================================== -->
+  <section class="sponsors-section" id="patrocinadores">
+    <div class="container">
+      <div class="sponsors-head">
+        <span class="sponsors-eyebrow">Parceiros</span>
+        <h2 class="sponsors-title">Patrocinadores do evento</h2>
+        <p class="sponsors-subtitle">Empresas e instituições que tornam este evento possível. Toque num cartão para ver detalhes e ligações. Os níveis são configuráveis no admin; o primeiro cartão abre por defeito.</p>
+      </div>
+
+      <!-- Tier: Destaque -->
+      <div class="sponsor-tier">
+        <div class="sponsor-tier-label">Patrocinador Destaque <span class="sponsor-tier-count">1</span></div>
+        <div class="sponsor-grid">
+          <article class="sponsor-card sponsor-card--destaque is-open" data-sponsor-card style="grid-column: 1 / -1;">
+            <button class="sponsor-card-main" type="button" aria-expanded="true" aria-controls="sp-farmanova">
+              <span class="sponsor-logo-box sponsor-logo-box--lg"><span class="sponsor-logo-monogram">FN</span></span>
+              <span class="sponsor-card-heading">
+                <span class="sponsor-badge sponsor-badge--destaque">Destaque</span>
+                <h3 class="sponsor-name">FarmaNova Angola</h3>
+                <p class="sponsor-tagline">Distribuição farmacêutica e soluções de saúde</p>
+              </span>
+              <span class="sponsor-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div class="sponsor-card-panel" id="sp-farmanova">
+              <div class="sponsor-card-panel-inner">
+                <div class="sponsor-card-body">
+                  <p>A FarmaNova é uma distribuidora farmacêutica angolana com mais de 15 anos de experiência no fornecimento de medicamentos e produtos de saúde a hospitais e farmácias em todo o país.</p>
+                  <div class="sponsor-tags"><span class="sponsor-tag">Distribuição</span><span class="sponsor-tag">Logística</span><span class="sponsor-tag">Saúde</span></div>
+                  <div class="sponsor-actions">
+                    <a class="sponsor-btn sponsor-btn--primary" href="https://example.com" target="_blank" rel="noopener noreferrer">Visitar site
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+                    </a>
+                    <span class="sponsor-socials">
+                      <a class="sponsor-social" href="#" aria-label="Instagram" title="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+                      <a class="sponsor-social" href="#" aria-label="LinkedIn" title="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
+                      <a class="sponsor-social" href="#" aria-label="Facebook" title="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg></a>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- Tier: Ouro -->
+      <div class="sponsor-tier">
+        <div class="sponsor-tier-label">Patrocinadores Ouro <span class="sponsor-tier-count">2</span></div>
+        <div class="sponsor-grid">
+          <article class="sponsor-card" data-sponsor-card>
+            <button class="sponsor-card-main" type="button" aria-expanded="false" aria-controls="sp-biomed">
+              <span class="sponsor-logo-box"><span class="sponsor-logo-monogram">BM</span></span>
+              <span class="sponsor-card-heading">
+                <span class="sponsor-badge sponsor-badge--ouro">Ouro</span>
+                <h3 class="sponsor-name">BioMed Angola</h3>
+                <p class="sponsor-tagline">Equipamentos e tecnologia médica</p>
+              </span>
+              <span class="sponsor-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="sponsor-card-panel" id="sp-biomed">
+              <div class="sponsor-card-panel-inner">
+                <div class="sponsor-card-body">
+                  <p>Fornecedor de equipamentos de laboratório e tecnologia médica, com assistência técnica em todo o território nacional.</p>
+                  <div class="sponsor-tags"><span class="sponsor-tag">Equipamentos</span><span class="sponsor-tag">Laboratório</span></div>
+                  <div class="sponsor-actions">
+                    <a class="sponsor-btn sponsor-btn--primary" href="https://example.com" target="_blank" rel="noopener noreferrer">Visitar site</a>
+                    <span class="sponsor-socials">
+                      <a class="sponsor-social" href="#" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="sponsor-card" data-sponsor-card>
+            <button class="sponsor-card-main" type="button" aria-expanded="false" aria-controls="sp-clinica">
+              <span class="sponsor-logo-box"><span class="sponsor-logo-monogram">CV</span></span>
+              <span class="sponsor-card-heading">
+                <span class="sponsor-badge sponsor-badge--ouro">Ouro</span>
+                <h3 class="sponsor-name">Clínica Vida</h3>
+                <p class="sponsor-tagline">Cuidados de saúde e diagnóstico</p>
+              </span>
+              <span class="sponsor-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="sponsor-card-panel" id="sp-clinica">
+              <div class="sponsor-card-panel-inner">
+                <div class="sponsor-card-body">
+                  <p>Clínica privada com serviços de diagnóstico, análises clínicas e consultas de especialidade em Luanda.</p>
+                  <div class="sponsor-tags"><span class="sponsor-tag">Clínica</span><span class="sponsor-tag">Diagnóstico</span></div>
+                  <div class="sponsor-actions">
+                    <a class="sponsor-btn sponsor-btn--primary" href="https://example.com" target="_blank" rel="noopener noreferrer">Visitar site</a>
+                    <span class="sponsor-socials">
+                      <a class="sponsor-social" href="#" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+                      <a class="sponsor-social" href="#" aria-label="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg></a>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Tier: Prata / Apoio -->
+      <div class="sponsor-tier">
+        <div class="sponsor-tier-label">Apoio <span class="sponsor-tier-count">3</span></div>
+        <div class="sponsor-grid">
+          <article class="sponsor-card" data-sponsor-card>
+            <button class="sponsor-card-main" type="button" aria-expanded="false" aria-controls="sp-lab">
+              <span class="sponsor-logo-box"><span class="sponsor-logo-monogram">LC</span></span>
+              <span class="sponsor-card-heading">
+                <span class="sponsor-badge sponsor-badge--prata">Apoio</span>
+                <h3 class="sponsor-name">LabCentral</h3>
+                <p class="sponsor-tagline">Análises clínicas</p>
+              </span>
+              <span class="sponsor-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="sponsor-card-panel" id="sp-lab">
+              <div class="sponsor-card-panel-inner">
+                <div class="sponsor-card-body">
+                  <p>Laboratório de análises clínicas parceiro de campanhas de rastreio e formação contínua.</p>
+                  <div class="sponsor-actions">
+                    <a class="sponsor-btn sponsor-btn--primary" href="https://example.com" target="_blank" rel="noopener noreferrer">Visitar site</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="sponsor-card" data-sponsor-card>
+            <button class="sponsor-card-main" type="button" aria-expanded="false" aria-controls="sp-byfarma">
+              <span class="sponsor-logo-box"><span class="sponsor-logo-monogram">BF</span></span>
+              <span class="sponsor-card-heading">
+                <span class="sponsor-badge sponsor-badge--prata">Apoio</span>
+                <h3 class="sponsor-name">ByFarma</h3>
+                <p class="sponsor-tagline">Produtos naturais e dermocosmética</p>
+              </span>
+              <span class="sponsor-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="sponsor-card-panel" id="sp-byfarma">
+              <div class="sponsor-card-panel-inner">
+                <div class="sponsor-card-body">
+                  <p>Loja de produtos naturais e dermocosmética com presença em Luanda e Benguela.</p>
+                  <div class="sponsor-actions">
+                    <a class="sponsor-btn sponsor-btn--primary" href="https://example.com" target="_blank" rel="noopener noreferrer">Visitar site</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="sponsor-card" data-sponsor-card>
+            <button class="sponsor-card-main" type="button" aria-expanded="false" aria-controls="sp-assoc">
+              <span class="sponsor-logo-box"><span class="sponsor-logo-monogram">OF</span></span>
+              <span class="sponsor-card-heading">
+                <span class="sponsor-badge sponsor-badge--prata">Apoio</span>
+                <h3 class="sponsor-name">Ordem dos Farmacêuticos</h3>
+                <p class="sponsor-tagline">Instituição parceira</p>
+              </span>
+              <span class="sponsor-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="sponsor-card-panel" id="sp-assoc">
+              <div class="sponsor-card-panel-inner">
+                <div class="sponsor-card-body">
+                  <p>Instituição parceira na organização e acreditação científica do evento.</p>
+                  <div class="sponsor-actions">
+                    <a class="sponsor-btn sponsor-btn--primary" href="https://example.com" target="_blank" rel="noopener noreferrer">Visitar site</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- CTA patrocinar (opcional) -->
+      <div class="sponsor-cta">
+        <div>
+          <h3>Quer apoiar o próximo evento?</h3>
+          <p>Fale com a equipa Conheça Farmácia para conhecer os níveis de patrocínio.</p>
+        </div>
+        <a href="#">Falar com a equipa →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Relacionados (referência simplificada) -->
+  <section class="event-content-section" style="background: var(--brand-bg-alt);">
+    <div class="container">
+      <h2 style="font-size:1.5rem;font-weight:700;margin:0 0 24px;">Eventos relacionados</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;">
+        <div style="background:var(--brand-card);border:1px solid var(--brand-divider);border-radius:16px;padding:20px;box-shadow:var(--shadow-soft);">
+          <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--brand-accent);margin-bottom:6px;">Palestra</div>
+          <div style="font-weight:700;margin-bottom:4px;">Maneio da dor crónica</div>
+          <div style="font-size:.82rem;color:color-mix(in srgb, var(--brand-deep) 60%, transparent);">18 de abril de 2027</div>
+        </div>
+        <div style="background:var(--brand-card);border:1px solid var(--brand-divider);border-radius:16px;padding:20px;box-shadow:var(--shadow-soft);">
+          <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--brand-accent);margin-bottom:6px;">Workshop</div>
+          <div style="font-weight:700;margin-bottom:4px;">Farmacovigilância na prática</div>
+          <div style="font-size:.82rem;color:color-mix(in srgb, var(--brand-deep) 60%, transparent);">3 de maio de 2027</div>
+        </div>
+        <div style="background:var(--brand-card);border:1px solid var(--brand-divider);border-radius:16px;padding:20px;box-shadow:var(--shadow-soft);">
+          <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--brand-accent);margin-bottom:6px;">Seminário</div>
+          <div style="font-weight:700;margin-bottom:4px;">Segurança do medicamento</div>
+          <div style="font-size:.82rem;color:color-mix(in srgb, var(--brand-deep) 60%, transparent);">20 de junho de 2027</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-logo">
+        <img src="../../../public/logo/logo-principal-branco.png" alt="Conheça Farmácia">
+        <p>Plataforma de educação farmacêutica para profissionais e estudantes em Angola.</p>
+      </div>
+      <div><h4>Navegação</h4><ul><li><a href="#">Início</a></li><li><a href="#">Artigos</a></li><li><a href="#">Eventos</a></li><li><a href="#">Sobre</a></li></ul></div>
+      <div><h4>Ferramentas</h4><ul><li><a href="#">Praticar</a></li><li><a href="#">Medicamentos</a></li><li><a href="#">Guias</a></li><li><a href="#">Interações</a></li></ul></div>
+      <div><h4>Redes Sociais</h4><ul><li><a href="#">Facebook</a></li><li><a href="#">Instagram</a></li><li><a href="#">LinkedIn</a></li></ul></div>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-bottom">© 2026 Conheça Farmácia. Todos os direitos reservados.</div>
+  </div>
+</footer>
+
+<div class="demo-controls container" style="margin-bottom:32px;">
+  <strong>Demo (mockup):</strong>
+  <button id="expandAll">Abrir todos os patrocinadores</button>
+  <button id="collapseAll">Fechar todos</button>
+  <span>Os nomes e logos são exemplos de conteúdo — substituir pelos patrocinadores reais.</span>
+</div>
+
+<script>
+  // Toggle dos cards expansivos (acessível: aria-expanded + teclado via <button>)
+  document.querySelectorAll('[data-sponsor-card]').forEach((card) => {
+    const btn = card.querySelector('.sponsor-card-main');
+    btn.addEventListener('click', () => {
+      const open = card.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  document.getElementById('expandAll').addEventListener('click', () => {
+    document.querySelectorAll('[data-sponsor-card]').forEach((card) => {
+      card.classList.add('is-open');
+      card.querySelector('.sponsor-card-main').setAttribute('aria-expanded', 'true');
+    });
+  });
+  document.getElementById('collapseAll').addEventListener('click', () => {
+    document.querySelectorAll('[data-sponsor-card]').forEach((card) => {
+      card.classList.remove('is-open');
+      card.querySelector('.sponsor-card-main').setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // Dark mode (com persistência, como o ThemeProvider real)
+  const root = document.documentElement;
+  const syncIcons = () => {
+    const dark = root.classList.contains('dark');
+    document.getElementById('iconMoon').style.display = dark ? 'none' : 'block';
+    document.getElementById('iconSun').style.display = dark ? 'block' : 'none';
+  };
+  if (localStorage.getItem('mockup-theme') === 'dark') root.classList.add('dark');
+  syncIcons();
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const dark = root.classList.toggle('dark');
+    localStorage.setItem('mockup-theme', dark ? 'dark' : 'light');
+    syncIcons();
+  });
+</script>
+</body>
+</html>

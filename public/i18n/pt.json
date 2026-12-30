@@ -314,7 +314,14 @@
     "access_platform": "Plataforma",
     "access_btn": "Aceder à transmissão",
     "meeting_id": "ID da reunião",
-    "meeting_password": "Palavra-passe"
+    "meeting_password": "Palavra-passe",
+    "organizations_eyebrow": "Parceiros",
+    "organizations_title": "Patrocinadores e parceiros",
+    "organizations_subtitle": "Organizações que tornam este evento possível. Toque num cartão para ver detalhes e ligações.",
+    "organizations_kind_patrocinador": "Patrocinadores",
+    "organizations_kind_parceiro": "Parceiros",
+    "organizations_kind_apoio": "Apoios Institucionais",
+    "organizations_visit_site": "Visitar site"
   },
   "live_detail": {
     "quick_access": "Acesso Rápido",

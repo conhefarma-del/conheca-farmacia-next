@@ -314,7 +314,14 @@
     "access_platform": "Platform",
     "access_btn": "Join broadcast",
     "meeting_id": "Meeting ID",
-    "meeting_password": "Password"
+    "meeting_password": "Password",
+    "organizations_eyebrow": "Partners",
+    "organizations_title": "Sponsors and partners",
+    "organizations_subtitle": "Organisations that make this event possible. Tap a card to see details and links.",
+    "organizations_kind_patrocinador": "Sponsors",
+    "organizations_kind_parceiro": "Partners",
+    "organizations_kind_apoio": "Institutional Support",
+    "organizations_visit_site": "Visit website"
   },
   "live_detail": {
     "quick_access": "Quick Access",

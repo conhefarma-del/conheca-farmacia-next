@@ -1,6 +1,7 @@
 import { loadTranslations, t, SUPPORTED_LANGS, DEFAULT_LANG } from '@/lib/i18n'
 import { getSectionHref } from '@/lib/i18n-routes'
 import { getEventBySlug, getEvents, getEventInscriptionCount } from '@/lib/api/events'
+import { getEventOrganizations } from '@/lib/api/organizations'
 import { buildEventSchema, buildBreadcrumbSchema } from '@/lib/seo'
 import { EVENT_CATEGORY_COLORS, SITE_URL } from '@/lib/constants'
 import { BLUR_PLACEHOLDER } from '@/lib/images'
@@ -12,6 +13,7 @@ import CapacityBar from '@/components/content/CapacityBar'
 import RegistrationButton from '@/components/content/RegistrationButton'
 import ArticleContent from '@/components/content/ArticleContent'
 import SpeakersList from '@/components/content/SpeakersList'
+import EventOrganizations from '@/components/content/EventOrganizations'
 import SimilarEvents from '@/components/content/SimilarEvents'
 import EventViewTracker from '@/components/content/EventViewTracker'
 import TranslationFallbackBanner from '@/components/i18n/TranslationFallbackBanner'
@@ -147,6 +149,9 @@ export default async function EventDetailPage({ params }) {
     { label: tFn('nav.eventos'), href: eventsListHref },
     { label: event.title },
   ]
+
+  // Organizações do evento (patrocinadores, parceiros, apoios institucionais)
+  const organizations = await getEventOrganizations(event.id, safeLang)
 
   const eventSchema = buildEventSchema(event, safeLang)
   const breadcrumbSchema = buildBreadcrumbSchema(
@@ -385,6 +390,11 @@ export default async function EventDetailPage({ params }) {
             </div>
           </div>
         </section>
+
+        {/* Patrocinadores, parceiros e apoios institucionais */}
+        {organizations.length > 0 && (
+          <EventOrganizations organizations={organizations} lang={safeLang} />
+        )}
 
         {/* Similar Events Section */}
         {similarEvents.length >= 2 && (

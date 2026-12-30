@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import EventForm from '@/components/admin/EventForm'
 import BilingualTabs from '@/components/admin/BilingualTabs'
 import { getTranslationByEntityId } from '@/lib/api/translations'
+import { getOrganizationOptions } from '@/lib/actions/organizations'
 
 export default async function EditEventPage({ params }) {
   const { lang, id } = await params
@@ -31,6 +32,16 @@ export default async function EditEventPage({ params }) {
     .eq('evento_id', id)
     .eq('status', 'confirmada')
 
+  // Organizações ligadas a este evento + opções para o formulário
+  const [{ data: links }, { organizations, tiers }] = await Promise.all([
+    supabase.from('event_organization_links').select('organization_id').eq('event_id', id),
+    getOrganizationOptions(),
+  ])
+  const eventWithOrganizations = {
+    ...event,
+    organization_ids: (links || []).map((l) => l.organization_id),
+  }
+
   // Carrega tradução EN (pode ser null) para o BilingualTabs
   const translation = await getTranslationByEntityId('event', id, 'en')
 
@@ -42,9 +53,11 @@ export default async function EditEventPage({ params }) {
       </div>
       <EventForm
         mode="edit"
-        initialData={event}
+        initialData={eventWithOrganizations}
         lang={lang}
         inscriptionCount={inscriptionCount || 0}
+        organizationOptions={organizations}
+        organizationTiers={tiers}
       />
 
       <section

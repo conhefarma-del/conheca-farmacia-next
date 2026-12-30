@@ -32,7 +32,13 @@ function generateSlug(title) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
-export default function EventForm({ mode = 'create', initialData = null, lang = 'pt', inscriptionCount = 0 }) {
+const ORGANIZATION_KINDS = [
+  { value: 'patrocinador', label: 'Patrocinadores' },
+  { value: 'parceiro', label: 'Parceiros' },
+  { value: 'apoio_institucional', label: 'Apoios Institucionais' },
+]
+
+export default function EventForm({ mode = 'create', initialData = null, lang = 'pt', inscriptionCount = 0, organizationOptions = [], organizationTiers = [] }) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -69,6 +75,7 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
   const [registrationEnabled, setRegistrationEnabled] = useState(initialData?.registration_enabled !== false)
   const [imageUrl, setImageUrl] = useState(initialData?.image_url || '')
   const [hosts, setHosts] = useState(initialData?.hosts || [])
+  const [organizationIds, setOrganizationIds] = useState(initialData?.organization_ids || [])
 
   // Campos de template de certificado
   const [certificadoCor, setCertificadoCor] = useState(initialData?.certificado_cor || '#00493A')
@@ -122,6 +129,7 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
       location_maps_embed_url: locationMapsEmbedUrl, type, capacity: semLimite ? '' : capacity,
       expected_updated_at: initialData?.updated_at || null,
       registration_link: registrationLink, image_url: imageUrl, hosts,
+      organization_ids: organizationIds,
       // Campos de evento online
       platform, access_link: accessLink, meeting_id: meetingId, password,
       materials, topic, registration_enabled: registrationEnabled,
@@ -157,7 +165,7 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
   }, [title, slug, category, status, featuredLangs, heroFeaturedLangs, heroOrder, excerpt, content, date, time, endTime,
     location, locationMapsUrl, locationMapsEmbedUrl, type, capacity, semLimite, inscriptionCount, registrationLink,
     platform, accessLink, meetingId, password, materials, topic, registrationEnabled,
-    imageUrl, hosts,
+    imageUrl, hosts, organizationIds,
     certificadoCor, certificadoTexto, certificadoLogoUrl, certificadoCargaHoraria,
     assinante1Nome, assinante1Cargo, assinante2Nome, assinante2Cargo,
     mode, initialData, router, lang])
@@ -475,6 +483,56 @@ export default function EventForm({ mode = 'create', initialData = null, lang = 
       <ImageUpload value={imageUrl} onChange={setImageUrl} bucket="event-images" folder="events" label="Imagem" />
 
       <HostEditor hosts={hosts} onChange={setHosts} />
+
+      {/* ===== Patrocinadores, Parceiros e Apoios Institucionais ===== */}
+      <div className="admin-form-group" style={{ marginTop: 24 }}>
+        <label>Patrocinadores, Parceiros e Apoios Institucionais</label>
+        <p className="admin-field-hint" style={{ margin: '0 0 12px', color: 'var(--admin-text-muted)', fontSize: 12 }}>
+          Escolha as organizações que aparecem na página deste evento. Os dados de cada organização são geridos em{' '}
+          <a href={`/${lang}/admin/organizacoes`} style={{ textDecoration: 'underline' }}>Organizações</a>{' '}
+          e podem ser reutilizados em vários eventos.
+        </p>
+        {organizationOptions.length === 0 ? (
+          <p className="admin-field-hint" style={{ color: 'var(--admin-text-muted)', fontSize: 13 }}>
+            Ainda não há organizações criadas. Crie em <a href={`/${lang}/admin/organizacoes/new`} style={{ textDecoration: 'underline' }}>Organizações → Nova organização</a>.
+          </p>
+        ) : (
+          ORGANIZATION_KINDS.map((kind) => {
+            const options = organizationOptions.filter((org) => org.kind === kind.value)
+            if (options.length === 0) return null
+            return (
+              <div key={kind.value} style={{ marginBottom: 14 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--admin-text-muted)', marginBottom: 6 }}>
+                  {kind.label}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {options.map((org) => {
+                    const tier = organizationTiers.find((tier) => tier.id === org.tier_id)
+                    const checked = organizationIds.includes(org.id)
+                    return (
+                      <label key={org.id} className="admin-checkbox-label">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            setOrganizationIds((prev) => e.target.checked
+                              ? [...prev, org.id]
+                              : prev.filter((id) => id !== org.id))
+                          }}
+                        />
+                        <span>
+                          {org.name}
+                          {tier ? <span style={{ color: 'var(--admin-text-muted)', marginLeft: 8, fontSize: 12 }}>{tier.name_pt}</span> : null}
+                        </span>
+                      </label>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })
+        )}
+      </div>
 
       {/* ===== Certificado de Participação ===== */}
       <div style={{ marginTop: 32, marginBottom: 16, borderTop: '1px solid var(--admin-border)', paddingTop: 24 }}>

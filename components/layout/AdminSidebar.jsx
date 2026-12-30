@@ -33,6 +33,7 @@ import {
   Trophy,
   School,
   Plus,
+  Building2,
 } from 'lucide-react'
 
 /**
@@ -193,13 +194,15 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             )
           })()}
 
-          {/* Eventos → submenu: Inscritos */}
+          {/* Eventos → submenu: Inscritos, Organizações */}
           {(() => {
             const eventosHref = `/${lang}/admin/eventos`
             const inscritosHref = `/${lang}/admin/inscritos`
+            const organizacoesHref = `/${lang}/admin/organizacoes`
             const eventosActive = isActive(eventosHref)
             const inscritosActive = isActive(inscritosHref)
-            const grupoAtivo = eventosActive || inscritosActive
+            const organizacoesActive = isActive(organizacoesHref)
+            const grupoAtivo = eventosActive || inscritosActive || organizacoesActive
             const aberto = abertoDe('eventos', grupoAtivo)
             return (
               <div
@@ -224,6 +227,9 @@ export default function AdminSidebar({ lang, user, onLogout }) {
                   <div className="admin-nav-submenu">
                     <Link href={inscritosHref} className={inscritosActive ? 'active' : ''}>
                       <Users size={14} /> Inscritos
+                    </Link>
+                    <Link href={organizacoesHref} className={organizacoesActive ? 'active' : ''}>
+                      <Building2 size={14} /> Organizações
                     </Link>
                   </div>
                 )}
