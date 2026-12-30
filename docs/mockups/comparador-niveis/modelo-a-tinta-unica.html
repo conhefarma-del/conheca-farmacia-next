@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo A — pílula neutra, ponto com cor</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body class="model-a">
+<button class="theme-toggle" type="button" aria-label="Alternar claro/escuro" onclick="document.documentElement.classList.toggle('dark')">◐</button>
+<div class="utility-bar">
+  <div class="container">
+    <span>Conheça Farmácia — modelo A</span>
+    <a href="index.html">← Todos os modelos</a>
+  </div>
+</div>
+<div class="wrap">
+  <div class="kicker">Modelo A</div>
+  <h1>Pílula neutra, ponto com cor</h1>
+  <p class="lead">Todas as pílulas têm o mesmo fundo cinza-claro. Só o pequeno ponto muda de cor e de forma. A cor passa a ser um sinal discreto.</p>
+
+  <div class="picker">
+    <span class="chip"><span class="chip-dot"></span>Amoxicilina</span>
+    <span class="chip"><span class="chip-dot"></span>Amoxicilina + ácido clavulânico</span>
+    <span class="chip"><span class="chip-dot"></span>Doxiciclina</span>
+    <small>Escolhe 2 a 4 fármacos</small>
+  </div>
+
+  <div class="legend">
+    <span class="legend-title">Legenda:</span>
+    <span class="lv rec"><span class="lv-dot"></span>Recomendado</span>
+    <span class="lv act"><span class="lv-dot"></span>Ativo</span>
+    <span class="lv var"><span class="lv-dot"></span>Variável</span>
+    <span class="lv no"><span class="lv-dot"></span>Ineficaz</span>
+  </div>
+
+  <div class="cols-wrap">
+    <div class="cols">
+      <div class="row-label" aria-hidden="true"></div>
+      <div class="col-head"><span class="col-class">Penicilina</span><h3>Amoxicilina</h3></div>
+      <div class="col-head"><span class="col-class">Penicilina + inibidor</span><h3>Amox. + ác. clavulânico</h3></div>
+      <div class="col-head"><span class="col-class">Tetraciclina</span><h3>Doxiciclina</h3></div>
+
+      <div class="section-row">Infeções bacterianas</div>
+
+      <div class="row-label">Pneumonia adquirida na comunidade</div>
+      <div><span class="lv rec"><span class="lv-dot"></span>Recomendado</span><span class="cell-expand">⌄</span><span class="cell-note">1.ª linha em adultos saudáveis.</span></div>
+      <div><span class="lv rec"><span class="lv-dot"></span>Recomendado</span><span class="cell-expand">⌄</span><span class="cell-note">Opção se houver comorbilidades.</span></div>
+      <div><span class="lv act"><span class="lv-dot"></span>Ativo</span><span class="cell-expand">⌄</span><span class="cell-note">Alternativa em alergia a penicilina.</span></div>
+
+      <div class="row-label">MSSA — pele e partes moles</div>
+      <div><span class="lv var"><span class="lv-dot"></span>Variável</span><span class="cell-expand">⌄</span><span class="cell-note">Sensibilidade local variável.</span></div>
+      <div><span class="lv act"><span class="lv-dot"></span>Ativo</span><span class="cell-expand">⌄</span></div>
+      <div><span class="lv rec"><span class="lv-dot"></span>Recomendado</span><span class="cell-expand">⌄</span></div>
+
+      <div class="row-label">MRSA</div>
+      <div><span class="lv no"><span class="lv-dot"></span>Ineficaz</span><span class="cell-expand">⌄</span></div>
+      <div><span class="lv no"><span class="lv-dot"></span>Ineficaz</span><span class="cell-expand">⌄</span></div>
+      <div><span class="lv var"><span class="lv-dot"></span>Variável</span><span class="cell-expand">⌄</span><span class="cell-note">Só se sensível na cultura.</span></div>
+
+      <div class="row-label">E. coli — infeção urinária</div>
+      <div><span class="lv var"><span class="lv-dot"></span>Variável</span><span class="cell-expand">⌄</span></div>
+      <div><span class="lv rec"><span class="lv-dot"></span>Recomendado</span><span class="cell-expand">⌄</span></div>
+      <div><span class="lv act"><span class="lv-dot"></span>Ativo</span><span class="cell-expand">⌄</span></div>
+    </div>
+  </div>
+
+  <div class="pros-cons">
+    <div><strong>Vantagens</strong><ul><li>Mantém o formato de pílula.</li><li>Continua fácil de ler de longe.</li><li>Só um ponto colorido por célula.</li></ul></div>
+    <div><strong>Cuidados</strong><ul><li>A cor fica mais discreta.</li><li>O ponto «variável» é um losango, para não depender só da cor.</li></ul></div>
+  </div>
+</div>
+</body>
+</html>

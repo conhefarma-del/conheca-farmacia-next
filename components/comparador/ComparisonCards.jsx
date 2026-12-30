@@ -86,6 +86,7 @@ export default function ComparisonCards({
   }
 
   return (
+    <>
     <div className="cmp-cols-wrap">
       <div className="cmp-cols" style={{ '--cols': selectedDrugs.length }}>
         {/* Cabeçalhos */}
@@ -116,6 +117,100 @@ export default function ComparisonCards({
           />
         ))}
       </div>
+    </div>
+
+    <MobileCards
+      lang={lang}
+      selectedDrugs={selectedDrugs}
+      visibleGroups={visibleGroups}
+      cellMap={cellMap}
+      openCell={openCell}
+      onOpenCell={toggleDetail}
+      reportText={reportText}
+      setReportText={setReportText}
+      reportStatus={reportStatus}
+      submitReport={submitReport}
+    />
+    </>
+  )
+}
+
+// Mobile — cartões por alvo, sem scroll lateral.
+function MobileCards({
+  lang,
+  selectedDrugs,
+  visibleGroups,
+  cellMap,
+  openCell,
+  onOpenCell,
+  reportText,
+  setReportText,
+  reportStatus,
+  submitReport,
+}) {
+  const { t } = useContext(LangContext)
+
+  return (
+    <div className="cmp-mobile-cards">
+      {visibleGroups.map(({ group, targets: gTargets }) => (
+        <div key={group.id}>
+          <div className="cmp-m-group-title">{group.name}</div>
+          {gTargets.map((tg) => {
+            const rows = selectedDrugs
+              .map((d) => ({ drug: d, cell: cellMap.get(cellKey(tg.id, d.id)) }))
+              .filter((r) => r.cell)
+            if (rows.length === 0) return null
+            return (
+              <article key={tg.id} className="cmp-m-card">
+                <div className="cmp-m-card-head">
+                  <h3>
+                    {tg.name}
+                    {tg.note && <small>{tg.note}</small>}
+                  </h3>
+                  <span className="cmp-m-card-count">
+                    {t('comparador_page.explorer_drugs_count', { n: rows.length })}
+                  </span>
+                </div>
+                {rows.map(({ drug, cell }) => {
+                  const isOpen = openCell && openCell.targetId === tg.id && openCell.drugId === drug.id
+                  return (
+                    <div key={drug.id} className="cmp-m-drug-wrap">
+                      <button
+                        type="button"
+                        className="cmp-m-drug"
+                        onClick={() => onOpenCell(cell)}
+                        aria-expanded={isOpen}
+                      >
+                        <span className="cmp-m-drug-main">
+                          <span className="cmp-m-drug-name">{drug.name}</span>
+                          <LevelBadge level={cell.level} />
+                          {cell.note && <span className="cmp-m-drug-note">{cell.note}</span>}
+                        </span>
+                        <span className="cmp-m-chev" aria-hidden="true">
+                          {isOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                        </span>
+                      </button>
+                      {isOpen && (
+                        <CellDetail
+                          lang={lang}
+                          target={tg}
+                          drug={drug}
+                          cell={cell}
+                          onClose={() => onOpenCell(null)}
+                          reportText={reportText}
+                          setReportText={setReportText}
+                          reportStatus={reportStatus}
+                          submitReport={submitReport}
+                        />
+                      )}
+                    </div>
+                  )
+                })}
+              </article>
+            )
+          })}
+        </div>
+      ))}
     </div>
   )
 }
@@ -221,7 +316,7 @@ function CellDetail({
         : 'report_errors.failed'
 
   return (
-    <div className="cmp-detail" style={{ gridColumn: '1 / -1' }}>
+    <div className="cmp-detail" style={{ gridColumn: '1 / -1' }} data-cmp-detail="true">
       <div className="cmp-detail-head">
         <strong>{target.name}</strong>
         <span className="cmp-detail-sep" aria-hidden="true">×</span>

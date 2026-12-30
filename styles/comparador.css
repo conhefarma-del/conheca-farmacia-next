@@ -34,51 +34,12 @@ html.dark .cmp-page {
   --cmp-no-fg: #fca5a5;
 }
 
-.cmp-page .cmp-hero {
-  padding: 28px 0 10px;
-}
-
-.cmp-page .cmp-hero-inner {
-  max-width: 780px;
-  margin: 0 auto;
-  text-align: center;
-  padding: 20px 0 10px;
-}
-
-.cmp-page .cmp-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--cmp-accent);
-  margin-bottom: 10px;
-}
-
-.cmp-page .cmp-eyebrow::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cmp-accent);
-}
-
-.cmp-page .cmp-title {
-  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-  font-weight: 700;
-  font-size: clamp(2rem, 3.6vw, 2.8rem);
-  line-height: 1.08;
-  margin: 0 0 10px;
-  color: var(--cmp-deep);
-}
-
-.cmp-page .cmp-subtitle {
-  margin: 0 auto 16px;
-  color: var(--cmp-muted);
-  font-size: 15.5px;
-  max-width: 62ch;
+/* Hero e espaçamento do conteúdo seguem /interacoes (events-hero +
+   container-center + py-12 md:py-16). */
+.cmp-page .cmp-mode-tabs-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
 }
 
 .cmp-page .cmp-mode-tabs {
@@ -110,7 +71,15 @@ html.dark .cmp-page {
 }
 
 .cmp-page .cmp-body {
-  padding-bottom: 40px;
+  padding-top: 32px;
+  padding-bottom: 96px;
+}
+
+@media (max-width: 900px) {
+  .cmp-page .cmp-body {
+    padding-top: 24px;
+    padding-bottom: 72px;
+  }
 }
 
 .cmp-page .cmp-picker {
@@ -271,25 +240,55 @@ html.dark .cmp-page {
   align-items: center;
 }
 
+/* Níveis — Modelo C: só «Recomendado» tem cor de destaque.
+   «Ativo» e «Variável» ficam neutros com ícone colorido; «Ineficaz» fica
+   cinza com o texto riscado. */
 .cmp-page .cmp-lv {
   border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 12px;
-  font-weight: 700;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+  color: var(--cmp-deep);
+  background: transparent;
+  border: 1px solid var(--cmp-divider);
 }
 
-.cmp-page .cmp-lv.rec { background: var(--cmp-rec-bg); color: var(--cmp-rec-fg); }
-.cmp-page .cmp-lv.act { background: var(--cmp-act-bg); color: var(--cmp-act-fg); }
-.cmp-page .cmp-lv.var { background: var(--cmp-var-bg); color: var(--cmp-var-fg); }
-.cmp-page .cmp-lv.no { background: var(--cmp-no-bg); color: var(--cmp-no-fg); }
+.cmp-page .cmp-lv.rec {
+  background: var(--cmp-rec-bg);
+  border-color: transparent;
+  color: var(--cmp-rec-fg);
+  font-weight: 700;
+}
+
+.cmp-page .cmp-lv.act,
+.cmp-page .cmp-lv.var {
+  background: transparent;
+  border-color: var(--cmp-divider);
+  color: var(--cmp-muted);
+}
+
+.cmp-page .cmp-lv.no {
+  background: var(--cmp-bg-alt);
+  border-color: transparent;
+  color: var(--cmp-muted);
+}
+
+.cmp-page .cmp-lv.no .cmp-lv-txt {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--cmp-no-fg) 55%, transparent);
+}
 
 .cmp-page .cmp-lv-sym {
-  font-size: 13px;
+  font-size: 12px;
 }
+
+.cmp-page .cmp-lv.act .cmp-lv-sym { color: var(--cmp-act-fg); }
+.cmp-page .cmp-lv.var .cmp-lv-sym { color: var(--cmp-var-fg); }
+.cmp-page .cmp-lv.no .cmp-lv-sym { color: var(--cmp-no-fg); }
 
 .cmp-page .cmp-diff-toggle {
   display: inline-flex;
@@ -811,6 +810,139 @@ html.dark .cmp-page {
 .cmp-page .cmp-tray .cmp-btn-primary {
   background: #fff;
   color: var(--cmp-primary);
+}
+
+/* ---- Mobile: cartões por alvo, sem scroll lateral ---- */
+.cmp-page .cmp-mobile-cards {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .cmp-page .cmp-cols-wrap {
+    display: none;
+  }
+
+  .cmp-page .cmp-mobile-cards {
+    display: block;
+  }
+
+  .cmp-page .cmp-m-group-title {
+    margin: 18px 2px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cmp-accent);
+  }
+
+  .cmp-page .cmp-mobile-cards > div:first-child .cmp-m-group-title {
+    margin-top: 0;
+  }
+
+  .cmp-page .cmp-m-card {
+    background: var(--cmp-card);
+    border: 1px solid var(--cmp-divider);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--cmp-shadow);
+    margin-bottom: 10px;
+  }
+
+  .cmp-page .cmp-m-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px 9px;
+    border-bottom: 1px solid var(--cmp-divider);
+    background: var(--cmp-bg-alt);
+  }
+
+  .cmp-page .cmp-m-card-head h3 {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+
+  .cmp-page .cmp-m-card-head small {
+    display: block;
+    margin-top: 2px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--cmp-muted);
+  }
+
+  .cmp-page .cmp-m-card-count {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--cmp-muted);
+    white-space: nowrap;
+    padding-top: 1px;
+  }
+
+  .cmp-page .cmp-m-drug-wrap {
+    border-bottom: 1px solid var(--cmp-divider);
+  }
+
+  .cmp-page .cmp-m-drug-wrap:last-child {
+    border-bottom: 0;
+  }
+
+  .cmp-page .cmp-m-drug {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .cmp-page .cmp-m-drug:active {
+    background: var(--cmp-bg-alt);
+  }
+
+  .cmp-page .cmp-m-drug-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cmp-page .cmp-m-drug-name {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+
+  .cmp-page .cmp-m-drug-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--cmp-muted);
+  }
+
+  .cmp-page .cmp-m-chev {
+    flex: 0 0 auto;
+    color: var(--cmp-muted);
+    padding-top: 2px;
+    display: inline-flex;
+  }
+
+  .cmp-page .cmp-m-card .cmp-detail {
+    grid-column: auto;
+    padding: 10px 12px 12px;
+    border-bottom: 0;
+    border-top: 1px dashed var(--cmp-divider);
+    font-size: 12px;
+  }
 }
 
 /* ---- Fontes, aviso, vazio ---- */
