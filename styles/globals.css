@@ -14207,7 +14207,7 @@ html.dark .flash-grade-btn {
 
 /* ---- Detalhe /alvos/[slug] ---- */
 .alvo-detail-page {
-  max-width: 900px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 40px 24px 80px;
   overflow-x: hidden;
@@ -14229,75 +14229,175 @@ html.dark .flash-grade-btn {
 
 .alvo-detail-hero {
   border-bottom: 1px solid var(--color-brand-divider);
-  padding-bottom: 28px;
-  margin-bottom: 32px;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+}
+
+.alvo-hero-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.alvo-hero-main {
+  min-width: 0;
+}
+
+.alvo-hero-save {
+  flex: 0 0 auto;
+  padding-top: 4px;
 }
 
 .alvo-detail-title {
+  font-family: var(--font-display);
   font-size: clamp(30px, 4vw, 44px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  margin-top: 14px;
-  margin-bottom: 8px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+  margin-top: 10px;
+  margin-bottom: 2px;
   overflow-wrap: break-word;
   word-break: break-word;
 }
 
 .alvo-detail-fullname {
-  font-size: 16px;
+  font-size: 14px;
   color: var(--color-brand-deep);
-  opacity: 0.6;
-  margin-bottom: 6px;
+  opacity: 0.62;
+  margin: 0;
 }
 
 .alvo-detail-aliases {
-  font-size: 13px;
+  font-size: 12px;
+  color: var(--color-brand-deep);
+  opacity: 0.5;
+  margin-top: 8px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Explicação inicial em duas colunas (topo da proposta B) */
+.alvo-prose-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 0 0 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--color-brand-divider);
+}
+
+.alvo-prose-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.alvo-prose-block {
+  min-width: 0;
+}
+
+.alvo-prose-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brand-accent);
+  margin: 0 0 6px;
+}
+
+.alvo-prose-block p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.66;
+  color: var(--color-brand-deep);
+  opacity: 0.84;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Painel de papéis: substratos, inibidores e indutores lado a lado */
+.alvo-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.alvo-role-card {
+  min-width: 0;
+  border: 1px solid var(--color-brand-divider);
+  border-radius: 12px;
+  background: var(--color-brand-card);
+  overflow: hidden;
+}
+
+.alvo-role-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--color-brand-bg-alt);
+  border-bottom: 1px solid var(--color-brand-divider);
+}
+
+.alvo-role-head h2 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-brand-deep);
+}
+
+.alvo-role-body {
+  padding: 12px 14px 14px;
+}
+
+.alvo-role-body .alvo-pill {
+  font-size: 12.5px;
+  padding: 5px 11px;
+}
+
+/* Notas clínicas e fonte (card da proposta A) */
+.alvo-notes-card {
+  background: var(--color-brand-bg-alt);
+  border: 1px solid var(--color-brand-divider);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.alvo-notes-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--color-brand-deep);
+  opacity: 0.86;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.alvo-sub-title {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brand-accent);
+}
+
+.alvo-source-block {
+  margin-top: 22px;
+}
+
+.alvo-source-block p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
   color: var(--color-brand-deep);
   opacity: 0.55;
   overflow-wrap: break-word;
   word-break: break-word;
-}
-
-.alvo-detail-section {
-  margin-bottom: 26px;
-}
-
-.alvo-detail-section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--color-brand-accent);
-  margin-bottom: 10px;
-}
-
-.alvo-detail-section-body {
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--color-brand-deep);
-  opacity: 0.85;
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-
-.alvo-detail-cols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.alvo-detail-cols > * {
-  min-width: 0;
-}
-
-.alvo-detail-source {
-  font-size: 13px;
-  opacity: 0.75;
-  line-height: 1.65;
 }
 
 /* ==== Pill cloud — listas de fármacos na página de detalhe do alvo ==== */
@@ -14397,30 +14497,11 @@ a.alvo-pill:hover::after {
   letter-spacing: 0.03em;
 }
 
-/* Card de fonte académica (citação Flockhart Table™) */
-.alvo-source-card {
-  margin-top: 36px;
-  border: 1px solid var(--color-brand-divider);
-  border-radius: 14px;
-  padding: 18px 20px;
-  background: var(--color-brand-bg-alt);
-}
-
-.alvo-source-card h3 {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-brand-deep);
-  opacity: 0.5;
-  margin-bottom: 10px;
+@media (max-width: 820px) {
+  .alvo-prose-grid { grid-template-columns: 1fr; gap: 18px; }
 }
 
 @media (max-width: 640px) {
-  .alvo-detail-cols { grid-template-columns: 1fr; }
   .alvos-sort { width: 100%; justify-content: space-between; }
   .alvos-sort-select { flex: 1; min-width: 0; }
 }

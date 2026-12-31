@@ -2,25 +2,10 @@
 
 import { useContext, useMemo } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Info, Lightbulb } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { LangContext } from "@/lib/contexts";
 import { getFlockhartEvidence } from "@/lib/targets/flockhart-evidence";
 import SaveWithNotes from "@/components/ui/SaveWithNotes";
-
-function Section({ icon, title, count, children }) {
-  return (
-    <section className="alvo-detail-section">
-      <h2 className="alvo-detail-section-title">
-        {icon}
-        {title}
-        {typeof count === "number" && count > 0 && (
-          <span className="alvo-list-count">{count}</span>
-        )}
-      </h2>
-      <div className="alvo-detail-section-body">{children}</div>
-    </section>
-  );
-}
 
 /**
  * splitListCount — conta os itens de uma lista editorial do alvo
@@ -157,6 +142,37 @@ export default function AlvoDetailClient({ lang, target, drugs = [] }) {
 
   const typeLabel = t(`alvos_page.tipo_${target.targetType}`);
 
+  // Explicação em duas colunas (topo da opção B).
+  const proseSections = [
+    { key: "whatIs", title: t("alvos_page.o_que_e"), text: target.whatIs },
+    { key: "role", title: t("alvos_page.papel_interacoes"), text: target.role },
+  ].filter((section) => section.text);
+
+  // Painel de papéis em três colunas (opção B).
+  const roleCards = [
+    {
+      key: "substrates",
+      title: t("alvos_page.substratos"),
+      text: target.substrates,
+      count: splitListCount(target.substrates),
+      role: "substrate",
+    },
+    {
+      key: "inhibitors",
+      title: t("alvos_page.inibidores"),
+      text: target.inhibitors,
+      count: splitListCount(target.inhibitors),
+      role: "inhibitor",
+    },
+    {
+      key: "inducers",
+      title: t("alvos_page.indutores"),
+      text: target.inducers,
+      count: splitListCount(target.inducers),
+      role: "inducer",
+    },
+  ].filter((card) => card.text);
+
   return (
     <div className="alvo-detail-page">
       <div className="container-center">
@@ -166,89 +182,80 @@ export default function AlvoDetailClient({ lang, target, drugs = [] }) {
         </Link>
 
         <header className="alvo-detail-hero">
-          <span className={`alvo-badge alvo-badge-${target.targetType}`}>
-            {typeLabel}
-          </span>
-          <div className="flex items-center gap-3">
-            <h1 className="alvo-detail-title">{target.name}</h1>
+          <div className="alvo-hero-row">
+            <div className="alvo-hero-main">
+              <span className={`alvo-badge alvo-badge-${target.targetType}`}>
+                {typeLabel}
+              </span>
+              <h1 className="alvo-detail-title">{target.name}</h1>
+              {target.fullName && (
+                <p className="alvo-detail-fullname">{target.fullName}</p>
+              )}
+              {target.aliases && target.aliases.length > 0 && (
+                <p className="alvo-detail-aliases">
+                  {t("alvos_page.tambem_conhecido")}: {target.aliases.join(", ")}
+                </p>
+              )}
+            </div>
+            <div className="alvo-hero-save">
+              <SaveWithNotes
+                itemType="molecular_target"
+                itemId={target.id}
+                itemSlug={target.slug || ""}
+                itemName={target.name}
+                itemSubtitle={target.fullName || ""}
+                lang={lang}
+              />
+            </div>
           </div>
-
-          <div className="save-title-row">
-            <SaveWithNotes
-              itemType="molecular_target"
-              itemId={target.id}
-              itemSlug={target.slug || ""}
-              itemName={target.name}
-              itemSubtitle={target.fullName || ""}
-              lang={lang}
-            />
-          </div>
-          {target.fullName && (
-            <p className="alvo-detail-fullname">{target.fullName}</p>
-          )}
-          {target.aliases && target.aliases.length > 0 && (
-            <p className="alvo-detail-aliases">
-              {t("alvos_page.tambem_conhecido")}: {target.aliases.join(", ")}
-            </p>
-          )}
         </header>
 
-        {target.whatIs && (
-          <Section icon={<Info size={17} aria-hidden="true" />} title={t("alvos_page.o_que_e")}>
-            <p>{target.whatIs}</p>
-          </Section>
+        {proseSections.length > 0 && (
+          <div className={`alvo-prose-grid${proseSections.length === 1 ? " is-single" : ""}`}>
+            {proseSections.map((section) => (
+              <section key={section.key} className="alvo-prose-block">
+                <h2 className="alvo-prose-title">{section.title}</h2>
+                <p>{section.text}</p>
+              </section>
+            ))}
+          </div>
         )}
 
-        {target.role && (
-          <Section icon={<BookOpen size={17} aria-hidden="true" />} title={t("alvos_page.papel_interacoes")}>
-            <p>{target.role}</p>
-          </Section>
-        )}
-
-        <div className="alvo-detail-cols">
-          {target.substrates && (
-            <Section
-              icon={<Lightbulb size={17} aria-hidden="true" />}
-              title={t("alvos_page.substratos")}
-              count={splitListCount(target.substrates)}
-            >
-              <PillList text={target.substrates} drugs={drugs} lang={lang} targetSlug={target.slug} role="substrate" />
-            </Section>
-          )}
-          {target.inhibitors && (
-            <Section
-              icon={<Lightbulb size={17} aria-hidden="true" />}
-              title={t("alvos_page.inibidores")}
-              count={splitListCount(target.inhibitors)}
-            >
-              <PillList text={target.inhibitors} drugs={drugs} lang={lang} targetSlug={target.slug} role="inhibitor" />
-            </Section>
-          )}
-        </div>
-
-        {target.inducers && (
-          <Section
-            icon={<Lightbulb size={17} aria-hidden="true" />}
-            title={t("alvos_page.indutores")}
-            count={splitListCount(target.inducers)}
-          >
-            <PillList text={target.inducers} drugs={drugs} lang={lang} targetSlug={target.slug} role="inducer" />
-          </Section>
+        {roleCards.length > 0 && (
+          <div className="alvo-roles-grid">
+            {roleCards.map((card) => (
+              <section key={card.key} className="alvo-role-card">
+                <div className="alvo-role-head">
+                  <h2>{card.title}</h2>
+                  {card.count > 0 && (
+                    <span className="alvo-list-count">{card.count}</span>
+                  )}
+                </div>
+                <div className="alvo-role-body">
+                  <PillList
+                    text={card.text}
+                    drugs={drugs}
+                    lang={lang}
+                    targetSlug={target.slug}
+                    role={card.role}
+                  />
+                </div>
+              </section>
+            ))}
+          </div>
         )}
 
         {target.clinicalNotes && (
-          <Section icon={<Lightbulb size={17} aria-hidden="true" />} title={t("alvos_page.notas_clinicas")}>
+          <section className="alvo-notes-card">
+            <h2 className="alvo-sub-title">{t("alvos_page.notas_clinicas")}</h2>
             <p>{target.clinicalNotes}</p>
-          </Section>
+          </section>
         )}
 
         {target.source && (
-          <aside className="alvo-source-card">
-            <h3>
-              <BookOpen size={14} aria-hidden="true" />
-              {t("alvos_page.fonte")}
-            </h3>
-            <p className="alvo-detail-source">{target.source}</p>
+          <aside className="alvo-source-block">
+            <h2 className="alvo-sub-title">{t("alvos_page.fonte")}</h2>
+            <p>{target.source}</p>
           </aside>
         )}
       </div>
