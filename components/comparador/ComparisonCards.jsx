@@ -101,7 +101,7 @@ export default function ComparisonCards({
           </div>
         ))}
 
-        <DrugInfoRows selectedDrugs={selectedDrugs} details={details} />
+        <DrugInfoRows selectedDrugs={selectedDrugs} details={details} lang={lang} />
 
         {visibleGroups.map(({ group, targets: gTargets }) => (
           <GroupRows
@@ -157,7 +157,7 @@ function MobileCards({
 
   return (
     <div className="cmp-mobile-cards">
-      <MobileInfoCards selectedDrugs={selectedDrugs} details={details} />
+      <MobileInfoCards selectedDrugs={selectedDrugs} details={details} lang={lang} />
       {visibleGroups.map(({ group, targets: gTargets }) => (
         <div key={group.id}>
           <div className="cmp-m-group-title">{group.name}</div>
@@ -302,9 +302,15 @@ function InfoList({ text }) {
   )
 }
 
-function InfoCell({ kind, detail, selectedIds }) {
+function InfoCell({ kind, detail, selectedIds, drugSlug, lang }) {
   const { t } = useContext(LangContext)
   if (!detail) return <span className="cmp-cell-empty">—</span>
+
+  const interactionsPath = `/${lang}/${lang === 'en' ? 'interactions' : 'interacoes'}`
+  const interactionHref = (partnerSlug) =>
+    drugSlug && partnerSlug
+      ? `${interactionsPath}?farmacos=${encodeURIComponent(drugSlug)},${encodeURIComponent(partnerSlug)}`
+      : null
 
   if (kind === 'profile') {
     const overview = detail.profile?.overview
@@ -346,25 +352,14 @@ function InfoCell({ kind, detail, selectedIds }) {
   }
 
   if (kind === 'diseases') {
-    const items = detail.diseases || []
+    const items = (detail.diseases || []).filter((item) => hasValue(item.condition))
     if (items.length === 0) return <span className="cmp-cell-empty">—</span>
     return (
-      <div className="cmp-info-stack">
+      <ul className="cmp-info-list cmp-info-diseases">
         {items.map((item) => (
-          <div key={item.id} className="cmp-info-item">
-            <div className="cmp-info-item-head">
-              <strong>{item.condition}</strong>
-              <span className="cmp-info-tag">
-                {item.interactionType === 'contraindication'
-                  ? t('comparador_page.info_contraindication')
-                  : t('comparador_page.info_precaution')}
-              </span>
-            </div>
-            {hasValue(item.reason) && <p>{item.reason}</p>}
-            {hasValue(item.advice) && <p className="cmp-info-advice">{item.advice}</p>}
-          </div>
+          <li key={item.id}>{item.condition}</li>
         ))}
-      </div>
+      </ul>
     )
   }
 
@@ -436,6 +431,11 @@ function InfoCell({ kind, detail, selectedIds }) {
                 {item.management}
               </p>
             )}
+            {interactionHref(item.partnerSlug) && (
+              <Link href={interactionHref(item.partnerSlug)} className="cmp-info-link">
+                {t('comparador_page.info_interaction_details')}
+              </Link>
+            )}
           </div>
         ))}
         {shownOthers.length > 0 && selectedPairs.length > 0 && (
@@ -450,6 +450,11 @@ function InfoCell({ kind, detail, selectedIds }) {
               </span>
             </div>
             {hasValue(item.summary) && <p>{item.summary}</p>}
+            {interactionHref(item.partnerSlug) && (
+              <Link href={interactionHref(item.partnerSlug)} className="cmp-info-link">
+                {t('comparador_page.info_interaction_details')}
+              </Link>
+            )}
           </div>
         ))}
         {remaining > 0 && (
@@ -484,7 +489,7 @@ function InfoCell({ kind, detail, selectedIds }) {
   return <span className="cmp-cell-empty">—</span>
 }
 
-function DrugInfoRows({ selectedDrugs, details }) {
+function DrugInfoRows({ selectedDrugs, details, lang }) {
   const { t } = useContext(LangContext)
   const sections = buildInfoSections(selectedDrugs, details)
   const selectedIds = selectedDrugs.map((d) => d.id)
@@ -503,7 +508,13 @@ function DrugInfoRows({ selectedDrugs, details }) {
               </div>
               {selectedDrugs.map((d) => (
                 <div key={`${section.id}-${row.key}-${d.id}`} className="cmp-cell cmp-info-cell">
-                  <InfoCell kind={row.kind} detail={details?.[d.id]} selectedIds={selectedIds} />
+                  <InfoCell
+                    kind={row.kind}
+                    detail={details?.[d.id]}
+                    selectedIds={selectedIds}
+                    drugSlug={d.slug}
+                    lang={lang}
+                  />
                 </div>
               ))}
             </Fragment>
@@ -514,7 +525,7 @@ function DrugInfoRows({ selectedDrugs, details }) {
   )
 }
 
-function MobileInfoCards({ selectedDrugs, details }) {
+function MobileInfoCards({ selectedDrugs, details, lang }) {
   const { t } = useContext(LangContext)
   const sections = buildInfoSections(selectedDrugs, details)
   const selectedIds = selectedDrugs.map((d) => d.id)
@@ -534,7 +545,13 @@ function MobileInfoCards({ selectedDrugs, details }) {
                   <div key={d.id} className="cmp-m-info-drug">
                     <div className="cmp-m-drug-name">{d.name}</div>
                     <div className="cmp-m-info-body">
-                      <InfoCell kind={row.kind} detail={details?.[d.id]} selectedIds={selectedIds} />
+                      <InfoCell
+                        kind={row.kind}
+                        detail={details?.[d.id]}
+                        selectedIds={selectedIds}
+                        drugSlug={d.slug}
+                        lang={lang}
+                      />
                     </div>
                   </div>
                 ))}

@@ -1703,6 +1703,7 @@
     "info_precaution": "Precaução",
     "info_other_interactions": "Outras interações",
     "info_more_interactions": "+ {n} outras interações na ficha do fármaco.",
+    "info_interaction_details": "Ver detalhes da interação",
     "info_pregnancy_risk": "Risco",
     "info_pregnancy_trimester": "Trimestres",
     "info_pregnancy_lactation": "Amamentação",

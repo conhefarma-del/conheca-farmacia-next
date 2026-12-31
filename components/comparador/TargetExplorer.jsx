@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { FlaskConical } from 'lucide-react'
 import { LangContext } from '@/lib/contexts'
 import LevelBadge, { LEVEL_ORDER } from './LevelBadge'
@@ -20,6 +20,8 @@ export default function TargetExplorer({
 }) {
   const { t } = useContext(LangContext)
   const [isNarrow, setIsNarrow] = useState(false)
+  const pendingScrollRef = useRef(false)
+  const inlineRef = useRef(null)
 
   // No mobile os resultados abrem logo abaixo do alvo escolhido.
   useEffect(() => {
@@ -29,6 +31,14 @@ export default function TargetExplorer({
     mq.addEventListener('change', update)
     return () => mq.removeEventListener('change', update)
   }, [])
+
+  // Depois de abrir no mobile, a página acompanha o alvo selecionado.
+  useEffect(() => {
+    if (!isNarrow || !activeTargetId || !pendingScrollRef.current) return
+    pendingScrollRef.current = false
+    const el = inlineRef.current
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [activeTargetId, isNarrow])
 
   const targetsByGroup = useMemo(() => {
     const hasCells = new Set(cells.map((c) => c.targetId))
@@ -60,7 +70,11 @@ export default function TargetExplorer({
   }
 
   const resultsPanel = (
-    <div className={isNarrow ? 'cmp-inline-results' : 'cmp-results-panel'} aria-live="polite">
+    <div
+      ref={isNarrow ? inlineRef : undefined}
+      className={isNarrow ? 'cmp-inline-results' : 'cmp-results-panel'}
+      aria-live="polite"
+    >
       {activeTarget && (
         <div className="cmp-explorer-head">
           <h2>{activeTarget.name}</h2>
@@ -135,7 +149,15 @@ export default function TargetExplorer({
                       type="button"
                       aria-current={isActive ? 'true' : undefined}
                       aria-expanded={isNarrow ? isActive : undefined}
-                      onClick={() => onSelectTarget(tg.id)}
+                      onClick={() => {
+                        if (isNarrow && isActive) {
+                          pendingScrollRef.current = false
+                          onSelectTarget(null)
+                          return
+                        }
+                        if (isNarrow) pendingScrollRef.current = true
+                        onSelectTarget(tg.id)
+                      }}
                     >
                       <span>{tg.name}</span>
                       <span className="cmp-count">{t('comparador_page.explorer_drugs_count', { n: count })}</span>
