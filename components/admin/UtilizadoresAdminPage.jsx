@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { MailCheck, KeyRound } from 'lucide-react'
+import { MailCheck, KeyRound, Globe } from 'lucide-react'
+import KpiCards, { KPI_ICONS } from '@/components/admin/KpiCards'
 import {
   reenviarConfirmacaoUtilizador,
   enviarReposicaoUtilizador,
@@ -120,12 +121,19 @@ export default function UtilizadoresAdminPage({
         <div>
           <span className="admin-page-kicker">Contas</span>
           <h1 className="admin-page-title">Utilizadores</h1>
-          <p className="admin-page-subtitle">
-            Contas criadas em conta.conhecafarmacia.com · {resumo?.confirmados ?? 0} confirmadas ·{' '}
-            {resumo?.pendentes ?? 0} por confirmar
-          </p>
+          <p className="admin-page-subtitle">Contas criadas em conta.conhecafarmacia.com.</p>
         </div>
       </div>
+
+      <KpiCards
+        items={[
+          { key: 'total', label: 'Total', value: resumo?.total ?? 0, icon: KPI_ICONS.people, color: 'stat-blue' },
+          { key: 'confirmados', label: 'Confirmadas', value: resumo?.confirmados ?? 0, icon: KPI_ICONS.confirmed, color: 'stat-green' },
+          { key: 'pendentes', label: 'Por confirmar', value: resumo?.pendentes ?? 0, icon: KPI_ICONS.waiting, color: 'stat-orange' },
+          { key: 'comPassword', label: 'Com palavra-passe', value: resumo?.comPassword ?? 0, icon: KeyRound, color: 'stat-cyan' },
+          { key: 'google', label: 'Google', value: resumo?.google ?? 0, icon: Globe, color: 'stat-purple', hidden: !resumo?.google },
+        ]}
+      />
 
       {erro && <div className="admin-error-message" style={{ display: 'block', marginBottom: 16 }}>{erro}</div>}
       {aviso && <div className="admin-success-message" style={{ display: 'block', marginBottom: 16 }}>{aviso}</div>}
@@ -154,7 +162,7 @@ export default function UtilizadoresAdminPage({
           <SheetEmpty>Nenhuma conta encontrada com estes filtros.</SheetEmpty>
         ) : (
           <div className="admin-sheet-scroll">
-            <table className="admin-dt" style={{ '--dt-cols': '2.2fr 1fr .8fr 1fr 170px' }}>
+            <table className="admin-dt" style={{ '--dt-cols': '2.2fr 1fr .8fr 1fr 210px' }}>
               <thead>
                 <tr>
                   <th>Utilizador</th>
@@ -170,8 +178,21 @@ export default function UtilizadoresAdminPage({
                   return (
                     <tr key={u.id}>
                       <td className="admin-dt-main" data-label="Utilizador">
-                        <span className="admin-dt-title">{u.email}</span>
-                        <span className="admin-dt-meta">Conta criada a {formatDateTime(u.createdAt)}</span>
+                        {u.email ? (
+                          <span className="admin-dt-title">{u.email}</span>
+                        ) : (
+                          <span className="admin-dt-title admin-dt-muted">Sem email</span>
+                        )}
+                        <span className="admin-dt-meta">
+                          {[
+                            u.phone,
+                            u.isAnonymous ? 'Conta anónima' : null,
+                            !u.email && !u.phone && !u.isAnonymous ? 'Conta sem email' : null,
+                            `Criada a ${formatDateTime(u.createdAt)}`,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
                       </td>
 
                       <td className="admin-dt-cell" data-label="Email">

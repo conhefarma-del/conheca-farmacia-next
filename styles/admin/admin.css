@@ -4933,6 +4933,14 @@ html.dark .admin-main-content {
   flex: 0 0 auto;
 }
 
+/* Utilizadores: dois botões de texto podem empilhar em vez de se
+   sobreporem à coluna do lado. */
+.admin-utilizadores .admin-dt-actions {
+  flex-wrap: wrap;
+  column-gap: 6px;
+  row-gap: 4px;
+}
+
 /* Linha que abre uma forma dentro da tabela (perfil, farmacologia, fonte). */
 .admin-dt-expanded > td {
   padding: 6px 18px 18px;

@@ -21,7 +21,9 @@ function readInitialState(drugs) {
   const raw = params.get('f') || ''
   const slugs = raw.split(',').map((s) => s.trim()).filter(Boolean)
   const ids = drugs.filter((d) => slugs.includes(d.slug)).map((d) => d.id).slice(0, MAX_DRUGS)
-  const mode = params.get('modo') === 'alvo' ? 'target' : ids.length > 0 ? 'compare' : 'target'
+  // Por omissão abre na comparação lado a lado. Só vai para o explorador de
+  // alvos quando o URL o pede (modo=alvo).
+  const mode = params.get('modo') === 'alvo' ? 'target' : 'compare'
   return { mode, selectedIds: ids }
 }
 
