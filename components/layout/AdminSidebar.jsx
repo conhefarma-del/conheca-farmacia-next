@@ -382,6 +382,16 @@ export default function AdminSidebar({ lang, user, onLogout }) {
             )
           })()}
 
+          {/* Utilizadores da área de conta (conta.conhecafarmacia.com) */}
+          {(() => {
+            const href = `/${lang}/admin/utilizadores`
+            return (
+              <Link href={href} className={isActive(href) ? 'active' : ''}>
+                <Users size={16} /> Utilizadores
+              </Link>
+            )
+          })()}
+
           {/* Newsletter, Feedback */}
           {links.slice(3, 5).map((link) => {
             const Icon = link.icon

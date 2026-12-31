@@ -21,11 +21,13 @@ function readInitialState(drugs) {
   const raw = params.get('f') || ''
   const slugs = raw.split(',').map((s) => s.trim()).filter(Boolean)
   const ids = drugs.filter((d) => slugs.includes(d.slug)).map((d) => d.id).slice(0, MAX_DRUGS)
-  const mode = params.get('modo') === 'alvo' ? 'target' : ids.length > 0 ? 'compare' : 'target'
+  // Por omissão abre na comparação lado a lado. Só vai para o explorador de
+  // alvos quando o URL o pede (modo=alvo).
+  const mode = params.get('modo') === 'alvo' ? 'target' : 'compare'
   return { mode, selectedIds: ids }
 }
 
-export default function ComparadorPageClient({ lang, drugs, catalog, cells }) {
+export default function ComparadorPageClient({ lang, drugs, catalog, cells, details = {} }) {
   const { t } = useContext(LangContext)
 
   const groups = catalog?.groups || []
@@ -150,39 +152,46 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells }) {
 
   return (
     <div className="cmp-page">
-      <section className="cmp-hero">
+      {/* Hero — mesma estrutura e dimensões de /interacoes */}
+      <section className="events-hero">
         <div className="container-center">
-          <div className="cmp-hero-inner">
-            <span className="cmp-eyebrow">{t('comparador_page.eyebrow')}</span>
-            <h1 className="cmp-title">{t('comparador_page.hero_title')}</h1>
-            <p className="cmp-subtitle">{t('comparador_page.hero_subtitle')}</p>
-            <div className="cmp-mode-tabs" role="tablist" aria-label={t('comparador_page.hero_title')}>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'compare'}
-                className={mode === 'compare' ? 'is-active' : ''}
-                onClick={() => setMode('compare')}
-              >
-                <ArrowLeftRight size={14} aria-hidden="true" />
-                {t('comparador_page.mode_compare')}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'target'}
-                className={mode === 'target' ? 'is-active' : ''}
-                onClick={() => setMode('target')}
-              >
-                <ChevronRight size={14} aria-hidden="true" />
-                {t('comparador_page.mode_target')}
-              </button>
-            </div>
+          <div className="text-center py-12 md:py-16">
+            <h1 className="text-5xl md:text-7xl font-bold text-brand-deep mb-6 break-words">
+              {t('comparador_page.hero_title')}
+            </h1>
+            <p className="hero-subtitle text-center">
+              {t('comparador_page.hero_subtitle')}
+            </p>
           </div>
         </div>
       </section>
 
       <div className="container-center cmp-body">
+        <div className="cmp-mode-tabs-wrap">
+          <div className="cmp-mode-tabs" role="tablist" aria-label={t('comparador_page.hero_title')}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'compare'}
+              className={mode === 'compare' ? 'is-active' : ''}
+              onClick={() => setMode('compare')}
+            >
+              <ArrowLeftRight size={14} aria-hidden="true" />
+              {t('comparador_page.mode_compare')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'target'}
+              className={mode === 'target' ? 'is-active' : ''}
+              onClick={() => setMode('target')}
+            >
+              <ChevronRight size={14} aria-hidden="true" />
+              {t('comparador_page.mode_target')}
+            </button>
+          </div>
+        </div>
+
         {!hasData ? (
           <div className="cmp-empty-state">{t('comparador_page.picker_empty')}</div>
         ) : mode === 'compare' ? (
@@ -274,6 +283,7 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells }) {
                 groups={groups}
                 targets={targets}
                 cellMap={cellMap}
+                details={details}
                 differencesOnly={differencesOnly}
                 openCell={openCell}
                 onOpenCell={setOpenCell}

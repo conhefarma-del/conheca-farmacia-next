@@ -300,7 +300,7 @@ export default function MedicamentoDetailClient({
                 {drug.classSlug ? (
                   <Link
                     href={`/${lang}/classes/${drug.classSlug}`}
-                    className="underline hover:text-brand-deep dark:hover:text-white transition-colors"
+                    className="medicamento-class-link transition-colors"
                   >
                     {drug.className}
                   </Link>

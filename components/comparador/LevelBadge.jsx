@@ -24,7 +24,7 @@ export default function LevelBadge({ level }) {
   return (
     <span className={`cmp-lv ${meta.cls}`}>
       <span className="cmp-lv-sym" aria-hidden="true">{meta.sym}</span>
-      {t(`comparador_page.${meta.key}`)}
+      <span className="cmp-lv-txt">{t(`comparador_page.${meta.key}`)}</span>
     </span>
   )
 }

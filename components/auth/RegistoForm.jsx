@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { validarEmailRegisto } from '@/lib/actions/auth'
 import { Mail, Lock, UserPlus, Eye, EyeOff } from 'lucide-react'
 
 /**
@@ -19,6 +20,8 @@ export default function RegistoClient({
   confirmPath = `/${lang}/conta-criada`,
 }) {
   const [email, setEmail] = useState('')
+  const [confirmEmail, setConfirmEmail] = useState('')
+  const [emailSuggestion, setEmailSuggestion] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -29,6 +32,13 @@ export default function RegistoClient({
   const handleEmailRegister = async (e) => {
     e.preventDefault()
     if (!email || !password) return
+
+    const normalizedEmail = email.trim().toLowerCase()
+    if (normalizedEmail !== confirmEmail.trim().toLowerCase()) {
+      setError('Os emails não coincidem. Escreve o mesmo email nos dois campos.')
+      setEmailSuggestion('')
+      return
+    }
     if (password !== confirmPassword) {
       setError('As passwords não coincidem')
       return
@@ -39,12 +49,34 @@ export default function RegistoClient({
     }
     setLoading(true)
     setError('')
+    setEmailSuggestion('')
     setSuccess('')
 
     try {
+      // Valida sintaxe, erros de escrita no domínio e existência de MX antes
+      // de criar a conta — evita contas ligadas a emails que não existem.
+      const validacao = await validarEmailRegisto(normalizedEmail)
+      if (!validacao?.ok) {
+        setError(validacao?.error || 'Confirma o email e tenta outra vez.')
+        setEmailSuggestion(validacao?.suggestion || '')
+        setLoading(false)
+        return
+      }
+
+      const emailFinal = validacao.email || normalizedEmail
+
+      // O link de confirmação novo (`token_hash`) verifica no servidor sem
+      // depender do browser; o `next` segue numa cookie de 7 dias para voltar
+      // ao sítio de origem (ex.: formulário de inscrição).
+      if (nextUrl) {
+        document.cookie = `cf-next=${encodeURIComponent(nextUrl)}; path=/; max-age=604800; samesite=lax${
+          window.location.protocol === 'https:' ? '; secure' : ''
+        }`
+      }
+
       const supabase = createClient()
       const { data, error: signUpError } = await supabase.auth.signUp({
-        email,
+        email: emailFinal,
         password,
         options: {
           // `next` viaja no próprio link: o cookie é curto e a confirmação
@@ -53,13 +85,23 @@ export default function RegistoClient({
             ? `${window.location.origin}${confirmPath}?next=${encodeURIComponent(nextUrl)}`
             : `${window.location.origin}${confirmPath}`,
           data: {
-            display_name: email.split('@')[0],
+            display_name: emailFinal.split('@')[0],
           },
         },
       })
 
       if (signUpError) {
-        setError(signUpError.message || 'Erro ao criar conta')
+        const code = signUpError.code || ''
+        const msg = String(signUpError.message || '')
+        if (code === 'email_address_invalid' || /invalid email|unable to validate email/i.test(msg)) {
+          setError('O email não é válido. Confirma o endereço e tenta outra vez.')
+        } else if (/rate limit|too many/i.test(msg)) {
+          setError('Já enviámos um email há pouco. Espera um minuto e tenta outra vez.')
+        } else if (/already registered|already exists|user_already_exists/i.test(`${code} ${msg}`)) {
+          setError('Já existe uma conta com este email. Tenta entrar.')
+        } else {
+          setError(signUpError.message || 'Erro ao criar conta')
+        }
         setLoading(false)
         return
       }
@@ -160,6 +202,22 @@ export default function RegistoClient({
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-brand-deep mb-2">Confirmar e-mail</label>
+            <div className="relative">
+              <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-deep/40" />
+              <input
+                type="email"
+                value={confirmEmail}
+                onChange={(e) => setConfirmEmail(e.target.value)}
+                placeholder="Repete o teu email"
+                className="w-full pl-10 pr-4 py-3 rounded-xl border border-brand-divider focus:ring-2 focus:ring-brand-accent focus:outline-none transition-all text-brand-deep"
+                required
+                autoComplete="email"
+              />
+            </div>
+          </div>
+
+          <div>
             <label className="block text-sm font-medium text-brand-deep mb-2">Password</label>
             <div className="relative">
               <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-deep/40" />
@@ -198,7 +256,25 @@ export default function RegistoClient({
             </div>
           </div>
 
-          {error && <p className="text-red-600 text-sm text-center">{error}</p>}
+          {error && (
+            <div className="text-center">
+              <p className="text-red-600 text-sm">{error}</p>
+              {emailSuggestion && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail(emailSuggestion)
+                    setConfirmEmail(emailSuggestion)
+                    setEmailSuggestion('')
+                    setError('')
+                  }}
+                  className="mt-2 text-sm font-medium text-brand-accent hover:underline"
+                >
+                  Usar {emailSuggestion}
+                </button>
+              )}
+            </div>
+          )}
           {success && <p className="text-green-600 text-sm text-center">{success}</p>}
 
           <button

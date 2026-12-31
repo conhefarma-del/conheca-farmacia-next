@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { Atom, Bookmark, BookOpen, BrainCircuit, ChevronDown, ClipboardList, LogIn, LogOut, Pencil, Pill, Tablets, Trophy, User } from 'lucide-react'
+import { Atom, Bookmark, BookOpen, BrainCircuit, ChevronDown, ClipboardList, Layers, LogIn, LogOut, Pencil, Pill, Tablets, Trophy, User } from 'lucide-react'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import GlassNavPill from '@/components/layout/GlassNavPill'
 import InviteNotifications from '@/components/ui/InviteNotifications'
@@ -101,31 +101,9 @@ export default function Header({ lang, t, onToggleDrawer }) {
     { href: getSectionHref(lang, 'sobre'), label: t('nav.sobre'), path: 'sobre' },
   ]
 
-  // Sub-menu "Ferramentas": mega menu com ícones e descrições
+  // Sub-menu "Ferramentas": mega menu com ícones e descrições.
+  // Ordem: Interações, Medicamentos, Classes, Alvos, Praticar e Guias.
   const toolsLinks = [
-    {
-      href: getSectionHref(lang, 'praticar'),
-      label: t('nav.praticar'),
-      desc: t('nav.praticar_desc'),
-      path: 'praticar',
-      icon: <BrainCircuit size={18} aria-hidden="true" />,
-    },
-    {
-      href: getSectionHref(lang, 'guias'),
-      label: t('nav.guias'),
-      desc: t('nav.guias_desc'),
-      path: 'guias',
-      icon: <BookOpen size={18} aria-hidden="true" />,
-    },
-    ...(featureEnabled('protocolos')
-      ? [{
-          href: getSectionHref(lang, 'protocolos'),
-          label: t('nav.protocolos'),
-          desc: t('nav.protocolos_desc'),
-          path: 'protocolos',
-          icon: <ClipboardList size={18} aria-hidden="true" />,
-        }]
-      : []),
     {
       href: getSectionHref(lang, 'interacoes'),
       label: t('nav.interacoes'),
@@ -141,12 +119,28 @@ export default function Header({ lang, t, onToggleDrawer }) {
       icon: <Tablets size={18} aria-hidden="true" />,
     },
     {
+      href: getSectionHref(lang, 'classes'),
+      label: t('nav.classes'),
+      desc: t('nav.classes_desc'),
+      path: 'classes',
+      icon: <Layers size={18} aria-hidden="true" />,
+    },
+    {
       href: getSectionHref(lang, 'alvos'),
       label: t('nav.alvos'),
       desc: t('nav.alvos_desc'),
       path: 'alvos',
       icon: <Atom size={18} aria-hidden="true" />,
     },
+    ...(featureEnabled('protocolos')
+      ? [{
+          href: getSectionHref(lang, 'protocolos'),
+          label: t('nav.protocolos'),
+          desc: t('nav.protocolos_desc'),
+          path: 'protocolos',
+          icon: <ClipboardList size={18} aria-hidden="true" />,
+        }]
+      : []),
     ...(featureEnabled('competicao')
       ? [{
           href: `/${lang}/competicao`,
@@ -156,6 +150,20 @@ export default function Header({ lang, t, onToggleDrawer }) {
           icon: <Trophy size={18} aria-hidden="true" />,
         }]
       : []),
+    {
+      href: getSectionHref(lang, 'praticar'),
+      label: t('nav.praticar'),
+      desc: t('nav.praticar_desc'),
+      path: 'praticar',
+      icon: <BrainCircuit size={18} aria-hidden="true" />,
+    },
+    {
+      href: getSectionHref(lang, 'guias'),
+      label: t('nav.guias'),
+      desc: t('nav.guias_desc'),
+      path: 'guias',
+      icon: <BookOpen size={18} aria-hidden="true" />,
+    },
   ]
 
   const toolsActive = toolsLinks.some((l) => isActive(l.path))

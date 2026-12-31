@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { reenviarConfirmacaoEmail } from '@/lib/actions/auth'
 import { Mail, Lock, LogIn, Eye, EyeOff } from 'lucide-react'
 
 /**
@@ -32,6 +33,10 @@ export default function EntrarClient({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [needsConfirmation, setNeedsConfirmation] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [resendMessage, setResendMessage] = useState('')
+  const [resendError, setResendError] = useState('')
 
   const handleEmailLogin = async (e) => {
     e.preventDefault()
@@ -39,6 +44,9 @@ export default function EntrarClient({
     setLoading(true)
     setError('')
     setSuccess('')
+    setNeedsConfirmation(false)
+    setResendMessage('')
+    setResendError('')
 
     try {
       const supabase = createClient()
@@ -48,7 +56,20 @@ export default function EntrarClient({
       })
 
       if (signInError) {
-        setError(signInError.message || 'Email ou password incorretos')
+        const code = signInError.code || ''
+        const msg = String(signInError.message || '')
+        if (code === 'email_not_confirmed' || /email not confirmed/i.test(msg)) {
+          setError(
+            'A tua conta ainda não está confirmada. Confirma o e-mail que te enviámos ou pede um novo link.',
+          )
+          setNeedsConfirmation(true)
+        } else if (code === 'invalid_credentials' || /invalid login credentials/i.test(msg)) {
+          setError('E-mail ou palavra-passe incorretos.')
+        } else if (/rate limit|too many/i.test(msg)) {
+          setError('Muitas tentativas. Tenta novamente daqui a pouco.')
+        } else {
+          setError('Não foi possível entrar. Tenta novamente.')
+        }
         setLoading(false)
         return
       }
@@ -61,6 +82,27 @@ export default function EntrarClient({
       setError('Erro ao conectar ao servidor')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleResendConfirmation = async () => {
+    if (!email) return
+    setResending(true)
+    setResendError('')
+    setResendMessage('')
+    try {
+      const result = await reenviarConfirmacaoEmail(email)
+      if (!result?.success) {
+        setResendError(result?.error || 'Não foi possível enviar o e-mail agora. Tenta novamente.')
+      } else {
+        setResendMessage(
+          'Se a conta estiver por confirmar, enviámos um novo e-mail de confirmação. Verifica a caixa de entrada e a pasta de spam.',
+        )
+      }
+    } catch {
+      setResendError('Erro ao conectar ao servidor. Tenta novamente.')
+    } finally {
+      setResending(false)
     }
   }
 
@@ -190,6 +232,23 @@ export default function EntrarClient({
           </div>
 
           {error && <p className="text-red-600 text-sm text-center">{error}</p>}
+          {needsConfirmation && (
+            <div className="rounded-xl border border-brand-divider bg-card px-4 py-3 text-center text-sm">
+              <p className="text-brand-deep/70">
+                Não encontraste o e-mail? Verifica a pasta de spam ou pede um novo link.
+              </p>
+              <button
+                type="button"
+                onClick={handleResendConfirmation}
+                disabled={resending || !email}
+                className="mt-2 font-medium text-brand-accent hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {resending ? 'A enviar...' : 'Reenviar e-mail de confirmação'}
+              </button>
+              {resendMessage && <p className="mt-2 text-green-700">{resendMessage}</p>}
+              {resendError && <p className="mt-2 text-red-600">{resendError}</p>}
+            </div>
+          )}
           {success && <p className="text-green-600 text-sm text-center">{success}</p>}
 
           <button

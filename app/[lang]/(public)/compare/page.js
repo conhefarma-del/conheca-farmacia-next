@@ -2,7 +2,11 @@ import { loadTranslations, t, SUPPORTED_LANGS, DEFAULT_LANG } from '@/lib/i18n'
 import { buildBreadcrumbSchema } from '@/lib/seo'
 import { getSectionHref } from '@/lib/i18n-routes'
 import { getPublicDrugs } from '@/lib/actions/interacoes'
-import { getPublicComparisonCatalog, getPublicComparisonCells } from '@/lib/actions/comparador'
+import {
+  getPublicComparisonCatalog,
+  getPublicComparisonCells,
+  getPublicComparisonDrugDetails,
+} from '@/lib/actions/comparador'
 import ComparadorPageClient from '@/components/comparador/ComparadorPageClient'
 
 export const revalidate = 3600
@@ -28,6 +32,8 @@ export default async function ComparePage({ params }) {
     getPublicComparisonCatalog(safeLang),
     getPublicComparisonCells(safeLang),
   ])
+  const comparisonDrugIds = [...new Set(cells.map((c) => c.drugId))]
+  const details = await getPublicComparisonDrugDetails(comparisonDrugIds, safeLang)
   const translations = loadTranslations(safeLang)
   const tFn = (key) => t(translations, key)
   const breadcrumb = buildBreadcrumbSchema([
@@ -47,7 +53,13 @@ export default async function ComparePage({ params }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
         />
       )}
-      <ComparadorPageClient lang={safeLang} drugs={drugs} catalog={catalog} cells={cells} />
+      <ComparadorPageClient
+        lang={safeLang}
+        drugs={drugs}
+        catalog={catalog}
+        cells={cells}
+        details={details}
+      />
     </>
   )
 }

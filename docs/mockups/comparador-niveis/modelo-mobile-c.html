@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile — cartões por alvo (Modelo C)</title>
+<link rel="stylesheet" href="mockup.css">
+<style>
+  .mobile-stage {
+    display: flex;
+    justify-content: center;
+    padding: 24px 0 60px;
+  }
+  .phone {
+    width: 100%;
+    max-width: 390px;
+    background: var(--brand-bg);
+    border: 1px solid var(--brand-divider);
+    border-radius: 28px;
+    box-shadow: 0 18px 50px rgba(0, 42, 50, 0.14);
+    overflow: hidden;
+    padding: 18px 14px 26px;
+  }
+  @media (max-width: 520px) {
+    .page-head, .utility-bar { display: none; }
+    .mobile-stage { padding: 0; }
+    .phone { max-width: none; border: 0; border-radius: 0; box-shadow: none; padding: 14px 14px 28px; }
+  }
+  .m-title { margin: 0 0 4px; font-size: 1.45rem; line-height: 1.1; letter-spacing: -0.02em; }
+  .m-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+
+  /* Chips dos fármacos: fazem wrap, sem scroll lateral */
+  .m-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .m-chips .chip { padding: 5px 9px; font-size: 12px; }
+  .m-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px dashed var(--brand-divider);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand-primary);
+    background: transparent;
+    cursor: pointer;
+  }
+  html.dark .m-add { color: #7fd4ab; }
+
+  /* Legenda compacta */
+  .m-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--brand-divider);
+    border-radius: 12px;
+    background: var(--brand-bg-alt);
+    margin-bottom: 14px;
+    font-size: 11.5px;
+  }
+  .m-legend .lv { padding: 3px 8px; font-size: 11px; }
+
+  /* Grupo */
+  .m-group-title {
+    margin: 18px 2px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand-accent);
+  }
+  .m-group-title:first-of-type { margin-top: 0; }
+
+  /* Card = um alvo, com um fármaco por linha */
+  .m-card {
+    background: var(--brand-card);
+    border: 1px solid var(--brand-divider);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+  .m-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px 9px;
+    border-bottom: 1px solid var(--brand-divider);
+    background: var(--brand-bg-alt);
+  }
+  .m-card-head h3 {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+  .m-card-head small {
+    display: block;
+    margin-top: 2px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .m-card-count {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    padding-top: 1px;
+  }
+
+  .m-drug {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--brand-divider);
+    width: 100%;
+    background: transparent;
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .m-drug:last-child { border-bottom: 0; }
+  .m-drug:active { background: var(--brand-bg-alt); }
+  .m-drug-main { flex: 1; min-width: 0; }
+  .m-drug-name {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .m-drug-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+  .m-chev {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 11px;
+    padding-top: 2px;
+  }
+
+  /* Reutiliza o visual do Modelo C */
+  .lv {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--brand-deep);
+    background: transparent;
+    border: 1px solid var(--brand-divider);
+  }
+  .lv.rec { background: var(--rec-bg); border-color: transparent; color: var(--rec); font-weight: 700; }
+  .lv.act, .lv.var { background: transparent; border-color: var(--brand-divider); color: var(--muted); }
+  .lv.no { background: var(--brand-bg-alt); border-color: transparent; color: var(--muted); }
+  .lv.no .lv-txt { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--no) 55%, transparent); }
+  .lv-sym { font-size: 12px; }
+  .lv.act .lv-sym { color: var(--act); }
+  .lv.var .lv-sym { color: var(--var); }
+  .lv.no .lv-sym { color: var(--no); }
+
+  /* Detalhe aberto */
+  .m-detail {
+    padding: 10px 12px 12px;
+    background: var(--brand-bg-alt);
+    border-top: 1px dashed var(--brand-divider);
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .m-detail strong { color: var(--brand-deep); }
+  .m-source {
+    display: block;
+    margin-top: 6px;
+    padding-left: 8px;
+    border-left: 2px solid var(--brand-accent);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .m-source a { color: var(--brand-primary); text-decoration: underline; }
+  html.dark .m-source a { color: #7fd4ab; }
+
+  .m-note {
+    margin-top: 14px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<button class="theme-toggle" type="button" aria-label="Alternar claro/escuro" onclick="document.documentElement.classList.toggle('dark')">◐</button>
+<div class="utility-bar">
+  <div class="container">
+    <span>Conheça Farmácia — mobile, Modelo C</span>
+    <a href="index.html">← Todos os modelos</a>
+  </div>
+</div>
+<div class="wrap">
+  <div class="page-head">
+    <div class="kicker">Mobile · Modelo C</div>
+    <h1>Cartões por alvo, sem scroll lateral</h1>
+    <p class="lead">Cada alvo é um cartão. Dentro do cartão, cada fármaco é uma linha com o nível e a nota. Tudo cabe no ecrã. Este é o aspeto a 390 px.</p>
+  </div>
+
+  <div class="mobile-stage">
+    <div class="phone">
+      <h2 class="m-title">Comparar medicamentos</h2>
+      <p class="m-sub">Infeções bacterianas · 3 fármacos</p>
+
+      <div class="m-chips">
+        <span class="chip"><span class="chip-dot"></span>Amoxicilina</span>
+        <span class="chip"><span class="chip-dot"></span>Amox. + ác. clavulânico</span>
+        <span class="chip"><span class="chip-dot"></span>Doxiciclina</span>
+        <button class="m-add" type="button">+ Adicionar</button>
+      </div>
+
+      <div class="m-legend">
+        <span class="lv rec"><span class="lv-sym">✓</span>Recomendado</span>
+        <span class="lv act"><span class="lv-sym">●</span>Ativo</span>
+        <span class="lv var"><span class="lv-sym">±</span>Variável</span>
+        <span class="lv no"><span class="lv-sym">✕</span><span class="lv-txt">Ineficaz</span></span>
+      </div>
+
+      <div class="m-group-title">Infeções bacterianas</div>
+
+      <article class="m-card">
+        <div class="m-card-head">
+          <h3>Pneumonia adquirida na comunidade<small>Adultos saudáveis</small></h3>
+          <span class="m-card-count">3 fármacos</span>
+        </div>
+
+        <button class="m-drug" type="button" aria-expanded="false">
+          <span class="m-drug-main">
+            <span class="m-drug-name">Amoxicilina</span>
+            <span class="lv rec"><span class="lv-sym">✓</span>Recomendado</span>
+            <span class="m-drug-note">1.ª linha em adultos saudáveis.</span>
+          </span>
+          <span class="m-chev">⌄</span>
+        </button>
+        <button class="m-drug" type="button" aria-expanded="false">
+          <span class="m-drug-main">
+            <span class="m-drug-name">Amox. + ác. clavulânico</span>
+            <span class="lv rec"><span class="lv-sym">✓</span>Recomendado</span>
+            <span class="m-drug-note">Opção se houver comorbilidades.</span>
+          </span>
+          <span class="m-chev">⌄</span>
+        </button>
+        <button class="m-drug" type="button" aria-expanded="true">
+          <span class="m-drug-main">
+            <span class="m-drug-name">Doxiciclina</span>
+            <span class="lv act"><span class="lv-sym">●</span>Ativo</span>
+            <span class="m-drug-note">Alternativa em alergia a penicilina.</span>
+          </span>
+          <span class="m-chev">⌃</span>
+        </button>
+        <div class="m-detail">
+          <strong>Nota:</strong> Alternativa em adultos com alergia a penicilina. Confirmar sensibilidade local.
+          <span class="m-source">Fonte: <a href="#">IDSA/ATS — CAP 2019</a> · Tabela 2</span>
+        </div>
+      </article>
+
+      <article class="m-card">
+        <div class="m-card-head">
+          <h3>MSSA — pele e partes moles</h3>
+          <span class="m-card-count">3 fármacos</span>
+        </div>
+        <button class="m-drug" type="button" aria-expanded="false">
+          <span class="m-drug-main">
+            <span class="m-drug-name">Amoxicilina</span>
+            <span class="lv var"><span class="lv-sym">±</span>Variável</span>
+            <span class="m-drug-note">Sensibilidade local variável.</span>
+          </span>
+          <span class="m-chev">⌄</span>
+        </button>
+        <button class="m-drug" type="button" aria-expanded="false">
+          <span class="m-drug-main">
+            <span class="m-drug-name">Amox. + ác. clavulânico</span>
+            <span class="lv act"><span class="lv-sym">●</span>Ativo</span>
+          </span>
+          <span class="m-chev">⌄</span>
+        </button>
+        <button class="m-drug" type="button" aria-expanded="false">
+          <span class="m-drug-main">
+            <span class="m-drug-name">Doxiciclina</span>
+            <span class="lv rec"><span class="lv-sym">✓</span>Recomendado</span>
+          </span>
+          <span class="m-chev">⌄</span>
+        </button>
+      </article>
+
+      <article class="m-card">
+        <div class="m-card-head">
+          <h3>MRSA</h3>
+          <span class="m-card-count">3 fármacos</span>
+        </div>
+        <button class="m-drug" type="button" aria-expanded="false">
+          <span class="m-drug-main">
+            <span class="m-drug-name">Amoxicilina</span>
+            <span class="lv no"><span class="lv-sym">✕</span><span class="lv-txt">Ineficaz</span></span>
+          </span>
+          <span class="m-chev">⌄</span>
+        </button>
+        <button class="m-drug" type="button" aria-expanded="false">
+          <span class="m-drug-main">
+            <span class="m-drug-name">Amox. + ác. clavulânico</span>
+            <span class="lv no"><span class="lv-sym">✕</span><span class="lv-txt">Ineficaz</span></span>
+          </span>
+          <span class="m-chev">⌄</span>
+        </button>
+        <button class="m-drug" type="button" aria-expanded="false">
+          <span class="m-drug-main">
+            <span class="m-drug-name">Doxiciclina</span>
+            <span class="lv var"><span class="lv-sym">±</span>Variável</span>
+            <span class="m-drug-note">Só se sensível na cultura.</span>
+          </span>
+          <span class="m-chev">⌄</span>
+        </button>
+      </article>
+
+      <p class="m-note">Sem scroll lateral. Os cartões empilham por alvo.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
