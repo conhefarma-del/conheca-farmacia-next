@@ -1,10 +1,9 @@
 'use client'
 
-import { useContext, useMemo } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import { FlaskConical } from 'lucide-react'
 import { LangContext } from '@/lib/contexts'
 import LevelBadge, { LEVEL_ORDER } from './LevelBadge'
-import SourceBlock from './SourceBlock'
 
 // Vista C — explorador «O que quero tratar?».
 export default function TargetExplorer({
@@ -20,6 +19,16 @@ export default function TargetExplorer({
   onCompareTray,
 }) {
   const { t } = useContext(LangContext)
+  const [isNarrow, setIsNarrow] = useState(false)
+
+  // No mobile os resultados abrem logo abaixo do alvo escolhido.
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 860px)')
+    const update = () => setIsNarrow(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
 
   const targetsByGroup = useMemo(() => {
     const hasCells = new Set(cells.map((c) => c.targetId))
@@ -50,6 +59,61 @@ export default function TargetExplorer({
     return <div className="cmp-empty-state">{t('comparador_page.explorer_empty')}</div>
   }
 
+  const resultsPanel = (
+    <div className={isNarrow ? 'cmp-inline-results' : 'cmp-results-panel'} aria-live="polite">
+      {activeTarget && (
+        <div className="cmp-explorer-head">
+          <h2>{activeTarget.name}</h2>
+          <p>
+            {activeGroup?.name}
+            {activeTarget.note ? ` · ${activeTarget.note}` : ''}
+          </p>
+        </div>
+      )}
+
+      {ranked.length === 0 ? (
+        <div className="cmp-empty-state">
+          <FlaskConical size={24} aria-hidden="true" />
+          {t('comparador_page.no_cells_for_selection')}
+        </div>
+      ) : (
+        <div className="cmp-result-list">
+          {ranked.map(({ cell, drug }, i) => {
+            const inTray = tray.includes(drug.id)
+            return (
+              <div key={`${cell.id}`} className="cmp-result-row">
+                <div className="cmp-rank" aria-hidden="true">{i + 1}</div>
+                <div className="cmp-result-body">
+                  <h4>
+                    {drug.name}
+                    {drug.className && <span className="cmp-result-class"> · {drug.className}</span>}
+                  </h4>
+                  <div className="cmp-result-badge">
+                    <LevelBadge level={cell.level} />
+                    {cell.offLabel && (
+                      <span className="cmp-tag-offlabel">{t('comparador_page.off_label')}</span>
+                    )}
+                  </div>
+                  {cell.note && <p className="cmp-result-note">{cell.note}</p>}
+                </div>
+                <div className="cmp-result-actions">
+                  <button
+                    type="button"
+                    className={`cmp-btn cmp-btn-sm ${inTray ? 'cmp-btn-primary' : 'cmp-btn-ghost'}`}
+                    aria-pressed={inTray}
+                    onClick={() => onToggleTray(drug.id)}
+                  >
+                    {inTray ? t('comparador_page.explorer_added') : t('comparador_page.explorer_add')}
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+
   return (
     <>
       <div className="cmp-explorer-grid">
@@ -64,75 +128,31 @@ export default function TargetExplorer({
                     drugById.has(c.drugId) &&
                     (c.level === 'recommended' || c.level === 'active')
                 ).length
+                const isActive = activeTargetId === tg.id
                 return (
-                  <button
-                    key={tg.id}
-                    type="button"
-                    aria-current={activeTargetId === tg.id ? 'true' : undefined}
-                    onClick={() => onSelectTarget(tg.id)}
-                  >
-                    <span>{tg.name}</span>
-                    <span className="cmp-count">{t('comparador_page.explorer_drugs_count', { n: count })}</span>
-                  </button>
+                  <div key={tg.id}>
+                    <button
+                      type="button"
+                      aria-current={isActive ? 'true' : undefined}
+                      aria-expanded={isNarrow ? isActive : undefined}
+                      onClick={() => onSelectTarget(tg.id)}
+                    >
+                      <span>{tg.name}</span>
+                      <span className="cmp-count">{t('comparador_page.explorer_drugs_count', { n: count })}</span>
+                    </button>
+                    {isNarrow && isActive && resultsPanel}
+                  </div>
                 )
               })}
             </div>
           ))}
         </aside>
 
-        <section aria-live="polite">
-          {activeTarget && (
-            <div className="cmp-explorer-head">
-              <h2>{activeTarget.name}</h2>
-              <p>
-                {activeGroup?.name}
-                {activeTarget.note ? ` · ${activeTarget.note}` : ''}
-              </p>
-            </div>
-          )}
-
-          {ranked.length === 0 ? (
-            <div className="cmp-empty-state">
-              <FlaskConical size={24} aria-hidden="true" />
-              {t('comparador_page.no_cells_for_selection')}
-            </div>
-          ) : (
-            <div className="cmp-result-list">
-              {ranked.map(({ cell, drug }, i) => {
-                const inTray = tray.includes(drug.id)
-                return (
-                  <div key={`${cell.id}`} className="cmp-result-row">
-                    <div className="cmp-rank" aria-hidden="true">{i + 1}</div>
-                    <div className="cmp-result-body">
-                      <h4>
-                        {drug.name}
-                        {drug.className && <span className="cmp-result-class"> · {drug.className}</span>}
-                      </h4>
-                      <div className="cmp-result-badge">
-                        <LevelBadge level={cell.level} />
-                        {cell.offLabel && (
-                          <span className="cmp-tag-offlabel">{t('comparador_page.off_label')}</span>
-                        )}
-                      </div>
-                      {cell.note && <p className="cmp-result-note">{cell.note}</p>}
-                      <SourceBlock source={cell.source} locator={cell.sourceLocator} />
-                    </div>
-                    <div className="cmp-result-actions">
-                      <button
-                        type="button"
-                        className={`cmp-btn cmp-btn-sm ${inTray ? 'cmp-btn-primary' : 'cmp-btn-ghost'}`}
-                        aria-pressed={inTray}
-                        onClick={() => onToggleTray(drug.id)}
-                      >
-                        {inTray ? t('comparador_page.explorer_added') : t('comparador_page.explorer_add')}
-                      </button>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </section>
+        {!isNarrow && (
+          <section className="cmp-results-panel">
+            {resultsPanel}
+          </section>
+        )}
       </div>
 
       {tray.length > 0 && (

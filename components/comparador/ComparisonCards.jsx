@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useMemo, useState } from 'react'
+import { Fragment, useContext, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown, ChevronUp, Flag } from 'lucide-react'
 import { LangContext } from '@/lib/contexts'
@@ -19,6 +19,7 @@ export default function ComparisonCards({
   groups,
   targets,
   cellMap,
+  details = {},
   differencesOnly,
   onOpenCell,
   openCell,
@@ -100,6 +101,8 @@ export default function ComparisonCards({
           </div>
         ))}
 
+        <DrugInfoRows selectedDrugs={selectedDrugs} details={details} />
+
         {visibleGroups.map(({ group, targets: gTargets }) => (
           <GroupRows
             key={group.id}
@@ -124,6 +127,7 @@ export default function ComparisonCards({
       selectedDrugs={selectedDrugs}
       visibleGroups={visibleGroups}
       cellMap={cellMap}
+      details={details}
       openCell={openCell}
       onOpenCell={toggleDetail}
       reportText={reportText}
@@ -141,6 +145,7 @@ function MobileCards({
   selectedDrugs,
   visibleGroups,
   cellMap,
+  details = {},
   openCell,
   onOpenCell,
   reportText,
@@ -152,6 +157,7 @@ function MobileCards({
 
   return (
     <div className="cmp-mobile-cards">
+      <MobileInfoCards selectedDrugs={selectedDrugs} details={details} />
       {visibleGroups.map(({ group, targets: gTargets }) => (
         <div key={group.id}>
           <div className="cmp-m-group-title">{group.name}</div>
@@ -209,6 +215,332 @@ function MobileCards({
               </article>
             )
           })}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// ============================================================
+//  Perfil, indicações, doenças/fases, segurança e interações
+//  (lidos das tabelas existentes; não fazem parte do seed curado).
+// ============================================================
+const SEVERITY_ORDER = { critical: 0, moderate: 1, minor: 2, none: 3 }
+
+function hasValue(v) {
+  return typeof v === 'string' ? v.trim().length > 0 : Boolean(v)
+}
+
+function buildInfoSections(selectedDrugs, details) {
+  const list = selectedDrugs.map((d) => ({ drug: d, detail: details?.[d.id] || null }))
+  const any = (fn) => list.some((x) => fn(x.detail))
+  const sections = []
+
+  if (any((d) => hasValue(d?.profile?.overview) || hasValue(d?.pharmacology?.mechanism))) {
+    sections.push({
+      id: 'profile',
+      titleKey: 'info_profile',
+      rows: [{ key: 'overview', labelKey: 'info_profile_overview', kind: 'profile' }],
+    })
+  }
+  if (any((d) => hasValue(d?.profile?.indications))) {
+    sections.push({
+      id: 'indications',
+      titleKey: 'info_indications_title',
+      rows: [{ key: 'indications', labelKey: 'info_indications', kind: 'indications' }],
+    })
+  }
+
+  const diseaseRows = []
+  if (any((d) => (d?.diseases?.length || 0) > 0)) {
+    diseaseRows.push({ key: 'diseases', labelKey: 'info_diseases', kind: 'diseases' })
+  }
+  if (any((d) => Boolean(d?.pregnancy))) {
+    diseaseRows.push({ key: 'pregnancy', labelKey: 'info_pregnancy', kind: 'pregnancy' })
+  }
+  if (diseaseRows.length > 0) {
+    sections.push({ id: 'diseases', titleKey: 'info_diseases_title', rows: diseaseRows })
+  }
+
+  const safetyRows = []
+  if (any((d) => hasValue(d?.profile?.sideEffects))) {
+    safetyRows.push({ key: 'sideEffects', labelKey: 'info_side_effects', kind: 'sideEffects' })
+  }
+  if (any((d) => hasValue(d?.profile?.precautions))) {
+    safetyRows.push({ key: 'precautions', labelKey: 'info_precautions', kind: 'precautions' })
+  }
+  if (safetyRows.length > 0) {
+    sections.push({ id: 'safety', titleKey: 'info_safety_title', rows: safetyRows })
+  }
+
+  const interactionRows = []
+  if (any((d) => (d?.interactions?.length || 0) > 0)) {
+    interactionRows.push({ key: 'drug', labelKey: 'info_interactions_drug', kind: 'interactions' })
+  }
+  if (any((d) => (d?.food?.length || 0) > 0)) {
+    interactionRows.push({ key: 'food', labelKey: 'info_interactions_food', kind: 'food' })
+  }
+  if (interactionRows.length > 0) {
+    sections.push({ id: 'interactions', titleKey: 'info_interactions_title', rows: interactionRows })
+  }
+  return sections
+}
+
+function InfoList({ text }) {
+  const items = String(text || '')
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  if (items.length === 0) return <span className="cmp-cell-empty">—</span>
+  if (items.length === 1) return <p>{items[0]}</p>
+  return (
+    <ul className="cmp-info-list">
+      {items.map((item, i) => (
+        <li key={i}>{item}</li>
+      ))}
+    </ul>
+  )
+}
+
+function InfoCell({ kind, detail, selectedIds }) {
+  const { t } = useContext(LangContext)
+  if (!detail) return <span className="cmp-cell-empty">—</span>
+
+  if (kind === 'profile') {
+    const overview = detail.profile?.overview
+    const mechanism = detail.pharmacology?.mechanism
+    if (!hasValue(overview) && !hasValue(mechanism)) {
+      return <span className="cmp-cell-empty">—</span>
+    }
+    return (
+      <>
+        {hasValue(overview) && <p className="cmp-info-para">{overview}</p>}
+        {hasValue(mechanism) && (
+          <p className="cmp-info-para">
+            <span className="cmp-info-sub">{t('comparador_page.info_mechanism')}</span>
+            {mechanism}
+          </p>
+        )}
+        {hasValue(detail.profile?.source) && (
+          <small className="cmp-info-source">
+            {t('comparador_page.info_source')}: {detail.profile.source}
+          </small>
+        )}
+      </>
+    )
+  }
+
+  if (kind === 'indications') {
+    if (!hasValue(detail.profile?.indications)) return <span className="cmp-cell-empty">—</span>
+    return <InfoList text={detail.profile.indications} />
+  }
+
+  if (kind === 'sideEffects') {
+    if (!hasValue(detail.profile?.sideEffects)) return <span className="cmp-cell-empty">—</span>
+    return <InfoList text={detail.profile.sideEffects} />
+  }
+
+  if (kind === 'precautions') {
+    if (!hasValue(detail.profile?.precautions)) return <span className="cmp-cell-empty">—</span>
+    return <InfoList text={detail.profile.precautions} />
+  }
+
+  if (kind === 'diseases') {
+    const items = detail.diseases || []
+    if (items.length === 0) return <span className="cmp-cell-empty">—</span>
+    return (
+      <div className="cmp-info-stack">
+        {items.map((item) => (
+          <div key={item.id} className="cmp-info-item">
+            <div className="cmp-info-item-head">
+              <strong>{item.condition}</strong>
+              <span className="cmp-info-tag">
+                {item.interactionType === 'contraindication'
+                  ? t('comparador_page.info_contraindication')
+                  : t('comparador_page.info_precaution')}
+              </span>
+            </div>
+            {hasValue(item.reason) && <p>{item.reason}</p>}
+            {hasValue(item.advice) && <p className="cmp-info-advice">{item.advice}</p>}
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  if (kind === 'pregnancy') {
+    const p = detail.pregnancy
+    if (!p) return <span className="cmp-cell-empty">—</span>
+    const categoryKey = p.pregnancyCategory || 'no_data'
+    return (
+      <div className="cmp-info-stack">
+        <div className="cmp-info-item">
+          <div className="cmp-info-item-head">
+            <span className="cmp-info-tag">
+              {t(`comparador_page.info_pregnancy_category_${categoryKey}`)}
+            </span>
+          </div>
+          {hasValue(p.risk) && (
+            <p>
+              <span className="cmp-info-sub">{t('comparador_page.info_pregnancy_risk')}</span>
+              {p.risk}
+            </p>
+          )}
+          {hasValue(p.trimester) && (
+            <p>
+              <span className="cmp-info-sub">{t('comparador_page.info_pregnancy_trimester')}</span>
+              {p.trimester}
+            </p>
+          )}
+          {hasValue(p.lactation) && (
+            <p>
+              <span className="cmp-info-sub">{t('comparador_page.info_pregnancy_lactation')}</span>
+              {p.lactation}
+            </p>
+          )}
+          {hasValue(p.contraception) && (
+            <p>
+              <span className="cmp-info-sub">{t('comparador_page.info_pregnancy_contraception')}</span>
+              {p.contraception}
+            </p>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  if (kind === 'interactions') {
+    const selectedSet = new Set(selectedIds || [])
+    const all = [...(detail.interactions || [])].sort(
+      (a, b) => (SEVERITY_ORDER[a.severity] ?? 9) - (SEVERITY_ORDER[b.severity] ?? 9)
+    )
+    if (all.length === 0) return <span className="cmp-cell-empty">—</span>
+    const selectedPairs = all.filter((i) => selectedSet.has(i.partnerId))
+    const others = all.filter((i) => !selectedSet.has(i.partnerId))
+    const shownOthers = others.slice(0, 4)
+    const remaining = others.length - shownOthers.length
+    return (
+      <div className="cmp-info-stack">
+        {selectedPairs.map((item) => (
+          <div key={item.id} className="cmp-info-item">
+            <div className="cmp-info-item-head">
+              <strong>{item.partnerName || '—'}</strong>
+              <span className={`cmp-info-sev cmp-info-sev-${item.severity}`}>
+                {t(`interacoes_page.severidade_${item.severity}`)}
+              </span>
+            </div>
+            {hasValue(item.summary) && <p>{item.summary}</p>}
+            {hasValue(item.management) && (
+              <p className="cmp-info-advice">
+                <span className="cmp-info-sub">{t('interacoes_page.recomendacao')}</span>
+                {item.management}
+              </p>
+            )}
+          </div>
+        ))}
+        {shownOthers.length > 0 && selectedPairs.length > 0 && (
+          <span className="cmp-info-sub">{t('comparador_page.info_other_interactions')}</span>
+        )}
+        {shownOthers.map((item) => (
+          <div key={item.id} className="cmp-info-item">
+            <div className="cmp-info-item-head">
+              <strong>{item.partnerName || '—'}</strong>
+              <span className={`cmp-info-sev cmp-info-sev-${item.severity}`}>
+                {t(`interacoes_page.severidade_${item.severity}`)}
+              </span>
+            </div>
+            {hasValue(item.summary) && <p>{item.summary}</p>}
+          </div>
+        ))}
+        {remaining > 0 && (
+          <small className="cmp-info-more">
+            {t('comparador_page.info_more_interactions', { n: remaining })}
+          </small>
+        )}
+      </div>
+    )
+  }
+
+  if (kind === 'food') {
+    const items = detail.food || []
+    if (items.length === 0) return <span className="cmp-cell-empty">—</span>
+    return (
+      <div className="cmp-info-stack">
+        {items.map((item) => (
+          <div key={item.id} className="cmp-info-item">
+            <div className="cmp-info-item-head">
+              <strong>{item.entity}</strong>
+              <span className={`cmp-info-sev cmp-info-sev-${item.severity}`}>
+                {t(`interacoes_page.severidade_${item.severity}`)}
+              </span>
+            </div>
+            {hasValue(item.advice) && <p>{item.advice}</p>}
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  return <span className="cmp-cell-empty">—</span>
+}
+
+function DrugInfoRows({ selectedDrugs, details }) {
+  const { t } = useContext(LangContext)
+  const sections = buildInfoSections(selectedDrugs, details)
+  const selectedIds = selectedDrugs.map((d) => d.id)
+  if (sections.length === 0) return null
+  return (
+    <>
+      {sections.map((section) => (
+        <Fragment key={section.id}>
+          <div className="cmp-section-row" style={{ gridColumn: '1 / -1' }}>
+            {t(`comparador_page.${section.titleKey}`)}
+          </div>
+          {section.rows.map((row) => (
+            <Fragment key={row.key}>
+              <div className="cmp-row-label cmp-sub-label">
+                <span>{t(`comparador_page.${row.labelKey}`)}</span>
+              </div>
+              {selectedDrugs.map((d) => (
+                <div key={`${section.id}-${row.key}-${d.id}`} className="cmp-cell cmp-info-cell">
+                  <InfoCell kind={row.kind} detail={details?.[d.id]} selectedIds={selectedIds} />
+                </div>
+              ))}
+            </Fragment>
+          ))}
+        </Fragment>
+      ))}
+    </>
+  )
+}
+
+function MobileInfoCards({ selectedDrugs, details }) {
+  const { t } = useContext(LangContext)
+  const sections = buildInfoSections(selectedDrugs, details)
+  const selectedIds = selectedDrugs.map((d) => d.id)
+  if (sections.length === 0) return null
+  return (
+    <div className="cmp-mobile-info">
+      {sections.map((section) => (
+        <div key={section.id}>
+          <div className="cmp-m-group-title">{t(`comparador_page.${section.titleKey}`)}</div>
+          <article className="cmp-m-card cmp-m-info-card">
+            {section.rows.map((row) => (
+              <div key={row.key} className="cmp-m-info-row">
+                <div className="cmp-m-info-row-label">
+                  {t(`comparador_page.${row.labelKey}`)}
+                </div>
+                {selectedDrugs.map((d) => (
+                  <div key={d.id} className="cmp-m-info-drug">
+                    <div className="cmp-m-drug-name">{d.name}</div>
+                    <div className="cmp-m-info-body">
+                      <InfoCell kind={row.kind} detail={details?.[d.id]} selectedIds={selectedIds} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </article>
         </div>
       ))}
     </div>

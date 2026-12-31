@@ -25,7 +25,7 @@ function readInitialState(drugs) {
   return { mode, selectedIds: ids }
 }
 
-export default function ComparadorPageClient({ lang, drugs, catalog, cells }) {
+export default function ComparadorPageClient({ lang, drugs, catalog, cells, details = {} }) {
   const { t } = useContext(LangContext)
 
   const groups = catalog?.groups || []
@@ -281,6 +281,7 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells }) {
                 groups={groups}
                 targets={targets}
                 cellMap={cellMap}
+                details={details}
                 differencesOnly={differencesOnly}
                 openCell={openCell}
                 onOpenCell={setOpenCell}

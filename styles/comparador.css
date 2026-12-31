@@ -812,6 +812,31 @@ html.dark .cmp-page {
   color: var(--cmp-primary);
 }
 
+/* ---- Mobile: resultados do explorador logo abaixo do alvo escolhido ---- */
+.cmp-page .cmp-inline-results {
+  padding: 10px 10px 12px;
+  background: var(--cmp-bg-alt);
+  border-bottom: 1px solid var(--cmp-divider);
+}
+
+.cmp-page .cmp-inline-results .cmp-explorer-head {
+  margin: 2px 2px 10px;
+}
+
+.cmp-page .cmp-inline-results .cmp-explorer-head h2 {
+  font-size: 1.2rem;
+}
+
+.cmp-page .cmp-inline-results .cmp-result-row {
+  padding: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cmp-page .cmp-inline-results .cmp-result-actions {
+  margin-left: auto;
+}
+
 /* ---- Mobile: cartões por alvo, sem scroll lateral ---- */
 .cmp-page .cmp-mobile-cards {
   display: none;
@@ -943,6 +968,162 @@ html.dark .cmp-page {
     border-top: 1px dashed var(--cmp-divider);
     font-size: 12px;
   }
+}
+
+/* ---- Perfil, indicações, segurança e interações (tabelas existentes) ---- */
+.cmp-page .cmp-info-cell {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--cmp-deep);
+}
+
+.cmp-page .cmp-info-para {
+  margin: 0 0 6px;
+}
+
+.cmp-page .cmp-info-para:last-child,
+.cmp-page .cmp-info-item p:last-child {
+  margin-bottom: 0;
+}
+
+.cmp-page .cmp-info-list {
+  margin: 0 0 6px;
+  padding-left: 16px;
+}
+
+.cmp-page .cmp-info-list:last-child {
+  margin-bottom: 0;
+}
+
+.cmp-page .cmp-info-list li {
+  margin-bottom: 4px;
+}
+
+.cmp-page .cmp-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cmp-page .cmp-info-item {
+  border-top: 1px dashed var(--cmp-divider);
+  padding-top: 7px;
+}
+
+.cmp-page .cmp-info-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.cmp-page .cmp-info-item p {
+  margin: 3px 0 0;
+}
+
+.cmp-page .cmp-info-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cmp-page .cmp-info-advice {
+  color: var(--cmp-muted);
+}
+
+.cmp-page .cmp-info-sub {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cmp-muted);
+  margin: 2px 0 2px;
+}
+
+.cmp-page .cmp-info-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--cmp-bg-alt);
+  border: 1px solid var(--cmp-divider);
+  color: var(--cmp-muted);
+}
+
+.cmp-page .cmp-info-sev {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--cmp-divider);
+  color: var(--cmp-muted);
+}
+
+.cmp-page .cmp-info-sev-critical {
+  background: var(--cmp-no-bg);
+  color: var(--cmp-no-fg);
+  border-color: transparent;
+}
+
+.cmp-page .cmp-info-sev-moderate {
+  background: var(--cmp-var-bg);
+  color: var(--cmp-var-fg);
+  border-color: transparent;
+}
+
+.cmp-page .cmp-info-sev-minor {
+  background: var(--cmp-act-bg);
+  color: var(--cmp-act-fg);
+  border-color: transparent;
+}
+
+.cmp-page .cmp-info-source,
+.cmp-page .cmp-info-more {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--cmp-muted);
+}
+
+.cmp-page .cmp-info-more {
+  font-style: italic;
+}
+
+.cmp-page .cmp-m-info-row {
+  border-bottom: 1px solid var(--cmp-divider);
+}
+
+.cmp-page .cmp-m-info-row:last-child {
+  border-bottom: 0;
+}
+
+.cmp-page .cmp-m-info-row-label {
+  background: var(--cmp-bg-alt);
+  padding: 7px 12px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cmp-muted);
+}
+
+.cmp-page .cmp-m-info-drug {
+  padding: 10px 12px;
+  border-top: 1px solid var(--cmp-divider);
+}
+
+.cmp-page .cmp-m-info-body {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.cmp-page .cmp-m-info-body .cmp-info-para {
+  margin: 0 0 5px;
 }
 
 /* ---- Fontes, aviso, vazio ---- */

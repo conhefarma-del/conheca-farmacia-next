@@ -61,18 +61,20 @@ export default function MobileDrawer({ lang, t, open, onClose }) {
     { href: getSectionHref(lang, 'sobre'), label: t('nav.sobre'), path: 'sobre' },
   ]
 
-  // Sub-menu "Ferramentas": Praticar + Guias de Estudo + Protocolos + Interações + Medicamentos
+  // Sub-menu "Ferramentas" no mobile. Interações fica fora, em destaque,
+  // no primeiro nível; aqui a ordem é Medicamentos, Classes, Alvos, Praticar e Guias.
   const toolsLinks = [
-    { href: getSectionHref(lang, 'praticar'), label: t('nav.praticar'), path: 'praticar' },
-    { href: getSectionHref(lang, 'guias'), label: t('nav.guias'), path: 'guias' },
+    { href: getSectionHref(lang, 'medicamentos'), label: t('nav.medicamentos'), path: 'medicamentos' },
+    { href: getSectionHref(lang, 'classes'), label: t('nav.classes'), path: 'classes' },
+    { href: getSectionHref(lang, 'alvos'), label: t('nav.alvos'), path: 'alvos' },
     ...(featureEnabled('protocolos')
       ? [{ href: getSectionHref(lang, 'protocolos'), label: t('nav.protocolos'), path: 'protocolos' }]
       : []),
-    { href: getSectionHref(lang, 'medicamentos'), label: t('nav.medicamentos'), path: 'medicamentos' },
-    { href: getSectionHref(lang, 'alvos'), label: t('nav.alvos'), path: 'alvos' },
     ...(featureEnabled('competicao')
       ? [{ href: `/${lang}/competicao`, label: t('competition.nav') || 'Competição', path: 'competicao' }]
       : []),
+    { href: getSectionHref(lang, 'praticar'), label: t('nav.praticar'), path: 'praticar' },
+    { href: getSectionHref(lang, 'guias'), label: t('nav.guias'), path: 'guias' },
   ]
 
   const toolsActive = toolsLinks.some((l) => isActive(l.path))
