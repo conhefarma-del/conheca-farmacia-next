@@ -2,7 +2,7 @@
 
 import { useContext, useMemo } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { LangContext } from "@/lib/contexts";
 import { getFlockhartEvidence } from "@/lib/targets/flockhart-evidence";
 import SaveWithNotes from "@/components/ui/SaveWithNotes";
@@ -108,6 +108,7 @@ function PillList({ text, drugs = [], lang, targetSlug, role }) {
             >
               {dot}
               {it.raw}
+              <ArrowUpRight size={13} strokeWidth={2} className="alvo-pill-arrow" aria-hidden="true" />
             </Link>
           ) : (
             <span key={i} className={`alvo-pill${evClass}`} title={
@@ -182,31 +183,27 @@ export default function AlvoDetailClient({ lang, target, drugs = [] }) {
         </Link>
 
         <header className="alvo-detail-hero">
-          <div className="alvo-hero-row">
-            <div className="alvo-hero-main">
-              <span className={`alvo-badge alvo-badge-${target.targetType}`}>
-                {typeLabel}
-              </span>
-              <h1 className="alvo-detail-title">{target.name}</h1>
-              {target.fullName && (
-                <p className="alvo-detail-fullname">{target.fullName}</p>
-              )}
-              {target.aliases && target.aliases.length > 0 && (
-                <p className="alvo-detail-aliases">
-                  {t("alvos_page.tambem_conhecido")}: {target.aliases.join(", ")}
-                </p>
-              )}
-            </div>
-            <div className="alvo-hero-save">
-              <SaveWithNotes
-                itemType="molecular_target"
-                itemId={target.id}
-                itemSlug={target.slug || ""}
-                itemName={target.name}
-                itemSubtitle={target.fullName || ""}
-                lang={lang}
-              />
-            </div>
+          <span className={`alvo-badge alvo-badge-${target.targetType}`}>
+            {typeLabel}
+          </span>
+          <h1 className="alvo-detail-title">{target.name}</h1>
+          {target.fullName && (
+            <p className="alvo-detail-fullname">{target.fullName}</p>
+          )}
+          {target.aliases && target.aliases.length > 0 && (
+            <p className="alvo-detail-aliases">
+              {t("alvos_page.tambem_conhecido")}: {target.aliases.join(", ")}
+            </p>
+          )}
+          <div className="save-title-row">
+            <SaveWithNotes
+              itemType="molecular_target"
+              itemId={target.id}
+              itemSlug={target.slug || ""}
+              itemName={target.name}
+              itemSubtitle={target.fullName || ""}
+              lang={lang}
+            />
           </div>
         </header>
 

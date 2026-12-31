@@ -14211,6 +14211,7 @@ html.dark .flash-grade-btn {
   margin: 0 auto;
   padding: 40px 24px 80px;
   overflow-x: hidden;
+  font-family: var(--font-sans, "Inter", sans-serif);
 }
 
 .alvo-detail-back {
@@ -14233,25 +14234,8 @@ html.dark .flash-grade-btn {
   margin-bottom: 24px;
 }
 
-.alvo-hero-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.alvo-hero-main {
-  min-width: 0;
-}
-
-.alvo-hero-save {
-  flex: 0 0 auto;
-  padding-top: 4px;
-}
-
 .alvo-detail-title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans, "Inter", sans-serif);
   font-size: clamp(30px, 4vw, 44px);
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -14260,6 +14244,10 @@ html.dark .flash-grade-btn {
   margin-bottom: 2px;
   overflow-wrap: break-word;
   word-break: break-word;
+}
+
+.alvo-detail-hero .save-title-row {
+  margin: 18px 0 0;
 }
 
 .alvo-detail-fullname {
@@ -14427,19 +14415,19 @@ a.alvo-pill {
   transition: border-color 0.15s, background 0.15s, transform 0.15s;
 }
 
-a.alvo-pill::after {
-  content: "→";
-  font-size: 11px;
-  opacity: 0.45;
-}
-
 a.alvo-pill:hover {
   border-color: var(--color-brand-accent);
   background: color-mix(in srgb, var(--color-brand-accent) 7%, var(--color-brand-bg-alt));
   transform: translateY(-1px);
 }
 
-a.alvo-pill:hover::after {
+.alvo-pill-arrow {
+  flex-shrink: 0;
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+
+a.alvo-pill:hover .alvo-pill-arrow {
   opacity: 1;
 }
 
