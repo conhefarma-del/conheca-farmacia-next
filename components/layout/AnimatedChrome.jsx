@@ -27,6 +27,38 @@ export default function AnimatedChrome({
 
   return (
     <MotionConfig reducedMotion="user">
+      {/* Filtro SVG do vidro grande (header mobile em pílula e drawer). Fica
+          aqui, fora da nav desktop, para existir em qualquer viewport. */}
+      <svg className="lg-glass-defs" aria-hidden="true" focusable="false">
+        <defs>
+          <filter
+            id="lg-surface-filter"
+            x="-20%"
+            y="-20%"
+            width="140%"
+            height="140%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.012 0.02"
+              numOctaves="1"
+              seed="3"
+              result="turbulence"
+            />
+            <feGaussianBlur in="turbulence" stdDeviation="1.6" result="blurredNoise" />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="blurredNoise"
+              scale="22"
+              xChannelSelector="R"
+              yChannelSelector="B"
+              result="displaced"
+            />
+            <feGaussianBlur in="displaced" stdDeviation="1.2" />
+          </filter>
+        </defs>
+      </svg>
       {/* A utility bar mantém-se como elemento separado, sempre visível acima do
           header. No scroll desliza para cima (-60px) enquanto o header sobe 60px
           em simultâneo, animados pela mesma mola (framer-motion) — movimento único,

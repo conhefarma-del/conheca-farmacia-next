@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Header e drawer mobile — liquid glass</title>
+<style>
+  /* ============================================================
+     Base do mockup (fora do telemóvel)
+     ============================================================ */
+  :root {
+    --brand-primary: #00493a;
+    --brand-accent: #0a844f;
+    --brand-deep: #002a32;
+    --brand-bg: #ffffff;
+    --brand-bg-alt: #f9f9f9;
+    --brand-card: #ffffff;
+    --brand-divider: #dddddd;
+    --muted: color-mix(in srgb, var(--brand-deep) 62%, transparent);
+    --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  html.dark {
+    --brand-bg: #0a0f0d;
+    --brand-bg-alt: #111816;
+    --brand-card: #151c19;
+    --brand-divider: #1f2927;
+    --brand-deep: #e5e7eb;
+    --brand-primary: #005c4a;
+    --brand-accent: #0d995f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: #f4f2ee;
+    color: var(--brand-deep);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  html.dark body { background: #070b09; }
+
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 34px 24px 72px; }
+  .kicker {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--brand-accent);
+  }
+  h1 {
+    font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+    line-height: 1.08; margin: 8px 0 10px; letter-spacing: -0.025em;
+  }
+  .lead { color: var(--muted); max-width: 72ch; margin: 0 0 12px; font-size: 14.5px; }
+  .lead strong { color: var(--brand-deep); }
+  .global-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 30px; }
+  .ghost-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 36px; padding: 0 13px; border-radius: 8px;
+    border: 1px solid var(--brand-divider); background: var(--brand-card);
+    color: var(--brand-deep); font-family: inherit; font-size: 13px;
+    font-weight: 600; cursor: pointer;
+  }
+  .ghost-btn:hover { border-color: var(--brand-accent); color: var(--brand-accent); }
+
+  .devices {
+    display: grid; gap: 30px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    align-items: start;
+  }
+  .device { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .device-head { width: 100%; max-width: 380px; }
+  .device-head .tag {
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--brand-accent);
+  }
+  .device-head h2 { margin: 3px 0 3px; font-size: 17px; letter-spacing: -0.015em; }
+  .device-head p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+  .phone {
+    width: 360px; padding: 10px;
+    border-radius: 42px;
+    background: #1a1d1c;
+    box-shadow: 0 24px 60px rgba(0, 26, 30, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  .screen {
+    position: relative; width: 100%; height: 700px;
+    border-radius: 33px; overflow: hidden;
+    background: var(--bg);
+    color: var(--fg);
+    isolation: isolate;
+  }
+  .device-actions { display: flex; gap: 8px; }
+  .device-actions .ghost-btn { min-height: 32px; font-size: 12px; padding: 0 11px; }
+
+  /* ============================================================
+     Variáveis por dispositivo (claro / escuro)
+     ============================================================ */
+  .device {
+    --bg: #ffffff;
+    --bg-alt: #f9f9f9;
+    --card: #ffffff;
+    --divider: #dddddd;
+    --fg: #002a32;
+    --primary: #00493a;
+    --accent: #0a844f;
+    --muted: color-mix(in srgb, #002a32 62%, transparent);
+    --utility-bg: #002a32;
+    --utility-fg: rgba(255, 255, 255, 0.82);
+
+    /* vidro claro */
+    --glass-bg: linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.26) 52%, rgba(255,255,255,.44));
+    --glass-border: rgba(255, 255, 255, 0.64);
+    --glass-shadow:
+      0 1px 2px rgba(0, 42, 50, 0.1),
+      0 8px 24px rgba(0, 42, 50, 0.12),
+      inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.95),
+      inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.7),
+      inset 0 0 8px rgba(255, 255, 255, 0.5);
+    --glass-spec: linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,255,255,0) 48%);
+    --glass-drop: rgba(0, 42, 50, 0.16);
+
+    /* cápsula de seleção: vidro neutro (sem cor sólida) */
+    --cap-bg: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.06) 58%, rgba(255,255,255,.18));
+    --cap-border: rgba(255,255,255,.72);
+    --cap-rim:
+      inset 0 1px 0 rgba(255,255,255,.9),
+      inset 0 -1px 0 rgba(255,255,255,.4),
+      inset 1px 0 0 rgba(255,255,255,.6),
+      inset -1px 0 0 rgba(255,255,255,.5),
+      inset 0 -8px 12px -10px rgba(0,42,50,.16);
+    --cap-shadow: 0 1px 2px rgba(0,42,50,.1), 0 8px 20px rgba(0,42,50,.12);
+  }
+  .device.is-dark {
+    --bg: #0a0f0d;
+    --bg-alt: #111816;
+    --card: #151c19;
+    --divider: #1f2927;
+    --fg: #e5e7eb;
+    --primary: #005c4a;
+    --accent: #0d995f;
+    --muted: color-mix(in srgb, #e5e7eb 62%, transparent);
+    --utility-bg: #04201f;
+    --utility-fg: rgba(255, 255, 255, 0.78);
+
+    --glass-bg: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 52%, rgba(255,255,255,.1));
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --glass-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.35),
+      0 8px 24px rgba(0, 0, 0, 0.35),
+      inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.42),
+      inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.2),
+      inset 0 0 8px rgba(255, 255, 255, 0.1);
+    --glass-spec: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 50%);
+    --glass-drop: rgba(0, 0, 0, 0.5);
+    --cap-bg: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.02) 58%, rgba(255,255,255,.07));
+    --cap-border: rgba(255,255,255,.3);
+    --cap-rim:
+      inset 0 1px 0 rgba(255,255,255,.5),
+      inset 0 -1px 0 rgba(255,255,255,.18),
+      inset 1px 0 0 rgba(255,255,255,.24),
+      inset -1px 0 0 rgba(255,255,255,.18),
+      inset 0 -8px 12px -10px rgba(0,0,0,.5);
+    --cap-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.42);
+  }
+
+  /* ============================================================
+     Site dentro do ecrã (conteúdo real da homepage para se ver
+     a refração do vidro por cima)
+     ============================================================ */
+  .site { position: absolute; inset: 0; overflow: hidden; background: var(--bg); color: var(--fg); }
+
+  .utilbar {
+    position: relative; z-index: 4;
+    height: 60px; background: var(--utility-bg); color: var(--utility-fg);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; gap: 10px;
+    transition: transform .45s cubic-bezier(.32, .72, 0, 1);
+    will-change: transform;
+  }
+  .device.utility-hidden .utilbar { transform: translateY(-100%); }
+  .util-search {
+    display: flex; align-items: center; gap: 6px; flex: 1;
+    background: rgba(255, 255, 255, 0.1); border-radius: 6px;
+    padding: 5px 9px; font-size: 11.5px; min-width: 0;
+  }
+  .util-search svg { flex-shrink: 0; opacity: 0.6; }
+  .util-search span { opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .util-lang {
+    border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 6px;
+    padding: 3px 8px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em;
+  }
+
+  /* O conteúdo faz scroll por baixo do header. O padding de cima dá espaço à
+     utility bar (60) + header (64); quando a utility bar some, sobe 60px. */
+  .page {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    overflow-y: auto; overflow-x: hidden;
+    padding: 148px 16px 26px;
+    scrollbar-width: none;
+    transition: padding-top .45s cubic-bezier(.32, .72, 0, 1);
+  }
+  .page::-webkit-scrollbar { display: none; }
+  .device.utility-hidden .page { padding-top: 88px; }
+  .device[data-model="b"] .page { padding-top: 156px; }
+  .device[data-model="b"].utility-hidden .page { padding-top: 96px; }
+
+  .page-sec { margin-top: 18px; }
+  .page-sec-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--divider);
+  }
+  .page-sec-head h4 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .page-sec-head span { font-size: 10.5px; font-weight: 600; color: var(--accent); }
+  .page-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 2px; border-bottom: 1px solid color-mix(in srgb, var(--divider) 70%, transparent);
+    text-decoration: none; color: inherit;
+  }
+  .page-row strong { display: block; font-size: 12.5px; font-weight: 700; }
+  .page-row small { font-size: 10.5px; color: var(--muted); }
+  .page-row em { font-style: normal; color: var(--accent); font-weight: 700; }
+  .page-post {
+    display: flex; flex-direction: column; gap: 3px; padding: 10px 11px;
+    border: 1px solid var(--divider); border-radius: 11px; background: var(--card);
+    text-decoration: none; color: inherit; margin-bottom: 8px;
+  }
+  .page-post .chip {
+    align-self: flex-start; font-size: 9px; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 4px; padding: 2px 6px;
+  }
+  .page-post strong { font-size: 12.5px; line-height: 1.35; font-weight: 700; }
+  .page-post small { font-size: 10.5px; color: var(--muted); }
+  .page-level {
+    display: flex; align-items: center; gap: 9px; padding: 9px 10px; margin-bottom: 7px;
+    border: 1px solid var(--divider); border-radius: 10px; background: var(--card);
+  }
+  .page-level .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .page-level strong { display: block; font-size: 12px; }
+  .page-level small { font-size: 10px; color: var(--muted); }
+  .page-level .bars { display: flex; gap: 3px; margin-left: auto; }
+  .page-level .bars i { width: 15px; height: 4px; border-radius: 99px; background: var(--divider); }
+  .page-footer {
+    margin-top: 20px; padding: 14px 0 6px; border-top: 1px solid var(--divider);
+    font-size: 10px; color: var(--muted); text-align: center;
+  }
+  .page-hero-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .page h3 { margin: 6px 0 8px; font-size: 25px; line-height: 1.1; letter-spacing: -0.025em; }
+  .page h3 em { font-style: normal; color: var(--accent); }
+  .page p.hero-p { margin: 0 0 16px; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+  /* imagem/cor viva atrás do vidro */
+  .hero-art {
+    height: 118px; border-radius: 14px; margin-bottom: 14px;
+    background:
+      radial-gradient(120px 80px at 18% 22%, #7fd4ab 0%, transparent 70%),
+      radial-gradient(140px 90px at 86% 76%, #d97706 0%, transparent 68%),
+      linear-gradient(135deg, #00493a 0%, #0a844f 55%, #0f766e 100%);
+    position: relative; overflow: hidden;
+  }
+  .hero-art::after {
+    content: 'Antibacterianos';
+    position: absolute; left: 14px; bottom: 12px;
+    color: #fff; font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+  }
+  .hero-art::before {
+    content: 'J01 · 38 fármacos';
+    position: absolute; right: 14px; top: 12px;
+    color: rgba(255, 255, 255, 0.82); font-family: var(--font-mono); font-size: 10px;
+  }
+
+  .page-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .page-card {
+    border: 1px solid var(--divider); border-radius: 11px; background: var(--card);
+    padding: 10px 11px; font-size: 12px;
+  }
+  .page-card strong { display: block; font-size: 12.5px; margin-bottom: 2px; }
+  .page-card span { color: var(--muted); font-size: 11px; }
+  .page-card.accent { border-color: color-mix(in srgb, var(--accent) 34%, transparent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .page-card.accent strong { color: var(--accent); }
+
+  /* ============================================================
+     Chrome atual (referência)
+     ============================================================ */
+  .m-header {
+    position: absolute; left: 0; right: 0; top: 60px; height: 64px; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px;
+    transition: top .45s cubic-bezier(.32, .72, 0, 1);
+  }
+  .device.utility-hidden .m-header { top: 0; }
+  /* Modelo B: a pílula aterra 8px abaixo do topo quando a utility bar some. */
+  .device[data-model="b"].utility-hidden .m-header { top: 8px; }
+  .m-header .logo { display: flex; align-items: center; }
+  .m-header .logo img { height: 34px; width: auto; display: block; }
+  .m-header .logo .logo-dark { display: none; }
+  .is-dark .m-header .logo .logo-light { display: none; }
+  .is-dark .m-header .logo .logo-dark { display: block; }
+  .m-header-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--divider); background: var(--card);
+    color: var(--fg); cursor: pointer; padding: 0;
+  }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .icon-btn .sun { display: none; }
+  .is-dark .icon-btn .sun { display: block; }
+  .is-dark .icon-btn .moon { display: none; }
+
+  /* Hoje: header translúcido simples */
+  .device[data-model="today"] .m-header {
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    backdrop-filter: blur(14px) saturate(1.5);
+    border-bottom: 1px solid var(--divider);
+  }
+  .device[data-model="today"] .icon-btn { border-color: transparent; background: transparent; }
+  .device[data-model="today"] .hamburger {
+    width: 38px; height: 38px; border: 0; background: transparent; padding: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px; cursor: pointer;
+  }
+  .hamburger span { display: block; width: 22px; height: 2px; border-radius: 99px; background: var(--fg); transition: transform .2s; }
+
+  /* ============================================================
+     Vidro líquido — peça partilhada
+     ============================================================ */
+  .glass {
+    position: relative;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow: var(--glass-shadow);
+    isolation: isolate;
+  }
+  /* camada que refrata (filtro SVG #lg-refract) — fica por baixo do conteúdo */
+  .glass::before {
+    content: '';
+    position: absolute; inset: 0; z-index: -1;
+    border-radius: inherit; overflow: hidden;
+    -webkit-backdrop-filter: url(#lg-refract) blur(1px) saturate(1.25);
+    backdrop-filter: url(#lg-refract) blur(1px) saturate(1.25);
+  }
+  /* brilho no topo (vinco de vidro) */
+  .glass::after {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    border-radius: inherit;
+    background: var(--glass-spec);
+    mix-blend-mode: screen;
+    opacity: 0.9;
+    z-index: 0;
+  }
+  .glass > * { position: relative; z-index: 1; }
+
+  /* ---------- Modelo A: barra de vidro cheia ---------- */
+  .device[data-model="a"] .m-header {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow: var(--glass-shadow);
+    border-bottom: 1px solid var(--glass-border);
+    isolation: isolate;
+  }
+  .device[data-model="a"] .m-header::before {
+    content: '';
+    position: absolute; inset: 0; z-index: -1;
+    -webkit-backdrop-filter: url(#lg-refract) blur(1px) saturate(1.25);
+    backdrop-filter: url(#lg-refract) blur(1px) saturate(1.25);
+  }
+  .device[data-model="a"] .m-header::after {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    background: var(--glass-spec);
+    mix-blend-mode: screen; opacity: 0.85;
+  }
+  .device[data-model="a"] .m-header > * { position: relative; z-index: 1; }
+  .device[data-model="a"] .m-header .icon-btn,
+  .device[data-model="a"] .m-header .hamburger {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+    backdrop-filter: blur(14px) saturate(1.6);
+    border-radius: 50%;
+    height: 38px; padding: 0;
+  }
+  .device[data-model="a"] .m-header .hamburger { width: 38px; }
+  .device[data-model="a"] .m-header .hamburger span { width: 18px; height: 1.8px; }
+
+  /* ---------- Modelo B: pílula flutuante ---------- */
+  .device[data-model="b"] .m-header {
+    top: 70px; left: 10px; right: 10px; height: 58px;
+    padding: 0 10px 0 14px;
+    border-radius: 22px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(24px) saturate(1.75);
+    backdrop-filter: blur(24px) saturate(1.75);
+    box-shadow: var(--glass-shadow);
+    border: 1px solid var(--glass-border);
+    isolation: isolate;
+  }
+  .device[data-model="b"] .m-header::before {
+    content: '';
+    position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    -webkit-backdrop-filter: url(#lg-refract) blur(1px) saturate(1.25);
+    backdrop-filter: url(#lg-refract) blur(1px) saturate(1.25);
+  }
+  .device[data-model="b"] .m-header::after {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: var(--glass-spec);
+    mix-blend-mode: screen; opacity: 0.9;
+  }
+  .device[data-model="b"] .m-header > * { position: relative; z-index: 1; }
+  .device[data-model="b"] .m-header .logo img { height: 30px; }
+  .device[data-model="b"] .m-header .icon-btn {
+    background: transparent; border-color: transparent; box-shadow: none;
+    width: 34px; height: 34px;
+  }
+  .device[data-model="b"] .m-header .hamburger {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; padding: 0; cursor: pointer;
+  }
+  .device[data-model="b"] .m-header .hamburger span { width: 15px; height: 1.8px; }
+  /* ============================================================
+     Drawer
+     ============================================================ */
+  .scrim {
+    position: absolute; inset: 0; z-index: 10;
+    background: rgba(0, 20, 24, 0.32);
+    opacity: 0; visibility: hidden;
+    transition: opacity .5s cubic-bezier(.16,1,.3,1), visibility .5s;
+  }
+  .device.is-open .scrim { opacity: 1; visibility: visible; }
+
+  .m-drawer {
+    position: absolute; top: 60px; right: 0; bottom: 0; width: 78%; z-index: 11;
+    display: flex; flex-direction: column; padding: 16px 13px 13px;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform .65s cubic-bezier(.16,1,.3,1), top .45s cubic-bezier(.32,.72,0,1);
+  }
+  .device.is-open .m-drawer { transform: translateX(0); }
+  .device.utility-hidden .m-drawer { top: 0; }
+
+  /* Hoje: folha branca/escura normal */
+  .device[data-model="today"] .m-drawer {
+    background: var(--card);
+    border-left: 1px solid var(--divider);
+    box-shadow: -8px 0 30px rgba(0, 42, 50, 0.1);
+    color: var(--fg);
+  }
+
+  /* Modelos com vidro: folha translúcida */
+  .device[data-model="a"] .m-drawer,
+  .device[data-model="b"] .m-drawer {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(28px) saturate(1.8);
+    backdrop-filter: blur(28px) saturate(1.8);
+    border-left: 1px solid var(--glass-border);
+    box-shadow: -14px 0 46px var(--glass-drop), var(--glass-shadow);
+    border-radius: 24px 0 0 0;
+    color: var(--fg);
+    isolation: isolate;
+  }
+  .device[data-model="a"] .m-drawer::before,
+  .device[data-model="b"] .m-drawer::before {
+    content: '';
+    position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    -webkit-backdrop-filter: url(#lg-refract) blur(1px) saturate(1.2);
+    backdrop-filter: url(#lg-refract) blur(1px) saturate(1.2);
+  }
+  .device[data-model="a"] .m-drawer::after,
+  .device[data-model="b"] .m-drawer::after {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: var(--glass-spec);
+    mix-blend-mode: screen; opacity: 0.55;
+  }
+  .device[data-model="a"] .m-drawer > *,
+  .device[data-model="b"] .m-drawer > * { position: relative; z-index: 1; }
+
+  .drawer-close {
+    position: absolute; top: 14px; right: 12px; width: 36px; height: 36px;
+    border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid var(--divider); color: var(--fg); cursor: pointer;
+  }
+  .drawer-close svg { width: 19px; height: 19px; }
+  .device[data-model="a"] .drawer-close,
+  .device[data-model="b"] .drawer-close {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+    backdrop-filter: blur(12px) saturate(1.5);
+  }
+
+  .drawer-logo { padding: 4px 4px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .drawer-logo .logo-light { height: 36px; width: auto; display: block; }
+  .drawer-logo .logo-dark { height: 36px; width: auto; display: none; }
+  .is-dark .drawer-logo .logo-light { display: none; }
+  .is-dark .drawer-logo .logo-dark { display: block; }
+  .drawer-eyebrow {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--fg); opacity: 0.5;
+  }
+
+  .drawer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .drawer-links a, .drawer-submenu-btn {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    padding: 11px 14px; border: 0; background: none; cursor: pointer;
+    font-family: inherit; font-size: 15px; font-weight: 500; text-align: left;
+    color: var(--fg); opacity: 0.86; text-decoration: none; border-radius: 12px;
+  }
+  .drawer-links a:hover, .drawer-submenu-btn:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); opacity: 1; }
+  .drawer-links a.active {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent); font-weight: 700; opacity: 1;
+    border-left: 3px solid var(--accent); padding-left: 11px;
+    border-radius: 3px 12px 12px 3px;
+  }
+  .drawer-featured { color: var(--primary) !important; font-weight: 700 !important; opacity: 1 !important; }
+  .is-dark .drawer-featured { color: #7fd4ab !important; }
+  .drawer-featured svg { color: var(--accent); }
+  .drawer-sep { flex: 0 0 1px; height: 1px; margin: 10px 4px; background: var(--divider); }
+  .drawer-submenu-btn svg { width: 16px; height: 16px; opacity: 0.6; transition: transform .2s; }
+  .drawer-submenu-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .drawer-submenu { list-style: none; margin: 2px 0 6px; padding: 0; display: none; }
+  .device.submenu-open .drawer-submenu { display: block; }
+  .drawer-submenu a { padding: 9px 14px 9px 26px; font-size: 13.5px; opacity: 0.74; }
+
+  .drawer-footer { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; margin-top: auto; }
+  .drawer-auth-link {
+    display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+    border-radius: 11px; font-size: 14.5px; font-weight: 500; color: var(--fg); text-decoration: none;
+  }
+  .drawer-auth-link:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--accent); }
+  .drawer-auth-link svg { width: 18px; height: 18px; }
+  .drawer-footer-row {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--divider); padding-top: 12px;
+  }
+  .drawer-brand-mini { font-size: 9.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.45; }
+
+  /* ============================================================
+     Seleção dentro do drawer de vidro — regra do liquid glass:
+     sem cor sólida e sem vidro sobre vidro. A opção ativa é uma
+     cápsula NEUTRA e translúcida (rim luz no topo, sombra suave);
+     a cor da marca fica só no texto e num pequeno ponto. Um
+     backdrop-filter aninhado dentro da folha de vidro só leria o
+     vidro da gaveta e ficaria uma mancha cinzenta — por isso não
+     se usa segundo vidro aqui.
+     ============================================================ */
+  .device[data-model="a"] .drawer-links a.active,
+  .device[data-model="a"] .drawer-submenu-btn--active,
+  .device[data-model="a"] .drawer-submenu a.active,
+  .device[data-model="b"] .drawer-links a.active,
+  .device[data-model="b"] .drawer-submenu-btn--active,
+  .device[data-model="b"] .drawer-submenu a.active {
+    background: var(--cap-bg);
+    border: 1px solid var(--cap-border);
+    box-shadow: var(--cap-rim), var(--cap-shadow);
+    color: var(--accent);
+    opacity: 1;
+    font-weight: 700;
+    border-radius: 999px;
+    padding-left: 14px;
+    position: relative;
+  }
+  /* ponto da cor da marca à direita, a marcar a página ativa */
+  .device[data-model="a"] .drawer-links > li > a.active::after,
+  .device[data-model="b"] .drawer-links > li > a.active::after {
+    content: '';
+    width: 7px; height: 7px; border-radius: 50%;
+    flex-shrink: 0; margin-left: 8px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent), 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  /* Modelo B: hover e botões em cápsula neutra (um só vidro, sem blur aninhado) */
+  .device[data-model="b"] .drawer-links > li > a,
+  .device[data-model="b"] .drawer-links > li > .drawer-submenu-btn {
+    border: 1px solid transparent;
+    border-radius: 999px;
+  }
+  .device[data-model="b"] .drawer-links > li > a:not(.drawer-featured):hover,
+  .device[data-model="b"] .drawer-links > li > .drawer-submenu-btn:hover {
+    background: var(--cap-bg);
+    border-color: var(--cap-border);
+    box-shadow: var(--cap-rim);
+    border-radius: 999px;
+    opacity: 1;
+  }
+  /* Interações: cápsula neutra com aro e brilho mint discreto (sem preenchimento) */
+  .device[data-model="a"] .drawer-featured,
+  .device[data-model="b"] .drawer-featured {
+    background:
+      radial-gradient(120% 140% at 0% 100%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
+      var(--cap-bg);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--cap-border)) !important;
+    border-radius: 999px !important;
+    color: var(--primary);
+    box-shadow: var(--cap-rim), 0 6px 16px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .device.is-dark[data-model="a"] .drawer-featured,
+  .device.is-dark[data-model="b"] .drawer-featured {
+    color: #7fd4ab;
+  }
+  .device[data-model="a"] .drawer-auth-link,
+  .device[data-model="b"] .drawer-auth-link {
+    background: var(--cap-bg);
+    border: 1px solid var(--cap-border);
+    box-shadow: var(--cap-rim);
+    border-radius: 999px;
+    justify-content: center;
+  }
+
+  /* ============================================================
+     Notas finais
+     ============================================================ */
+  .notes { margin-top: 44px; display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .notes { grid-template-columns: repeat(3, 1fr); } }
+  .note {
+    border: 1px solid var(--brand-divider); border-radius: 14px;
+    background: var(--brand-card); padding: 16px 18px;
+  }
+  .note h3 { margin: 0 0 6px; font-size: 14px; }
+  .note p, .note li { font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+  .note ul { margin: 0; padding-left: 17px; }
+  .note strong { color: var(--brand-deep); }
+  html.dark .note { background: var(--brand-bg-alt); }
+</style>
+</head>
+<body>
+
+<!-- Filtro SVG do vidro: o mesmo tipo de refração usado na pílula do header desktop
+     (GlassNavPill). A frequência é mais baixa para funcionar numa área grande. -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <filter id="lg-refract" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="1" seed="3" result="turbulence" />
+      <feGaussianBlur in="turbulence" stdDeviation="1.6" result="blurredNoise" />
+      <feDisplacementMap in="SourceGraphic" in2="blurredNoise" scale="22" xChannelSelector="R" yChannelSelector="B" result="displaced" />
+      <feGaussianBlur in="displaced" stdDeviation="1.2" />
+    </filter>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <div class="kicker">Mockup · header + drawer mobile</div>
+  <h1>Liquid glass no telemóvel</h1>
+  <p class="lead">
+    No desktop, o vidro vive na pílula da aba ativa e o header já tem <strong>blur</strong>.
+    Aqui o mesmo efeito passa para a barra mobile e para a gaveta: refração nas arestas,
+    brilho no vinco, bordas internas claras e fundo translúcido. O conteúdo passa por trás
+    do vidro e fica desfocado. Carrega em <strong>Abrir menu</strong> para ver a gaveta.
+  </p>
+  <div class="global-actions">
+    <button class="ghost-btn" data-global="theme">Alternar tema em todos</button>
+    <button class="ghost-btn" data-global="open">Abrir menus em todos</button>
+  </div>
+  <p class="lead" style="margin:0 0 26px;font-size:13px">Faz scroll dentro de cada ecrã do telemóvel: a utility bar esconde-se ao descer e volta ao subir, como no site.</p>
+
+  <div class="devices">
+
+    <!-- ============ HOJE ============ -->
+    <div class="device" data-model="today">
+      <div class="device-head">
+        <div class="tag">Hoje</div>
+        <h2>Barra simples + gaveta branca</h2>
+        <p>Header com blur leve. Gaveta opaca. Referência para comparar.</p>
+      </div>
+      <div class="phone">
+        <div class="screen">
+          <div class="site">
+            <div class="utilbar">
+              <div class="util-search">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>Pesquisar...</span>
+              </div>
+              <span class="util-lang">PT</span>
+            </div>
+            <div class="m-header">
+              <span class="logo">
+                <img class="logo-light" src="../../../public/logo/logo-principal-verde.svg" alt="Conheça Farmácia">
+                <img class="logo-dark" src="../../../public/logo/logo-principal-branco.svg" alt="">
+              </span>
+              <span class="m-header-actions">
+                <button class="icon-btn" data-act="theme" aria-label="Tema">
+                  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                </button>
+                <button class="hamburger" data-act="drawer" aria-label="Menu"><span></span><span></span><span></span></button>
+              </span>
+            </div>
+            <div class="page">
+              <div class="page-hero-kicker">Base de estudo</div>
+              <h3>Estuda. Compreende. <em>Cuida.</em></h3>
+              <p class="hero-p">Fármacos, classes, interações e quiz para o dia a dia da farmácia.</p>
+              <div class="hero-art"></div>
+              <div class="page-cards">
+                <div class="page-card accent"><strong>Interações</strong><span>Verificador rápido</span></div>
+                <div class="page-card"><strong>Medicamentos</strong><span>364 fármacos</span></div>
+                <div class="page-card"><strong>Classes</strong><span>114 classes</span></div>
+                <div class="page-card"><strong>Quiz</strong><span>3 níveis</span></div>
+              </div>
+
+              <div class="page-sec">
+                <div class="page-sec-head"><h4>Classes em destaque</h4><span>ver todas</span></div>
+                <a class="page-row" href="#"><span><strong>Antibacterianos</strong><small>J01 · 38 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Anti-inflamatórios</strong><small>M01 · 21 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Cardiovasculares</strong><small>C · 47 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Sistema nervoso central</strong><small>N · 34 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Antivirais</strong><small>J05 · 12 fármacos</small></span><em>›</em></a>
+              </div>
+
+              <div class="page-sec">
+                <div class="page-sec-head"><h4>Artigos recentes</h4><span>ver todos</span></div>
+                <a class="page-post" href="#"><span class="chip">Antibióticos</span><strong>Como escolher entre amoxicilina e amoxicilina + ácido clavulânico</strong><small>5 min de leitura</small></a>
+                <a class="page-post" href="#"><span class="chip">Segurança</span><strong>Interações que exigem atenção no balcão</strong><small>4 min de leitura</small></a>
+                <a class="page-post" href="#"><span class="chip">Respiratório</span><strong>Broncodilatadores na asma: o essencial</strong><small>6 min de leitura</small></a>
+                <a class="page-post" href="#"><span class="chip">Gastro</span><strong>Inibidores da bomba de protões: quando rever</strong><small>3 min de leitura</small></a>
+              </div>
+
+              <div class="page-sec">
+                <div class="page-sec-head"><h4>Praticar</h4><span>quiz</span></div>
+                <div class="page-level"><span class="dot" style="background:#0a844f"></span><span><strong>Fácil</strong><small>Perguntas diretas</small></span><span class="bars"><i style="background:#0a844f"></i><i></i><i></i></span></div>
+                <div class="page-level"><span class="dot" style="background:#d97706"></span><span><strong>Médio</strong><small>Casos práticos</small></span><span class="bars"><i style="background:#d97706"></i><i style="background:#d97706"></i><i></i></span></div>
+                <div class="page-level"><span class="dot" style="background:#dc2626"></span><span><strong>Difícil</strong><small>Casos complexos</small></span><span class="bars"><i style="background:#dc2626"></i><i style="background:#dc2626"></i><i style="background:#dc2626"></i></span></div>
+              </div>
+
+              <div class="page-footer">© Conheça Farmácia · Termos · Privacidade</div>
+            </div>
+          </div>
+          <div class="scrim" data-act="drawer"></div>
+          <aside class="m-drawer" aria-label="Menu">
+            <button class="drawer-close" data-act="drawer" aria-label="Fechar menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <div class="drawer-logo">
+              <img class="logo-light" src="../../../public/logo/logo-principal-verde.svg" alt="Conheça Farmácia">
+              <img class="logo-dark" src="../../../public/logo/logo-principal-branco.svg" alt="">
+              <span class="drawer-eyebrow">Conheça Farmácia</span>
+            </div>
+            <ul class="drawer-links">
+              <li><a href="#" class="active">Início</a></li>
+              <li><a href="#">Artigos</a></li>
+              <li><a href="#">Eventos</a></li>
+              <li><a href="#">Sobre</a></li>
+              <li><a href="#" class="drawer-featured">Interações <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li>
+              <li class="drawer-sep" aria-hidden="true"></li>
+              <li>
+                <button class="drawer-submenu-btn" data-act="submenu" aria-expanded="false">Ferramentas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <ul class="drawer-submenu">
+                  <li><a href="#">Medicamentos</a></li>
+                  <li><a href="#">Classes</a></li>
+                  <li><a href="#">Alvos</a></li>
+                  <li><a href="#">Praticar</a></li>
+                  <li><a href="#">Guias</a></li>
+                </ul>
+              </li>
+            </ul>
+            <div class="drawer-footer">
+              <a class="drawer-auth-link" href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                Entrar
+              </a>
+              <div class="drawer-footer-row">
+                <span class="drawer-brand-mini">Conheça Farmácia</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div class="device-actions">
+        <button class="ghost-btn" data-act="drawer">Abrir menu</button>
+        <button class="ghost-btn" data-act="theme">Claro / Escuro</button>
+      </div>
+    </div>
+
+    <!-- ============ MODELO A ============ -->
+    <div class="device" data-model="a">
+      <div class="device-head">
+        <div class="tag">Modelo A</div>
+        <h2>Barra de vidro + gaveta de vidro</h2>
+        <p>O header inteiro fica translúcido, com refração e vinco. A gaveta é uma folha de vidro com canto arredondado. Os botões (tema e menu) são esferas de vidro.</p>
+      </div>
+      <div class="phone">
+        <div class="screen">
+          <div class="site">
+            <div class="utilbar">
+              <div class="util-search">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>Pesquisar...</span>
+              </div>
+              <span class="util-lang">PT</span>
+            </div>
+            <div class="m-header">
+              <span class="logo">
+                <img class="logo-light" src="../../../public/logo/logo-principal-verde.svg" alt="Conheça Farmácia">
+                <img class="logo-dark" src="../../../public/logo/logo-principal-branco.svg" alt="">
+              </span>
+              <span class="m-header-actions">
+                <button class="icon-btn" data-act="theme" aria-label="Tema">
+                  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                </button>
+                <button class="hamburger" data-act="drawer" aria-label="Menu"><span></span><span></span><span></span></button>
+              </span>
+            </div>
+            <div class="page">
+              <div class="page-hero-kicker">Base de estudo</div>
+              <h3>Estuda. Compreende. <em>Cuida.</em></h3>
+              <p class="hero-p">Fármacos, classes, interações e quiz para o dia a dia da farmácia.</p>
+              <div class="hero-art"></div>
+              <div class="page-cards">
+                <div class="page-card accent"><strong>Interações</strong><span>Verificador rápido</span></div>
+                <div class="page-card"><strong>Medicamentos</strong><span>364 fármacos</span></div>
+                <div class="page-card"><strong>Classes</strong><span>114 classes</span></div>
+                <div class="page-card"><strong>Quiz</strong><span>3 níveis</span></div>
+              </div>
+
+              <div class="page-sec">
+                <div class="page-sec-head"><h4>Classes em destaque</h4><span>ver todas</span></div>
+                <a class="page-row" href="#"><span><strong>Antibacterianos</strong><small>J01 · 38 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Anti-inflamatórios</strong><small>M01 · 21 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Cardiovasculares</strong><small>C · 47 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Sistema nervoso central</strong><small>N · 34 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Antivirais</strong><small>J05 · 12 fármacos</small></span><em>›</em></a>
+              </div>
+
+              <div class="page-sec">
+                <div class="page-sec-head"><h4>Artigos recentes</h4><span>ver todos</span></div>
+                <a class="page-post" href="#"><span class="chip">Antibióticos</span><strong>Como escolher entre amoxicilina e amoxicilina + ácido clavulânico</strong><small>5 min de leitura</small></a>
+                <a class="page-post" href="#"><span class="chip">Segurança</span><strong>Interações que exigem atenção no balcão</strong><small>4 min de leitura</small></a>
+                <a class="page-post" href="#"><span class="chip">Respiratório</span><strong>Broncodilatadores na asma: o essencial</strong><small>6 min de leitura</small></a>
+                <a class="page-post" href="#"><span class="chip">Gastro</span><strong>Inibidores da bomba de protões: quando rever</strong><small>3 min de leitura</small></a>
+              </div>
+
+              <div class="page-sec">
+                <div class="page-sec-head"><h4>Praticar</h4><span>quiz</span></div>
+                <div class="page-level"><span class="dot" style="background:#0a844f"></span><span><strong>Fácil</strong><small>Perguntas diretas</small></span><span class="bars"><i style="background:#0a844f"></i><i></i><i></i></span></div>
+                <div class="page-level"><span class="dot" style="background:#d97706"></span><span><strong>Médio</strong><small>Casos práticos</small></span><span class="bars"><i style="background:#d97706"></i><i style="background:#d97706"></i><i></i></span></div>
+                <div class="page-level"><span class="dot" style="background:#dc2626"></span><span><strong>Difícil</strong><small>Casos complexos</small></span><span class="bars"><i style="background:#dc2626"></i><i style="background:#dc2626"></i><i style="background:#dc2626"></i></span></div>
+              </div>
+
+              <div class="page-footer">© Conheça Farmácia · Termos · Privacidade</div>
+            </div>
+          </div>
+          <div class="scrim" data-act="drawer"></div>
+          <aside class="m-drawer" aria-label="Menu">
+            <button class="drawer-close" data-act="drawer" aria-label="Fechar menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <div class="drawer-logo">
+              <img class="logo-light" src="../../../public/logo/logo-principal-verde.svg" alt="Conheça Farmácia">
+              <img class="logo-dark" src="../../../public/logo/logo-principal-branco.svg" alt="">
+              <span class="drawer-eyebrow">Conheça Farmácia</span>
+            </div>
+            <ul class="drawer-links">
+              <li><a href="#" class="active">Início</a></li>
+              <li><a href="#">Artigos</a></li>
+              <li><a href="#">Eventos</a></li>
+              <li><a href="#">Sobre</a></li>
+              <li><a href="#" class="drawer-featured">Interações <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li>
+              <li class="drawer-sep" aria-hidden="true"></li>
+              <li>
+                <button class="drawer-submenu-btn" data-act="submenu" aria-expanded="false">Ferramentas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <ul class="drawer-submenu">
+                  <li><a href="#">Medicamentos</a></li>
+                  <li><a href="#">Classes</a></li>
+                  <li><a href="#">Alvos</a></li>
+                  <li><a href="#">Praticar</a></li>
+                  <li><a href="#">Guias</a></li>
+                </ul>
+              </li>
+            </ul>
+            <div class="drawer-footer">
+              <a class="drawer-auth-link" href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                Entrar
+              </a>
+              <div class="drawer-footer-row">
+                <span class="drawer-brand-mini">Conheça Farmácia</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div class="device-actions">
+        <button class="ghost-btn" data-act="drawer">Abrir menu</button>
+        <button class="ghost-btn" data-act="theme">Claro / Escuro</button>
+      </div>
+    </div>
+
+    <!-- ============ MODELO B ============ -->
+    <div class="device" data-model="b">
+      <div class="device-head">
+        <div class="tag">Modelo B</div>
+        <h2>Pílula flutuante + gaveta de vidro</h2>
+        <p>O header solta-se das margens e vira uma pílula de vidro, como a nav do desktop. A gaveta mantém o vidro e os itens ativos ganham uma pílula de vidro.</p>
+      </div>
+      <div class="phone">
+        <div class="screen">
+          <div class="site">
+            <div class="utilbar">
+              <div class="util-search">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>Pesquisar...</span>
+              </div>
+              <span class="util-lang">PT</span>
+            </div>
+            <div class="m-header">
+              <span class="logo">
+                <img class="logo-light" src="../../../public/logo/logo-principal-verde.svg" alt="Conheça Farmácia">
+                <img class="logo-dark" src="../../../public/logo/logo-principal-branco.svg" alt="">
+              </span>
+              <span class="m-header-actions">
+                <button class="icon-btn" data-act="theme" aria-label="Tema">
+                  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                </button>
+                <button class="hamburger" data-act="drawer" aria-label="Menu"><span></span><span></span><span></span></button>
+              </span>
+            </div>
+            <div class="page">
+              <div class="page-hero-kicker">Base de estudo</div>
+              <h3>Estuda. Compreende. <em>Cuida.</em></h3>
+              <p class="hero-p">Fármacos, classes, interações e quiz para o dia a dia da farmácia.</p>
+              <div class="hero-art"></div>
+              <div class="page-cards">
+                <div class="page-card accent"><strong>Interações</strong><span>Verificador rápido</span></div>
+                <div class="page-card"><strong>Medicamentos</strong><span>364 fármacos</span></div>
+                <div class="page-card"><strong>Classes</strong><span>114 classes</span></div>
+                <div class="page-card"><strong>Quiz</strong><span>3 níveis</span></div>
+              </div>
+
+              <div class="page-sec">
+                <div class="page-sec-head"><h4>Classes em destaque</h4><span>ver todas</span></div>
+                <a class="page-row" href="#"><span><strong>Antibacterianos</strong><small>J01 · 38 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Anti-inflamatórios</strong><small>M01 · 21 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Cardiovasculares</strong><small>C · 47 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Sistema nervoso central</strong><small>N · 34 fármacos</small></span><em>›</em></a>
+                <a class="page-row" href="#"><span><strong>Antivirais</strong><small>J05 · 12 fármacos</small></span><em>›</em></a>
+              </div>
+
+              <div class="page-sec">
+                <div class="page-sec-head"><h4>Artigos recentes</h4><span>ver todos</span></div>
+                <a class="page-post" href="#"><span class="chip">Antibióticos</span><strong>Como escolher entre amoxicilina e amoxicilina + ácido clavulânico</strong><small>5 min de leitura</small></a>
+                <a class="page-post" href="#"><span class="chip">Segurança</span><strong>Interações que exigem atenção no balcão</strong><small>4 min de leitura</small></a>
+                <a class="page-post" href="#"><span class="chip">Respiratório</span><strong>Broncodilatadores na asma: o essencial</strong><small>6 min de leitura</small></a>
+                <a class="page-post" href="#"><span class="chip">Gastro</span><strong>Inibidores da bomba de protões: quando rever</strong><small>3 min de leitura</small></a>
+              </div>
+
+              <div class="page-sec">
+                <div class="page-sec-head"><h4>Praticar</h4><span>quiz</span></div>
+                <div class="page-level"><span class="dot" style="background:#0a844f"></span><span><strong>Fácil</strong><small>Perguntas diretas</small></span><span class="bars"><i style="background:#0a844f"></i><i></i><i></i></span></div>
+                <div class="page-level"><span class="dot" style="background:#d97706"></span><span><strong>Médio</strong><small>Casos práticos</small></span><span class="bars"><i style="background:#d97706"></i><i style="background:#d97706"></i><i></i></span></div>
+                <div class="page-level"><span class="dot" style="background:#dc2626"></span><span><strong>Difícil</strong><small>Casos complexos</small></span><span class="bars"><i style="background:#dc2626"></i><i style="background:#dc2626"></i><i style="background:#dc2626"></i></span></div>
+              </div>
+
+              <div class="page-footer">© Conheça Farmácia · Termos · Privacidade</div>
+            </div>
+          </div>
+          <div class="scrim" data-act="drawer"></div>
+          <aside class="m-drawer" aria-label="Menu">
+            <button class="drawer-close" data-act="drawer" aria-label="Fechar menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <div class="drawer-logo">
+              <img class="logo-light" src="../../../public/logo/logo-principal-verde.svg" alt="Conheça Farmácia">
+              <img class="logo-dark" src="../../../public/logo/logo-principal-branco.svg" alt="">
+              <span class="drawer-eyebrow">Conheça Farmácia</span>
+            </div>
+            <ul class="drawer-links">
+              <li><a href="#" class="active">Início</a></li>
+              <li><a href="#">Artigos</a></li>
+              <li><a href="#">Eventos</a></li>
+              <li><a href="#">Sobre</a></li>
+              <li><a href="#" class="drawer-featured">Interações <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li>
+              <li class="drawer-sep" aria-hidden="true"></li>
+              <li>
+                <button class="drawer-submenu-btn" data-act="submenu" aria-expanded="false">Ferramentas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <ul class="drawer-submenu">
+                  <li><a href="#">Medicamentos</a></li>
+                  <li><a href="#">Classes</a></li>
+                  <li><a href="#">Alvos</a></li>
+                  <li><a href="#">Praticar</a></li>
+                  <li><a href="#">Guias</a></li>
+                </ul>
+              </li>
+            </ul>
+            <div class="drawer-footer">
+              <a class="drawer-auth-link" href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                Entrar
+              </a>
+              <div class="drawer-footer-row">
+                <span class="drawer-brand-mini">Conheça Farmácia</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div class="device-actions">
+        <button class="ghost-btn" data-act="drawer">Abrir menu</button>
+        <button class="ghost-btn" data-act="theme">Claro / Escuro</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="notes">
+    <div class="note">
+      <h3>O que muda no código</h3>
+      <ul>
+        <li><strong>Header mobile</strong>: usares as mesmas variáveis do <strong>.nav-glass</strong> (gradiente, arestas brancas, brilho) e o filtro SVG já existente.</li>
+        <li><strong>Botões</strong>: tema e menu passam a círculos de vidro (mais leves).</li>
+        <li><strong>Drawer</strong>: fundo translúcido com <strong>backdrop-filter</strong> e canto arredondado.</li>
+        <li>O filtro SVG pode ser partilhado com o <strong>GlassNavPill</strong>.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>Seleção no vidro (pesquisa)</h3>
+      <ul>
+        <li><strong>Sem cor sólida</strong>: a opção ativa é uma cápsula neutra e translúcida, com aro de luz e sombra suave.</li>
+        <li><strong>A cor fica no conteúdo</strong>: o texto (e um pequeno ponto mint) levam a cor da marca.</li>
+        <li><strong>Sem vidro sobre vidro</strong>: um segundo <strong>backdrop-filter</strong> dentro da folha de vidro só desfoca o próprio vidro. A cápsula é feita no mesmo material.</li>
+        <li>Em iOS 26, a cápsula só refracta enquanto desliza; em repouso é quase transparente.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>Recomendação</h3>
+      <p><strong>Modelo A</strong> mantém a barra no sítio e a mesma altura (64px). É a passagem mais direta do vidro para mobile. O <strong>Modelo B</strong> aproxima-se mais da pílula do desktop, mas ocupa mais espaço vertical.</p>
+    </div>
+    <div class="note">
+      <h3>Cuidados</h3>
+      <ul>
+        <li>Manter a legibilidade do logo e dos links (contraste).</li>
+        <li>Se o telemóvel não suportar <strong>backdrop-filter</strong>, usar cor sólida de recurso.</li>
+        <li>Desligar a transição e a refração com <strong>prefers-reduced-motion</strong>.</li>
+        <li>Testar o desempenho em telemóveis mais antigos.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.device').forEach((device) => {
+    // --- scroll real dentro de cada ecrã: replica o PublicLayout ---
+    const page = device.querySelector('.page');
+    let lastY = 0;
+    let ticking = false;
+    page.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = page.scrollTop;
+        const delta = y - lastY;
+        if (delta < -10) {
+          device.classList.remove('utility-hidden');
+        } else if (delta > 10) {
+          device.classList.add('utility-hidden');
+        }
+        lastY = y;
+        ticking = false;
+      });
+    }, { passive: true });
+
+    device.addEventListener('click', (event) => {
+      // ligações falsas do mockup não devem saltar o scroll para o topo
+      const link = event.target.closest('a[href="#"]');
+      if (link) event.preventDefault();
+      const trigger = event.target.closest('[data-act]');
+      if (!trigger) return;
+      const act = trigger.dataset.act;
+
+      if (act === 'drawer') {
+        // ligações dentro do drawer não devem fechar no mockup
+        if (trigger.closest('.m-drawer') && trigger.tagName === 'A') return;
+        device.classList.toggle('is-open');
+        if (!device.classList.contains('is-open')) device.classList.remove('submenu-open');
+      }
+
+      if (act === 'theme') {
+        device.classList.toggle('is-dark');
+      }
+
+      if (act === 'submenu') {
+        const expanded = trigger.getAttribute('aria-expanded') === 'true';
+        trigger.setAttribute('aria-expanded', String(!expanded));
+        device.classList.toggle('submenu-open', !expanded);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-global]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const act = btn.dataset.global;
+      const devices = document.querySelectorAll('.device');
+      if (act === 'theme') {
+        const makeDark = !Array.from(devices).every((d) => d.classList.contains('is-dark'));
+        devices.forEach((d) => d.classList.toggle('is-dark', makeDark));
+        document.documentElement.classList.toggle('dark', makeDark);
+      }
+      if (act === 'open') {
+        const openAll = !Array.from(devices).every((d) => d.classList.contains('is-open'));
+        devices.forEach((d) => {
+          d.classList.toggle('is-open', openAll);
+          if (!openAll) d.classList.remove('submenu-open');
+        });
+      }
+    });
+  });
+</script>
+</body>
+</html>
