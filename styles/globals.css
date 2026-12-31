@@ -9806,6 +9806,219 @@ html.dark .drug-list-card-atc {
 
 html.dark .drug-list-card { background: var(--color-brand-bg-alt); }
 
+/* ---- Detalhe da classe (modelo A) ---- */
+.class-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-brand-divider);
+}
+.class-section-head h2 {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--color-brand-deep);
+  margin: 0;
+}
+.class-section-note {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--color-brand-deep) 62%, transparent);
+}
+.class-atc-group { margin-bottom: 20px; }
+.class-atc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.class-atc-code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-brand-primary);
+  background: color-mix(in srgb, var(--color-brand-accent) 10%, var(--color-brand-bg));
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+html.dark .class-atc-code { color: #8fe0bd; }
+.class-atc-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-brand-deep);
+}
+.class-atc-count {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--color-brand-deep) 62%, transparent);
+  white-space: nowrap;
+}
+.class-drug-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.class-drug-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--color-brand-divider);
+  border-radius: 9px;
+  background: var(--color-brand-card);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.class-drug-card:hover {
+  border-color: var(--color-brand-accent);
+  background: color-mix(in srgb, var(--color-brand-accent) 8%, var(--color-brand-bg));
+}
+.class-drug-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-brand-deep);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.class-drug-atc {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  color: color-mix(in srgb, var(--color-brand-deep) 62%, transparent);
+  white-space: nowrap;
+}
+.class-drug-go {
+  flex-shrink: 0;
+  display: inline-flex;
+  color: var(--color-brand-accent);
+  opacity: 0.75;
+}
+.class-related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.class-related-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 13px;
+  border: 1px solid var(--color-brand-divider);
+  border-radius: 10px;
+  background: var(--color-brand-card);
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.class-related-card:hover {
+  border-color: var(--color-brand-accent);
+  transform: translateY(-1px);
+}
+.class-related-atc {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--color-brand-accent);
+}
+.class-related-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-brand-deep);
+}
+.class-related-count {
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--color-brand-deep) 62%, transparent);
+}
+.class-study-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border: 1px solid var(--color-brand-divider);
+  border-radius: 12px;
+  background: var(--color-brand-bg-alt);
+  margin-bottom: 28px;
+}
+.class-study-copy h2 {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--color-brand-deep);
+}
+.class-study-copy p {
+  margin: 0;
+  font-size: 12.5px;
+  color: color-mix(in srgb, var(--color-brand-deep) 62%, transparent);
+}
+.class-study-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.class-study-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-brand-divider);
+  background: var(--color-brand-card);
+  color: var(--color-brand-deep);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.class-study-btn:hover {
+  border-color: var(--color-brand-accent);
+  color: var(--color-brand-accent);
+}
+.class-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-brand-divider);
+}
+.class-pager a {
+  text-decoration: none;
+  font-size: 12.5px;
+  color: color-mix(in srgb, var(--color-brand-deep) 62%, transparent);
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.class-pager a.next { text-align: right; }
+.class-pager a:hover .class-pager-name { color: var(--color-brand-accent); }
+.class-pager-dir {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.class-pager-name {
+  font-weight: 700;
+  color: var(--color-brand-deep);
+}
+@media (max-width: 820px) {
+  .class-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .class-drug-grid,
+  .class-related-grid { grid-template-columns: 1fr; }
+  .class-study-strip { align-items: flex-start; }
+}
+
 /* ---- Página de detalhe do fármaco ---- */
 .medicamento-back-link {
   display: inline-flex;
@@ -13402,68 +13615,70 @@ html.dark .flash-grade-btn {
   color: #6fd3a3;
   white-space: nowrap;
 }
+/* Níveis do quiz — modelo C (degraus compactos) */
 .quiz-level-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   position: relative;
-  overflow: hidden;
-  background: var(--color-brand-card);
+  background: transparent;
   border: 1px solid var(--color-brand-divider);
-  border-radius: 16px;
-  padding: 20px;
+  border-radius: 10px;
+  padding: 16px 16px 14px;
   text-decoration: none;
   color: inherit;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-}
-.quiz-level-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--level-color, var(--color-brand-accent));
+  transition: background 0.15s, border-color 0.15s;
 }
 .quiz-level-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md-soft);
-  border-color: var(--level-color, var(--color-brand-accent));
+  background: var(--color-brand-bg-alt);
+  border-color: color-mix(in srgb, var(--level-color, var(--color-brand-accent)) 45%, var(--color-brand-divider));
 }
-.quiz-level-ic {
+.quiz-level-bars {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--level-color, var(--color-brand-accent));
-  color: #fff;
+  gap: 3px;
+  margin-bottom: 6px;
 }
-.quiz-level-count {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--level-color, var(--color-brand-accent));
-  margin-top: 6px;
+.quiz-level-bars i {
+  display: block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--level-color, var(--color-brand-accent)) 16%, transparent);
+}
+.quiz-level-card[data-level="facil"] .quiz-level-bars i:nth-child(-n+1),
+.quiz-level-card[data-level="medio"] .quiz-level-bars i:nth-child(-n+2),
+.quiz-level-card[data-level="dificil"] .quiz-level-bars i:nth-child(-n+3) {
+  background: color-mix(in srgb, var(--level-color, var(--color-brand-accent)) 78%, transparent);
+}
+.quiz-level-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 .quiz-level-name {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
+.quiz-level-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-brand-deep);
+  opacity: 0.65;
+  white-space: nowrap;
+}
 .quiz-level-desc {
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.5;
   color: var(--color-brand-deep);
-  opacity: 0.6;
+  opacity: 0.65;
   flex: 1;
 }
 .quiz-level-go {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--level-color, var(--color-brand-accent));
+  color: var(--color-brand-accent);
   margin-top: 8px;
 }
 .quiz-section-title {

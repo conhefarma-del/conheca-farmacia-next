@@ -1139,7 +1139,18 @@
     "atc_sem_grupo": "No ATC section",
     "size_many": "Many (≥10)",
     "size_medium": "Medium (4–9)",
-    "size_few": "Few (1–3)"
+    "size_few": "Few (1–3)",
+    "related_title": "Other classes in the same ATC section",
+    "related_note": "Same first-level ATC group",
+    "study_title": "Study this class",
+    "study_desc": "Test your knowledge or compare drugs in this class.",
+    "study_quiz": "Quiz: easy level",
+    "study_compare": "Open comparator",
+    "pager_prev": "Previous class",
+    "pager_next": "Next class",
+    "sem_atc": "No ATC code",
+    "farmacos_nota": "Grouped by the first 4 characters of the ATC code",
+    "atc_group_fallback": "Group {code}"
   },
   "competition": {
     "nav": "Competition",

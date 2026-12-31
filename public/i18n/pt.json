@@ -1139,7 +1139,18 @@
     "atc_sem_grupo": "Sem secção ATC",
     "size_many": "Muitos (≥10)",
     "size_medium": "Médios (4–9)",
-    "size_few": "Poucos (1–3)"
+    "size_few": "Poucos (1–3)",
+    "related_title": "Outras classes da mesma secção ATC",
+    "related_note": "Mesmo grupo ATC de 1.º nível",
+    "study_title": "Estudar esta classe",
+    "study_desc": "Testa o que sabes ou compara fármacos desta classe.",
+    "study_quiz": "Quiz: nível fácil",
+    "study_compare": "Abrir comparador",
+    "pager_prev": "Classe anterior",
+    "pager_next": "Classe seguinte",
+    "sem_atc": "Sem código ATC",
+    "farmacos_nota": "Agrupados pelos 4 primeiros caracteres do código ATC",
+    "atc_group_fallback": "Grupo {code}"
   },
   "competition": {
     "nav": "Competição",

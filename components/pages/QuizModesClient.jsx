@@ -2,7 +2,7 @@
 
 import { useContext, useState } from 'react'
 import Link from 'next/link'
-import { ClipboardList, FlaskConical, Flame, Gauge, Layers, ShieldAlert, Sprout } from 'lucide-react'
+import { ClipboardList, FlaskConical, Layers, ShieldAlert } from 'lucide-react'
 import { LangContext } from '@/lib/contexts'
 
 /**
@@ -19,7 +19,6 @@ export default function QuizModesClient({ lang = 'pt', decks = [], typeCounts = 
   const levels = [
     {
       level: 'facil',
-      icon: Sprout,
       color: '#0a844f',
       count: 8,
       title: t('quiz_page.level_facil'),
@@ -27,7 +26,6 @@ export default function QuizModesClient({ lang = 'pt', decks = [], typeCounts = 
     },
     {
       level: 'medio',
-      icon: Gauge,
       color: '#d97706',
       count: 12,
       title: t('quiz_page.level_medio'),
@@ -35,7 +33,6 @@ export default function QuizModesClient({ lang = 'pt', decks = [], typeCounts = 
     },
     {
       level: 'dificil',
-      icon: Flame,
       color: '#dc2626',
       count: 16,
       title: t('quiz_page.level_dificil'),
@@ -118,23 +115,23 @@ export default function QuizModesClient({ lang = 'pt', decks = [], typeCounts = 
           {/* Por nível de dificuldade */}
           <h2 className="quiz-section-title">{t('quiz_page.levels_title')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {levels.map((lvl) => {
-              const Icon = lvl.icon
-              return (
-                <Link
-                  key={lvl.level}
-                  href={`/${lang}/quiz/nivel-${lvl.level}${qs}`}
-                  className="quiz-level-card"
-                  style={{ '--level-color': lvl.color }}
-                >
-                  <span className="quiz-level-ic"><Icon size={22} aria-hidden="true" /></span>
-                  <span className="quiz-level-count">{lvl.count} {t('quiz_page.questions_label')}</span>
+            {levels.map((lvl) => (
+              <Link
+                key={lvl.level}
+                href={`/${lang}/quiz/nivel-${lvl.level}${qs}`}
+                className="quiz-level-card"
+                data-level={lvl.level}
+                style={{ '--level-color': lvl.color }}
+              >
+                <span className="quiz-level-bars" aria-hidden="true"><i /><i /><i /></span>
+                <div className="quiz-level-head">
                   <h3 className="quiz-level-name">{lvl.title}</h3>
-                  <p className="quiz-level-desc">{lvl.desc}</p>
-                  <span className="quiz-level-go">{t('quiz_page.level_cta')} →</span>
-                </Link>
-              )
-            })}
+                  <span className="quiz-level-count">{lvl.count} {t('quiz_page.questions_label')}</span>
+                </div>
+                <p className="quiz-level-desc">{lvl.desc}</p>
+                <span className="quiz-level-go">{t('quiz_page.level_cta')} →</span>
+              </Link>
+            ))}
           </div>
 
           {/* Por deck */}
