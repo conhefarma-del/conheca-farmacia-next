@@ -1658,6 +1658,8 @@
     "picker_no_results": "No medicine found.",
     "classes_label": "Available classes",
     "classes_add": "Add",
+    "classes_show_more": "Show more classes ({n})",
+    "classes_show_less": "Show fewer classes",
     "remove_drug": "Remove {name}",
     "legend": "Legend",
     "level_recommended": "Recommended",

@@ -78,6 +78,18 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
   const [query, setQuery] = useState('')
   const [focused, setFocused] = useState(false)
   const [openClassId, setOpenClassId] = useState(null)
+  const [showAllClasses, setShowAllClasses] = useState(false)
+  const [classLimit, setClassLimit] = useState(6)
+
+  // Em desktop mostram-se 6 classes; em mobile mostram-se 3 antes do botão
+  // «Ver mais».
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 720px)')
+    const apply = () => setClassLimit(mq.matches ? 3 : 6)
+    apply()
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
+  }, [])
 
   // Classes de fármacos disponíveis (grupos `kind = 'class'`) e respectivos
   // fármacos com pelo menos uma célula publicada. Lista curta mostrada por
@@ -287,7 +299,7 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
                 <div className="cmp-classes">
                   <span className="cmp-classes-label">{t('comparador_page.classes_label')}</span>
                   <div className="cmp-class-chips" role="list">
-                    {availableClasses.map((cls) => {
+                    {(showAllClasses ? availableClasses : availableClasses.slice(0, classLimit)).map((cls) => {
                       const isOpen = openClassId === cls.id
                       return (
                         <button
@@ -309,6 +321,20 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
                         </button>
                       )
                     })}
+                    {availableClasses.length > classLimit && (
+                      <button
+                        type="button"
+                        className="cmp-class-chip cmp-class-more"
+                        onClick={() => {
+                          setShowAllClasses((v) => !v)
+                          if (showAllClasses) setOpenClassId(null)
+                        }}
+                      >
+                        {showAllClasses
+                          ? t('comparador_page.classes_show_less')
+                          : t('comparador_page.classes_show_more', { n: availableClasses.length - classLimit })}
+                      </button>
+                    )}
                   </div>
                   {openClass && (
                     <div
