@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { ArrowUpRight, ChevronDown, LogIn, LogOut, Trophy, User } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpRight, ChevronDown, LogIn, LogOut, Trophy, User } from 'lucide-react'
 import { getSectionHref } from '@/lib/i18n-routes'
 import { featureEnabled } from '@/lib/features'
 import ThemeToggle from '@/components/ui/ThemeToggle'
@@ -125,7 +125,17 @@ export default function MobileDrawer({ lang, t, open, onClose }) {
               </Link>
             </li>
           ))}
-          {/* Interações é a ferramenta maior do site: primeiro nível, um clique. */}
+          {/* Comparar e Interações ficam em primeiro nível, um clique. */}
+          <li>
+            <Link
+              href={getSectionHref(lang, 'comparar')}
+              className="drawer-featured"
+              onClick={handleClose}
+            >
+              {t('nav.comparar')}
+              <ArrowLeftRight size={15} aria-hidden="true" />
+            </Link>
+          </li>
           <li>
             <Link
               href={getSectionHref(lang, 'interacoes')}

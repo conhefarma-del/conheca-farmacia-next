@@ -8,6 +8,8 @@
     "guias": "Study Guides",
     "protocolos": "Protocols",
     "interacoes": "Interactions",
+    "comparar": "Compare",
+    "comparar_desc": "Compare medicines side by side by coverage or by what you want to treat",
     "ferramentas": "Tools",
     "guias_desc": "Disciplines, books and resources by course",
     "protocolos_desc": "Step-by-step clinical guidelines",

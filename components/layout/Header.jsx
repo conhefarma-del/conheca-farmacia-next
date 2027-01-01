@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { Atom, Bookmark, BookOpen, BrainCircuit, ChevronDown, ClipboardList, Layers, LogIn, LogOut, Pencil, Pill, Tablets, Trophy, User } from 'lucide-react'
+import { ArrowLeftRight, Atom, Bookmark, BookOpen, BrainCircuit, ChevronDown, ClipboardList, Layers, LogIn, LogOut, Pencil, Pill, Tablets, Trophy, User } from 'lucide-react'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import GlassNavPill from '@/components/layout/GlassNavPill'
 import InviteNotifications from '@/components/ui/InviteNotifications'
@@ -102,7 +102,7 @@ export default function Header({ lang, t, onToggleDrawer }) {
   ]
 
   // Sub-menu "Ferramentas": mega menu com ícones e descrições.
-  // Ordem: Interações, Medicamentos, Classes, Alvos, Praticar e Guias.
+  // Ordem: Interações, Comparar, Medicamentos, Classes, Alvos, Praticar e Guias.
   const toolsLinks = [
     {
       href: getSectionHref(lang, 'interacoes'),
@@ -110,6 +110,13 @@ export default function Header({ lang, t, onToggleDrawer }) {
       desc: t('nav.interacoes_desc'),
       path: 'interacoes',
       icon: <Pill size={18} aria-hidden="true" />,
+    },
+    {
+      href: getSectionHref(lang, 'comparar'),
+      label: t('nav.comparar'),
+      desc: t('nav.comparar_desc'),
+      path: 'comparar',
+      icon: <ArrowLeftRight size={18} aria-hidden="true" />,
     },
     {
       href: getSectionHref(lang, 'medicamentos'),
