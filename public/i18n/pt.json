@@ -1656,6 +1656,8 @@
     "picker_max": "Máximo de 4 medicamentos.",
     "picker_empty": "Ainda não há dados publicados para comparar.",
     "picker_no_results": "Nenhum medicamento encontrado.",
+    "classes_label": "Classes disponíveis",
+    "classes_add": "Adicionar",
     "remove_drug": "Remover {name}",
     "legend": "Legenda",
     "level_recommended": "Recomendado",

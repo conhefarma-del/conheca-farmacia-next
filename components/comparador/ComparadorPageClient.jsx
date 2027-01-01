@@ -77,6 +77,32 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
   const [openCell, setOpenCell] = useState(null)
   const [query, setQuery] = useState('')
   const [focused, setFocused] = useState(false)
+  const [openClassId, setOpenClassId] = useState(null)
+
+  // Classes de fármacos disponíveis (grupos `kind = 'class'`) e respectivos
+  // fármacos com pelo menos uma célula publicada. Lista curta mostrada por
+  // baixo do picker, para o utilizador não ter de adivinhar pelo nome.
+  const availableClasses = useMemo(() => {
+    const cellsByTarget = new Map()
+    for (const c of publicCells) {
+      if (!cellsByTarget.has(c.targetId)) cellsByTarget.set(c.targetId, new Set())
+      cellsByTarget.get(c.targetId).add(c.drugId)
+    }
+    const out = []
+    for (const group of groups) {
+      if (group.kind !== 'class') continue
+      const drugIds = new Set()
+      for (const tg of targets) {
+        if (tg.groupId !== group.id) continue
+        for (const id of cellsByTarget.get(tg.id) || []) drugIds.add(id)
+      }
+      const list = availableDrugs.filter((d) => drugIds.has(d.id))
+      if (list.length > 0) out.push({ id: group.id, name: group.name, drugs: list })
+    }
+    return out
+  }, [groups, targets, publicCells, availableDrugs])
+
+  const openClass = availableClasses.find((c) => c.id === openClassId) || null
 
   // Sincroniza o URL (?f=slug1,slug2 e ?modo=alvo) para partilhar.
   useEffect(() => {
@@ -111,6 +137,7 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
     setSelectedIds([...selectedIds, id])
     setOpenCell(null)
     setQuery('')
+    setFocused(false)
   }
 
   const removeDrug = (id) => {
@@ -219,7 +246,10 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
                     type="search"
                     value={query}
                     disabled={selectedIds.length >= MAX_DRUGS}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => {
+                      setQuery(e.target.value)
+                      if (e.target.value.trim()) setOpenClassId(null)
+                    }}
                     onFocus={() => setFocused(true)}
                     onBlur={() => setTimeout(() => setFocused(false), 150)}
                     onKeyDown={(e) => {
@@ -253,6 +283,80 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
                   )}
                 </div>
               </div>
+              {availableClasses.length > 0 && (
+                <div className="cmp-classes">
+                  <span className="cmp-classes-label">{t('comparador_page.classes_label')}</span>
+                  <div className="cmp-class-chips" role="list">
+                    {availableClasses.map((cls) => {
+                      const isOpen = openClassId === cls.id
+                      return (
+                        <button
+                          key={cls.id}
+                          type="button"
+                          role="listitem"
+                          className={`cmp-class-chip${isOpen ? ' is-open' : ''}`}
+                          aria-expanded={isOpen}
+                          aria-controls={`cmp-class-panel-${cls.id}`}
+                          onClick={() => {
+                            setFocused(false)
+                            setOpenClassId(isOpen ? null : cls.id)
+                          }}
+                        >
+                          {cls.name}
+                          <span className="cmp-class-count">
+                            {t('comparador_page.explorer_drugs_count', { n: cls.drugs.length })}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {openClass && (
+                    <div
+                      id={`cmp-class-panel-${openClass.id}`}
+                      className="cmp-class-panel"
+                      role="region"
+                      aria-label={openClass.name}
+                    >
+                      <div className="cmp-class-panel-head">
+                        <strong>{openClass.name}</strong>
+                        <button
+                          type="button"
+                          className="cmp-class-close"
+                          onClick={() => setOpenClassId(null)}
+                          aria-label={t('comparador_page.close_detail')}
+                        >
+                          <X size={14} aria-hidden="true" />
+                        </button>
+                      </div>
+                      {selectedIds.length >= MAX_DRUGS && (
+                        <p className="cmp-class-max">{t('comparador_page.picker_max')}</p>
+                      )}
+                      <div className="cmp-class-list">
+                        {openClass.drugs.map((d) => {
+                          const added = selectedIds.includes(d.id)
+                          const full = !added && selectedIds.length >= MAX_DRUGS
+                          return (
+                            <button
+                              key={d.id}
+                              type="button"
+                              className="cmp-class-drug"
+                              disabled={added || full}
+                              onClick={() => addDrug(d.id)}
+                            >
+                              <span className="cmp-class-drug-name">{d.name}</span>
+                              <span className="cmp-class-drug-action">
+                                {added
+                                  ? t('comparador_page.explorer_added')
+                                  : t('comparador_page.classes_add')}
+                              </span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
               <p className="cmp-hint">{t('comparador_page.picker_hint')}</p>
             </section>
 

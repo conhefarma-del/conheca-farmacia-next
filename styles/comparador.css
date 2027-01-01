@@ -224,6 +224,170 @@ html.dark .cmp-page {
   margin: 10px 0 0;
 }
 
+/* Lista curta de classes de fármacos disponíveis */
+.cmp-page .cmp-classes {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cmp-divider);
+}
+
+.cmp-page .cmp-classes-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cmp-muted);
+  margin-bottom: 8px;
+}
+
+.cmp-page .cmp-class-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cmp-page .cmp-class-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--cmp-divider);
+  background: var(--cmp-bg);
+  color: var(--cmp-deep);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cmp-page .cmp-class-chip:hover {
+  border-color: var(--cmp-accent);
+}
+
+.cmp-page .cmp-class-chip.is-open {
+  background: var(--cmp-soft);
+  border-color: var(--cmp-accent);
+}
+
+.cmp-page .cmp-class-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cmp-muted);
+  white-space: nowrap;
+}
+
+.cmp-page .cmp-class-panel {
+  margin-top: 10px;
+  border: 1px solid var(--cmp-divider);
+  border-radius: 12px;
+  background: var(--cmp-bg);
+  padding: 10px;
+}
+
+.cmp-page .cmp-class-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--cmp-deep);
+}
+
+.cmp-page .cmp-class-close {
+  border: 0;
+  background: transparent;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cmp-muted);
+  cursor: pointer;
+}
+
+.cmp-page .cmp-class-close:hover {
+  background: var(--cmp-bg-alt);
+  color: var(--cmp-deep);
+}
+
+.cmp-page .cmp-class-max {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--cmp-muted);
+}
+
+.cmp-page .cmp-class-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.cmp-page .cmp-class-drug {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--cmp-divider);
+  background: var(--cmp-bg-alt);
+  color: var(--cmp-deep);
+  border-radius: 9px;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cmp-page .cmp-class-drug:hover:not(:disabled) {
+  border-color: var(--cmp-accent);
+  background: var(--cmp-soft);
+}
+
+.cmp-page .cmp-class-drug:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.cmp-page .cmp-class-drug-name {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cmp-page .cmp-class-drug-action {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cmp-accent);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .cmp-page .cmp-class-chips {
+    gap: 6px;
+  }
+
+  .cmp-page .cmp-class-chip {
+    padding: 8px 12px;
+  }
+
+  .cmp-page .cmp-class-list {
+    grid-template-columns: 1fr;
+    max-height: 280px;
+  }
+
+  .cmp-page .cmp-class-drug {
+    padding: 11px 12px;
+  }
+}
+
 .cmp-page .cmp-toolbar {
   display: flex;
   flex-wrap: wrap;
