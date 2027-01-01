@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, CheckCircle2, ShieldCheck, Users, UserX, Hourglass } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, ShieldCheck, Users, UserX, Hourglass, FileDown, FileSpreadsheet } from 'lucide-react'
 import KpiCards from '@/components/admin/KpiCards'
 import {
   InscricoesArea,
@@ -50,6 +50,14 @@ export default function InscricoesAnalyticsPage({
 
   const eventoFiltro = eventos.find((e) => e.id === filtroEvento)
 
+  const queryExport = () => {
+    const params = new URLSearchParams()
+    if (filtroEvento) params.set('evento', filtroEvento)
+    if (filtroEstado) params.set('estado', filtroEstado)
+    const qs = params.toString()
+    return qs ? `&${qs}` : ''
+  }
+
   return (
     <div className="admin-inscritos admin-analytics">
       <div className="admin-page-header has-action">
@@ -64,6 +72,18 @@ export default function InscricoesAnalyticsPage({
           </p>
         </div>
         <div className="admin-page-actions">
+          <a
+            className="admin-btn admin-btn-secondary"
+            href={`/api/admin/inscricoes/estatisticas/export?formato=pdf${queryExport()}`}
+          >
+            <FileDown size={16} /> PDF
+          </a>
+          <a
+            className="admin-btn admin-btn-secondary"
+            href={`/api/admin/inscricoes/estatisticas/export?formato=xlsx${queryExport()}`}
+          >
+            <FileSpreadsheet size={16} /> Excel
+          </a>
           <Link className="admin-btn admin-btn-secondary" href={`/${lang}/admin/inscritos`}>
             <ArrowLeft size={16} /> Inscritos
           </Link>
