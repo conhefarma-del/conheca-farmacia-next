@@ -15,7 +15,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
  *   - loading: mostra "A carregar…" sem desmontar o gráfico
  */
 
-const SERIES = [
+const SERIES_PADRAO = [
   { key: 'visitas', label: 'Visitas', color: 'var(--chart-1)' },
   { key: 'inscricoes', label: 'Inscrições', color: 'var(--chart-2)' },
 ]
@@ -63,7 +63,13 @@ function longDate(iso) {
   return `${parts[2]}/${parts[1]}/${parts[0]}`
 }
 
-export default function ActivityAreaChart({ data = [], height = 260, loading = false }) {
+export default function ActivityAreaChart({
+  data = [],
+  height = 260,
+  loading = false,
+  series = SERIES_PADRAO,
+  ariaLabel = 'Visitas e inscrições por dia',
+}) {
   const wrapRef = useRef(null)
   const [width, setWidth] = useState(0)
   const [hoverIndex, setHoverIndex] = useState(null)
@@ -81,23 +87,22 @@ export default function ActivityAreaChart({ data = [], height = 260, loading = f
     return () => observer.disconnect()
   }, [])
 
-  const rows = useMemo(
-    () =>
-      (Array.isArray(data) ? data : [])
-        .filter((row) => row && row.dia)
-        .map((row) => ({
-          dia: row.dia,
-          visitas: Number(row.visitas) || 0,
-          inscricoes: Number(row.inscricoes) || 0,
-        })),
-    [data]
-  )
+  const rows = useMemo(() => {
+    const ativas = Array.isArray(series) && series.length > 0 ? series : SERIES_PADRAO
+    return (Array.isArray(data) ? data : [])
+      .filter((row) => row && row.dia)
+      .map((row) => {
+        const out = { dia: row.dia }
+        for (const s of ativas) out[s.key] = Number(row[s.key]) || 0
+        return out
+      })
+  }, [data, series])
 
   const innerW = Math.max(0, width - M.left - M.right)
   const innerH = Math.max(0, height - M.top - M.bottom)
   const max = useMemo(
-    () => niceMax(Math.max(1, ...rows.map((row) => Math.max(row.visitas, row.inscricoes)))),
-    [rows]
+    () => niceMax(Math.max(1, ...rows.map((row) => Math.max(...series.map((s) => row[s.key] || 0))))),
+    [rows, series]
   )
 
   const xAt = (index) =>
@@ -133,6 +138,8 @@ export default function ActivityAreaChart({ data = [], height = 260, loading = f
 
   const hasData = rows.length >= 2
 
+  const seriesAtivas = Array.isArray(series) && series.length > 0 ? series : SERIES_PADRAO
+
   return (
     <div
       ref={wrapRef}
@@ -143,7 +150,7 @@ export default function ActivityAreaChart({ data = [], height = 260, loading = f
     >
       {hasData && width > 0 ? (
         <>
-          <svg width={width} height={height} role="img" aria-label="Visitas e inscrições por dia">
+          <svg width={width} height={height} role="img" aria-label={ariaLabel}>
             {ticks.map((tick) => {
               const y = yAt(tick)
               return (
@@ -168,7 +175,7 @@ export default function ActivityAreaChart({ data = [], height = 260, loading = f
               )
             })}
 
-            {SERIES.map((serie) => {
+            {seriesAtivas.map((serie) => {
               const points = rows.map((row, i) => [xAt(i), yAt(row[serie.key])])
               const line = smoothPath(points)
               const area = `${line} L${xAt(rows.length - 1)} ${M.top + innerH} L${xAt(0)} ${
@@ -200,7 +207,7 @@ export default function ActivityAreaChart({ data = [], height = 260, loading = f
                   strokeWidth={1}
                   strokeDasharray="3 3"
                 />
-                {SERIES.map((serie) => (
+                {seriesAtivas.map((serie) => (
                   <circle
                     key={serie.key}
                     cx={xAt(hoverIndex)}
@@ -230,7 +237,7 @@ export default function ActivityAreaChart({ data = [], height = 260, loading = f
           {hovered ? (
             <div className="admin-area-tip" style={{ left: tipX }}>
               <div className="admin-area-tip-date">{longDate(hovered.dia)}</div>
-              {SERIES.map((serie) => (
+              {seriesAtivas.map((serie) => (
                 <div key={serie.key} className="admin-area-tip-row">
                   <span className="admin-area-dot" style={{ background: serie.color }} />
                   <span className="admin-area-tip-label">{serie.label}</span>

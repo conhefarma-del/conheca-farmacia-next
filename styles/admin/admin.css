@@ -5537,3 +5537,39 @@ html.dark .admin-main-content {
     justify-content: center;
   }
 }
+
+/* =============================================
+   INSCRIÇÕES — ANÁLISE (dashboard de inscritos)
+   ============================================= */
+
+.admin-analytics-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.admin-analytics-grid .admin-dashboard-card {
+  min-width: 0;
+}
+
+.admin-analytics-wide {
+  grid-column: 1 / -1;
+}
+
+.admin-analytics-grid .admin-dashboard-card h3 {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 768px) {
+  .admin-analytics-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

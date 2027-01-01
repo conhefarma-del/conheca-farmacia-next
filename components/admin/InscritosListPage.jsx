@@ -335,6 +335,12 @@ export default function InscritosListPage({
         <div className="admin-page-actions">
           <a
             className="admin-btn admin-btn-secondary"
+            href={`/${lang}/admin/inscritos/estatisticas`}
+          >
+            Análise
+          </a>
+          <a
+            className="admin-btn admin-btn-secondary"
             href={`/api/admin/inscricoes/export?${new URLSearchParams({
               ...(termo ? { q: termo } : {}),
               ...(filtroEvento ? { evento: filtroEvento } : {}),

@@ -36,6 +36,7 @@ import {
   Building2,
   Images,
   Table2,
+  BarChart3,
 } from 'lucide-react'
 
 /**
@@ -210,8 +211,10 @@ export default function AdminSidebar({ lang, user, onLogout }) {
           {(() => {
             const eventosHref = `/${lang}/admin/eventos`
             const inscritosHref = `/${lang}/admin/inscritos`
+            const analiseHref = `/${lang}/admin/inscritos/estatisticas`
             const organizacoesHref = `/${lang}/admin/organizacoes`
             const eventosActive = isActive(eventosHref)
+            const analiseActive = pathname === analiseHref
             const inscritosActive = isActive(inscritosHref)
             const organizacoesActive = isActive(organizacoesHref)
             const grupoAtivo = eventosActive || inscritosActive || organizacoesActive
@@ -237,8 +240,11 @@ export default function AdminSidebar({ lang, user, onLogout }) {
                 </div>
                 {aberto && (
                   <div className="admin-nav-submenu">
-                    <Link href={inscritosHref} className={inscritosActive ? 'active' : ''}>
+                    <Link href={inscritosHref} className={inscritosActive && !analiseActive ? 'active' : ''}>
                       <Users size={14} /> Inscritos
+                    </Link>
+                    <Link href={analiseHref} className={analiseActive ? 'active' : ''}>
+                      <BarChart3 size={14} /> Análise
                     </Link>
                     <Link href={organizacoesHref} className={organizacoesActive ? 'active' : ''}>
                       <Building2 size={14} /> Organizações

@@ -172,7 +172,23 @@ export default function Header({ lang, t, onToggleDrawer }) {
     <header className="header">
       <nav className="nav-container">
         <Link href={`/${lang}`} className="logo">
-          <Image src="/logo/3.png" alt="Conheça Farmácia" width={120} height={40} priority />
+          <Image
+            src="/logo/3.png"
+            alt="Conheça Farmácia"
+            width={120}
+            height={40}
+            priority
+            className="logo-light"
+          />
+          <Image
+            src="/logo/logo-principal-branco.svg"
+            alt=""
+            aria-hidden="true"
+            width={120}
+            height={40}
+            priority
+            className="logo-dark"
+          />
         </Link>
 
         <div className="nav-links" ref={navRef}>
