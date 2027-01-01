@@ -1695,6 +1695,7 @@
     "explorer_add": "Add to comparison",
     "explorer_added": "Added ✓",
     "explorer_tray_hint": "Choose 2 to 4 drugs to compare side by side.",
+    "explorer_tray_title": "To compare ({n})",
     "explorer_tray_go": "Compare {n} selected",
     "explorer_tray_min": "Choose at least 2",
     "clear": "Clear",

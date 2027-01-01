@@ -1,7 +1,7 @@
 'use client'
 
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { FlaskConical } from 'lucide-react'
+import { FlaskConical, X } from 'lucide-react'
 import { LangContext } from '@/lib/contexts'
 import LevelBadge, { LEVEL_ORDER } from './LevelBadge'
 
@@ -180,33 +180,53 @@ export default function TargetExplorer({
       </div>
 
       {tray.length > 0 && (
-        <div className="cmp-tray">
-          <div>
-            <div className="cmp-tray-chips">
-              {tray.map((id) => (
-                <span key={id} className="cmp-tray-chip">
-                  {drugById.get(id)?.name || '—'}
-                </span>
-              ))}
+        <>
+          <div
+            className="cmp-tray"
+            role="region"
+            aria-label={t('comparador_page.explorer_tray_title', { n: tray.length })}
+          >
+            <div className="cmp-tray-main">
+              <div className="cmp-tray-title">
+                {t('comparador_page.explorer_tray_title', { n: tray.length })}
+              </div>
+              <div className="cmp-tray-chips">
+                {tray.map((id) => {
+                  const name = drugById.get(id)?.name || '—'
+                  return (
+                    <span key={id} className="cmp-tray-chip">
+                      {name}
+                      <button
+                        type="button"
+                        onClick={() => onToggleTray(id)}
+                        aria-label={t('comparador_page.remove_drug', { name })}
+                      >
+                        <X size={12} aria-hidden="true" />
+                      </button>
+                    </span>
+                  )
+                })}
+              </div>
+              <div className="cmp-tray-hint">{t('comparador_page.explorer_tray_hint')}</div>
             </div>
-            <div className="cmp-tray-hint">{t('comparador_page.explorer_tray_hint')}</div>
+            <div className="cmp-tray-actions">
+              <button type="button" className="cmp-btn cmp-btn-ghost cmp-btn-sm" onClick={onClearTray}>
+                {t('comparador_page.clear')}
+              </button>
+              <button
+                type="button"
+                className="cmp-btn cmp-btn-primary cmp-btn-sm"
+                disabled={tray.length < 2}
+                onClick={onCompareTray}
+              >
+                {tray.length < 2
+                  ? t('comparador_page.explorer_tray_min')
+                  : t('comparador_page.explorer_tray_go', { n: tray.length })}
+              </button>
+            </div>
           </div>
-          <div className="cmp-tray-actions">
-            <button type="button" className="cmp-btn cmp-btn-ghost cmp-btn-sm" onClick={onClearTray}>
-              {t('comparador_page.clear')}
-            </button>
-            <button
-              type="button"
-              className="cmp-btn cmp-btn-primary cmp-btn-sm"
-              disabled={tray.length < 2}
-              onClick={onCompareTray}
-            >
-              {tray.length < 2
-                ? t('comparador_page.explorer_tray_min')
-                : t('comparador_page.explorer_tray_go', { n: tray.length })}
-            </button>
-          </div>
-        </div>
+          <div className="cmp-tray-spacer" aria-hidden="true" />
+        </>
       )}
     </>
   )

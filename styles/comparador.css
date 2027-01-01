@@ -933,9 +933,11 @@ html.dark .cmp-page {
 }
 
 .cmp-page .cmp-tray {
-  position: sticky;
+  position: fixed;
+  left: 50%;
   bottom: 16px;
-  margin-top: 22px;
+  transform: translateX(-50%);
+  width: min(1000px, calc(100% - 32px));
   background: var(--cmp-primary);
   color: #fff;
   border-radius: 16px;
@@ -946,7 +948,21 @@ html.dark .cmp-page {
   align-items: center;
   justify-content: space-between;
   box-shadow: 0 10px 30px rgba(0, 42, 50, 0.18);
-  z-index: 10;
+  z-index: 40;
+}
+
+.cmp-page .cmp-tray-main {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.cmp-page .cmp-tray-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  margin-bottom: 6px;
 }
 
 .cmp-page .cmp-tray-chips {
@@ -956,11 +972,48 @@ html.dark .cmp-page {
 }
 
 .cmp-page .cmp-tray-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 6px 8px 6px 12px;
   font-size: 12.5px;
   font-weight: 600;
+}
+
+.cmp-page .cmp-tray-chip button {
+  border: 0;
+  background: transparent;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cmp-page .cmp-tray-chip button:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.cmp-page .cmp-tray-spacer {
+  height: 116px;
+}
+
+@media (max-width: 720px) {
+  .cmp-page .cmp-tray {
+    bottom: 10px;
+    width: calc(100% - 16px);
+    padding: 12px 14px;
+  }
+
+  .cmp-page .cmp-tray-spacer {
+    height: 215px;
+  }
 }
 
 .cmp-page .cmp-tray-hint {
