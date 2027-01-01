@@ -2,7 +2,20 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, CheckCircle2, ShieldCheck, Users, UserX, Hourglass, FileDown, FileSpreadsheet } from 'lucide-react'
+import {
+  ArrowLeft,
+  CheckCircle2,
+  ShieldCheck,
+  Users,
+  UserX,
+  Hourglass,
+  FileDown,
+  FileSpreadsheet,
+  SlidersHorizontal,
+  CalendarDays,
+  ChevronDown,
+  FilterX,
+} from 'lucide-react'
 import KpiCards from '@/components/admin/KpiCards'
 import {
   InscricoesArea,
@@ -90,36 +103,66 @@ export default function InscricoesAnalyticsPage({
         </div>
       </div>
 
-      <div className="admin-analytics-filters">
-        <label className="admin-sheet-sort">
-          Evento
-          <select
-            value={filtroEvento}
-            onChange={(e) => navegar({ evento: e.target.value })}
-            aria-label="Filtrar por evento"
+      <div className="admin-analytics-filterbar">
+        <div className="admin-analytics-filterbar-head">
+          <span className="admin-analytics-filterbar-title">
+            <SlidersHorizontal size={15} /> Filtros
+          </span>
+          {(filtroEvento || filtroEstado) && (
+            <button
+              type="button"
+              className="admin-analytics-clear"
+              onClick={() => navegar({ evento: '', estado: '' })}
+            >
+              <FilterX size={14} /> Limpar filtros
+            </button>
+          )}
+        </div>
+
+        <div className="admin-analytics-filterbar-body">
+          <label
+            className={`admin-analytics-field admin-analytics-field-event${filtroEvento ? ' is-active' : ''}`}
           >
-            <option value="">Todos os eventos</option>
-            {eventos.map((ev) => (
-              <option key={ev.id} value={ev.id}>
-                {ev.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="admin-sheet-sort">
-          Estado
-          <select
-            value={filtroEstado}
-            onChange={(e) => navegar({ estado: e.target.value })}
-            aria-label="Filtrar por estado"
-          >
-            {ESTADOS.map((estado) => (
-              <option key={estado.value} value={estado.value}>
-                {estado.label}
-              </option>
-            ))}
-          </select>
-        </label>
+            <span className="admin-analytics-field-label">
+              <CalendarDays size={14} /> Evento
+            </span>
+            <span className="admin-analytics-select-wrap">
+              <select
+                value={filtroEvento}
+                onChange={(e) => navegar({ evento: e.target.value })}
+                aria-label="Filtrar por evento"
+              >
+                <option value="">Todos os eventos</option>
+                {eventos.map((ev) => (
+                  <option key={ev.id} value={ev.id}>
+                    {ev.title}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} aria-hidden="true" />
+            </span>
+          </label>
+
+          <div className="admin-analytics-field admin-analytics-field-estado">
+            <span className="admin-analytics-field-label">Estado</span>
+            <div className="admin-analytics-pills" role="group" aria-label="Filtrar por estado">
+              {ESTADOS.map((estado) => {
+                const ativo = filtroEstado === estado.value
+                return (
+                  <button
+                    key={estado.value || 'todas'}
+                    type="button"
+                    className={`admin-analytics-pill${ativo ? ' is-active' : ''}`}
+                    aria-pressed={ativo}
+                    onClick={() => navegar({ estado: estado.value })}
+                  >
+                    {estado.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </div>
       </div>
 
       <KpiCards
@@ -149,6 +192,34 @@ export default function InscricoesAnalyticsPage({
             <InscricoesBarras items={dados.eventos || []} />
           </div>
         )}
+
+        <div className="admin-dashboard-card">
+          <h3>Descarregar PDF por evento</h3>
+          {eventos.length === 0 ? (
+            <p className="admin-chart-empty">Sem eventos.</p>
+          ) : (
+            <ul className="admin-analytics-pdf-list">
+              {eventos.map((ev) => {
+                const params = new URLSearchParams({ formato: 'pdf', evento: ev.id })
+                if (filtroEstado) params.set('estado', filtroEstado)
+                return (
+                  <li key={ev.id} className="admin-analytics-pdf-row">
+                    <span className="admin-analytics-pdf-name" title={ev.title}>
+                      {ev.title}
+                    </span>
+                    <a
+                      className="admin-btn admin-btn-secondary admin-analytics-pdf-link"
+                      href={`/api/admin/inscricoes/estatisticas/export?${params.toString()}`}
+                      title={`Descarregar PDF de ${ev.title}`}
+                    >
+                      <FileDown size={14} /> PDF
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
 
         <div className="admin-dashboard-card">
           <h3>Género</h3>
