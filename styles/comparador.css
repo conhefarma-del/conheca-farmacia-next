@@ -1371,3 +1371,115 @@ html.dark .cmp-page {
   border-radius: 16px;
   background: var(--cmp-bg-alt);
 }
+
+/* ---- Loading skeleton (/comparar) ---- */
+.cmp-page .cmp-skel {
+  background: var(--cmp-divider);
+  border-radius: 8px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.cmp-page .cmp-skel-title {
+  width: 18rem;
+  height: 3rem;
+  border-radius: 12px;
+}
+
+.cmp-page .cmp-skel-subtitle {
+  width: 24rem;
+  max-width: 100%;
+  height: 1.25rem;
+  opacity: 0.6;
+}
+
+.cmp-page .cmp-skel-tabs {
+  width: 18rem;
+  height: 2.75rem;
+  border-radius: 999px;
+}
+
+.cmp-page .cmp-skel-chips {
+  flex: 1 1 320px;
+  height: 2.4rem;
+}
+
+.cmp-page .cmp-skel-search {
+  flex: 0 1 22rem;
+  min-width: 14rem;
+  height: 2.4rem;
+}
+
+.cmp-page .cmp-skel-label {
+  width: 9rem;
+  height: 0.75rem;
+  margin-bottom: 10px;
+  opacity: 0.6;
+}
+
+.cmp-page .cmp-skel-chip {
+  height: 2.1rem;
+  border-radius: 999px;
+  opacity: 0.55;
+}
+
+.cmp-page .cmp-skel-hint {
+  width: 21rem;
+  max-width: 100%;
+  height: 0.75rem;
+  margin-top: 12px;
+  opacity: 0.5;
+}
+
+.cmp-page .cmp-skel-badge {
+  width: 5.6rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  opacity: 0.6;
+}
+
+.cmp-page .cmp-skel-toggle {
+  width: 7.5rem;
+  height: 1.1rem;
+  opacity: 0.55;
+}
+
+.cmp-page .cmp-skel-empty {
+  height: 9rem;
+  background: var(--cmp-bg-alt);
+}
+
+.cmp-page .cmp-skel-empty-line {
+  width: 16rem;
+  max-width: 70%;
+  height: 0.9rem;
+}
+
+.cmp-page .cmp-skel-sources {
+  width: 12rem;
+  max-width: 100%;
+  height: 1rem;
+  margin-top: 22px;
+  opacity: 0.5;
+}
+
+.cmp-page .cmp-skel-disclaimer-line {
+  width: 100%;
+  height: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .cmp-page .cmp-skel-title {
+    width: 13rem;
+    height: 2.4rem;
+  }
+
+  .cmp-page .cmp-skel-tabs {
+    width: 16rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-page .cmp-skel {
+    animation: none;
+  }
+}

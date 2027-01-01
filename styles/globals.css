@@ -9997,6 +9997,12 @@ html.dark .class-atc-code { color: #8fe0bd; }
   border-color: var(--color-brand-accent);
   color: var(--color-brand-accent);
 }
+.class-detail-body {
+  padding-bottom: 88px;
+}
+@media (max-width: 720px) {
+  .class-detail-body { padding-bottom: 56px; }
+}
 .class-pager {
   display: flex;
   justify-content: space-between;

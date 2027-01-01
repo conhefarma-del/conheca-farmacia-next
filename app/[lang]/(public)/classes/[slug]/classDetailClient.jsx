@@ -77,7 +77,7 @@ export default function ClassDetailClient({ lang, cls }) {
         </div>
       </section>
 
-      <div className="container-center">
+      <div className="container-center class-detail-body">
         {/* Descrição: O que são */}
         {cls.description && (
           <section className="medicamento-section">

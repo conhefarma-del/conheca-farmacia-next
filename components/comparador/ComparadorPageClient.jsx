@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, ChevronRight, Search, X } from 'lucide-react'
 import { LangContext } from '@/lib/contexts'
 import '@/styles/comparador.css'
@@ -80,6 +80,37 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
   const [openClassId, setOpenClassId] = useState(null)
   const [showAllClasses, setShowAllClasses] = useState(false)
   const [classLimit, setClassLimit] = useState(6)
+  const classPanelRef = useRef(null)
+  const lastClassChipRef = useRef(null)
+
+  const scrollBehavior = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth'
+
+  const closeClassPanel = () => {
+    setOpenClassId(null)
+    requestAnimationFrame(() => {
+      lastClassChipRef.current?.scrollIntoView({
+        behavior: scrollBehavior(),
+        block: 'center',
+      })
+    })
+  }
+
+  // Ao abrir uma classe, leva o painel de opções para o ecrã (importante no
+  // mobile quando todas as classes estão expandidas e o painel fica longe).
+  useEffect(() => {
+    if (!openClassId) return
+    const id = requestAnimationFrame(() => {
+      classPanelRef.current?.scrollIntoView({
+        behavior: scrollBehavior(),
+        block: 'center',
+      })
+    })
+    return () => cancelAnimationFrame(id)
+  }, [openClassId])
 
   // Em desktop mostram-se 6 classes; em mobile mostram-se 3 antes do botão
   // «Ver mais».
@@ -309,9 +340,14 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
                           className={`cmp-class-chip${isOpen ? ' is-open' : ''}`}
                           aria-expanded={isOpen}
                           aria-controls={`cmp-class-panel-${cls.id}`}
-                          onClick={() => {
+                          onClick={(e) => {
                             setFocused(false)
-                            setOpenClassId(isOpen ? null : cls.id)
+                            if (isOpen) {
+                              closeClassPanel()
+                            } else {
+                              lastClassChipRef.current = e.currentTarget
+                              setOpenClassId(cls.id)
+                            }
                           }}
                         >
                           {cls.name}
@@ -327,7 +363,7 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
                         className="cmp-class-chip cmp-class-more"
                         onClick={() => {
                           setShowAllClasses((v) => !v)
-                          if (showAllClasses) setOpenClassId(null)
+                          if (showAllClasses) closeClassPanel()
                         }}
                       >
                         {showAllClasses
@@ -338,6 +374,7 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
                   </div>
                   {openClass && (
                     <div
+                      ref={classPanelRef}
                       id={`cmp-class-panel-${openClass.id}`}
                       className="cmp-class-panel"
                       role="region"
@@ -348,7 +385,7 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
                         <button
                           type="button"
                           className="cmp-class-close"
-                          onClick={() => setOpenClassId(null)}
+                          onClick={closeClassPanel}
                           aria-label={t('comparador_page.close_detail')}
                         >
                           <X size={14} aria-hidden="true" />
