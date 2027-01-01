@@ -15,7 +15,7 @@ import {
   deleteComparisonTarget,
 } from '@/lib/actions/comparador'
 
-const KIND_LABELS = { bacteria: 'Bactérias', chronic: 'Crónicas' }
+const KIND_LABELS = { bacteria: 'Bactérias', chronic: 'Crónicas', class: 'Classe terapêutica' }
 const STATUS_LABELS = { draft: 'Rascunho', published: 'Publicado' }
 
 function slugify(str) {
