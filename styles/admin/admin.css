@@ -5770,3 +5770,33 @@ html.dark .admin-main-content {
     justify-content: center;
   }
 }
+
+/* =============================================
+   ANÁLISE DE INSCRIÇÕES — GRÁFICOS BKLIT
+   ============================================= */
+
+.admin-bklit-chart {
+  width: 100%;
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.admin-bklit-donut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding-top: 8px;
+}
+
+.admin-bklit-donut > :last-child {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .admin-bklit-donut {
+    gap: 12px;
+  }
+}

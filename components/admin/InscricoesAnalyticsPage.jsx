@@ -4,8 +4,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, CheckCircle2, ShieldCheck, Users, UserX, Hourglass } from 'lucide-react'
 import KpiCards from '@/components/admin/KpiCards'
-import CategoryBarChart from '@/components/admin/charts/CategoryBarChart'
-import ActivityAreaChart from '@/components/admin/charts/ActivityAreaChart'
+import {
+  InscricoesArea,
+  InscricoesBarras,
+  InscricoesDonut,
+  InscricoesFunil,
+} from '@/components/admin/charts/BklitInscricoes'
 
 /**
  * InscricoesAnalyticsPage — análise das fichas de inscrição.
@@ -13,6 +17,8 @@ import ActivityAreaChart from '@/components/admin/charts/ActivityAreaChart'
  * Números de topo e distribuições por género, nível académico, profissão,
  * faixa etária, origem, município e evento. Filtros (evento e estado) vivem
  * na URL e são aplicados no servidor.
+ *
+ * Gráficos com bklit (@bklit/ui): área, barras horizontais, donut e funil.
  */
 
 const ESTADOS = [
@@ -21,8 +27,6 @@ const ESTADOS = [
   { value: 'lista_espera', label: 'Lista de espera' },
   { value: 'cancelada', label: 'Canceladas' },
 ]
-
-const SERIE_INSCRICOES = [{ key: 'inscricoes', label: 'Inscrições', color: 'var(--chart-2)' }]
 
 export default function InscricoesAnalyticsPage({
   lang,
@@ -111,55 +115,49 @@ export default function InscricoesAnalyticsPage({
       <div className="admin-analytics-grid">
         <div className="admin-dashboard-card admin-analytics-wide">
           <h3>Inscrições por dia (últimos 30 dias)</h3>
-          <ActivityAreaChart
-            data={dados.serie || []}
-            series={SERIE_INSCRICOES}
-            ariaLabel="Inscrições por dia"
-            height={220}
-          />
-          <div className="admin-chart-legend">
-            <span className="admin-chart-legend-item">
-              <span className="admin-area-dot" style={{ background: 'var(--chart-2)' }} />
-              Inscrições
-            </span>
-          </div>
+          <InscricoesArea serie={dados.serie || []} />
+        </div>
+
+        <div className="admin-dashboard-card admin-analytics-wide">
+          <h3>Funil de presença</h3>
+          <InscricoesFunil dados={dados} />
         </div>
 
         {!filtroEvento && (
           <div className="admin-dashboard-card">
             <h3>Inscrições por evento</h3>
-            <CategoryBarChart items={dados.eventos || []} />
+            <InscricoesBarras items={dados.eventos || []} />
           </div>
         )}
 
         <div className="admin-dashboard-card">
           <h3>Género</h3>
-          <CategoryBarChart items={dados.genero || []} />
+          <InscricoesDonut items={dados.genero || []} centroLabel="Inscrições" />
         </div>
 
         <div className="admin-dashboard-card">
           <h3>Nível académico</h3>
-          <CategoryBarChart items={dados.nivel || []} />
+          <InscricoesBarras items={dados.nivel || []} />
         </div>
 
         <div className="admin-dashboard-card">
           <h3>Profissão</h3>
-          <CategoryBarChart items={dados.profissao || []} />
+          <InscricoesBarras items={dados.profissao || []} />
         </div>
 
         <div className="admin-dashboard-card">
           <h3>Faixa etária</h3>
-          <CategoryBarChart items={dados.faixa || []} />
+          <InscricoesBarras items={dados.faixa || []} />
         </div>
 
         <div className="admin-dashboard-card">
           <h3>Como nos conheceu</h3>
-          <CategoryBarChart items={dados.origem || []} />
+          <InscricoesBarras items={dados.origem || []} />
         </div>
 
         <div className="admin-dashboard-card">
           <h3>Município (top 10)</h3>
-          <CategoryBarChart items={dados.municipio || []} />
+          <InscricoesBarras items={dados.municipio || []} />
         </div>
       </div>
     </div>
