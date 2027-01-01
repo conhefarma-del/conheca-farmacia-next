@@ -805,6 +805,58 @@ html.dark .cmp-page {
   background: var(--cmp-bg);
 }
 
+.cmp-page .cmp-target-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--cmp-divider);
+  background: var(--cmp-bg-alt);
+  color: var(--cmp-muted);
+}
+
+.cmp-page .cmp-target-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--cmp-deep);
+}
+
+.cmp-page .cmp-target-search input::placeholder {
+  color: var(--cmp-muted);
+}
+
+.cmp-page .cmp-target-empty {
+  padding: 18px 14px;
+  font-size: 13px;
+  color: var(--cmp-muted);
+}
+
+.cmp-page .cmp-back-selection {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 10px;
+  padding: 5px 10px;
+  border: 1px solid var(--cmp-divider);
+  border-radius: 999px;
+  background: var(--cmp-bg);
+  color: var(--cmp-deep);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cmp-page .cmp-back-selection:hover {
+  border-color: var(--cmp-accent);
+  color: var(--cmp-accent);
+}
+
 .cmp-page .cmp-group-title {
   padding: 10px 14px;
   font-size: 11px;

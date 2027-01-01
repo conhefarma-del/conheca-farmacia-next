@@ -1,7 +1,7 @@
 'use client'
 
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { FlaskConical, X } from 'lucide-react'
+import { ArrowLeft, FlaskConical, Search, X } from 'lucide-react'
 import { LangContext } from '@/lib/contexts'
 import LevelBadge, { LEVEL_ORDER } from './LevelBadge'
 
@@ -23,6 +23,8 @@ export default function TargetExplorer({
   const pendingScrollRef = useRef(false)
   const inlineRef = useRef(null)
   const desktopPanelRef = useRef(null)
+  const selectedTargetRef = useRef(null)
+  const [query, setQuery] = useState('')
 
   // No mobile os resultados abrem logo abaixo do alvo escolhido.
   useEffect(() => {
@@ -42,15 +44,28 @@ export default function TargetExplorer({
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [activeTargetId, isNarrow])
 
+  const normalize = (s) =>
+    (s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+
   const targetsByGroup = useMemo(() => {
     const hasCells = new Set(cells.map((c) => c.targetId))
+    const q = normalize(query.trim())
     const out = []
     for (const group of groups) {
-      const list = targets.filter((tg) => tg.groupId === group.id && hasCells.has(tg.id))
+      const groupMatches = q && normalize(group.name).includes(q)
+      const list = targets.filter(
+        (tg) =>
+          tg.groupId === group.id &&
+          hasCells.has(tg.id) &&
+          (!q || groupMatches || normalize(tg.name).includes(q))
+      )
       if (list.length > 0) out.push({ group, targets: list })
     }
     return out
-  }, [groups, targets, cells])
+  }, [groups, targets, cells, query])
 
   const activeTarget = targets.find((tg) => tg.id === activeTargetId) || null
   const activeGroup = activeTarget ? groups.find((g) => g.id === activeTarget.groupId) : null
@@ -67,8 +82,17 @@ export default function TargetExplorer({
       })
   }, [cells, activeTarget, drugById])
 
-  if (targetsByGroup.length === 0) {
+  const hasAnyTargets = useMemo(() => {
+    const hasCells = new Set(cells.map((c) => c.targetId))
+    return targets.some((tg) => hasCells.has(tg.id))
+  }, [targets, cells])
+
+  if (!hasAnyTargets) {
     return <div className="cmp-empty-state">{t('comparador_page.explorer_empty')}</div>
+  }
+
+  const scrollToSelection = () => {
+    selectedTargetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
   const resultsPanel = (
@@ -79,6 +103,16 @@ export default function TargetExplorer({
     >
       {activeTarget && (
         <div className="cmp-explorer-head">
+          {!isNarrow && (
+            <button
+              type="button"
+              className="cmp-back-selection"
+              onClick={scrollToSelection}
+            >
+              <ArrowLeft size={14} aria-hidden="true" />
+              {t('comparador_page.explorer_back_to_selection')}
+            </button>
+          )}
           <h2>{activeTarget.name}</h2>
           <p>
             {activeGroup?.name}
@@ -134,6 +168,21 @@ export default function TargetExplorer({
     <>
       <div className="cmp-explorer-grid">
         <aside className="cmp-target-list" aria-label={t('comparador_page.explorer_targets')}>
+          <div className="cmp-target-search">
+            <Search size={15} aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('comparador_page.explorer_search_placeholder')}
+              aria-label={t('comparador_page.explorer_search_placeholder')}
+            />
+          </div>
+          {targetsByGroup.length === 0 && (
+            <div className="cmp-target-empty">
+              {t('comparador_page.explorer_no_results')}
+            </div>
+          )}
           {targetsByGroup.map(({ group, targets: list }) => (
             <div key={group.id}>
               <div className="cmp-group-title">{group.name}</div>
@@ -149,6 +198,9 @@ export default function TargetExplorer({
                   <div key={tg.id}>
                     <button
                       type="button"
+                      ref={(el) => {
+                        if (isActive) selectedTargetRef.current = el
+                      }}
                       aria-current={isActive ? 'true' : undefined}
                       aria-expanded={isNarrow ? isActive : undefined}
                       onClick={() => {
