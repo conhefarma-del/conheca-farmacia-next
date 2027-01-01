@@ -4,7 +4,7 @@ import { useState, useEffect, useContext, useCallback } from 'react'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Atom, BookOpen, CalendarDays, ClipboardList, FileText, Layers, Mic, Microscope, Pill, Search, ShieldAlert, UserRound, Users } from 'lucide-react'
+import { Atom, BookOpen, CalendarDays, ClipboardList, FileText, Layers, Mic, Microscope, Pill, Search, ShieldAlert, Tags, UserRound, Users } from 'lucide-react'
 import { LangContext } from '@/lib/contexts'
 import { featureEnabled } from '@/lib/features'
 import { BLUR_PLACEHOLDER } from '@/lib/images'
@@ -100,6 +100,9 @@ export default function PesquisaPageClient({ lang }) {
     allResults.entrevistados.forEach(item => items.push({ ...item, type: 'entrevistados' }))
     allResults.flashcards.forEach(item => items.push({ ...item, type: 'flashcards' }))
     allResults.alvos.forEach(item => items.push({ ...item, type: 'alvos' }))
+    if (allResults.classes) {
+      allResults.classes.forEach(item => items.push({ ...item, type: 'classes' }))
+    }
 
     items.sort((a, b) => {
       const da = a.published_date || a.date || ''
@@ -134,7 +137,7 @@ export default function PesquisaPageClient({ lang }) {
       updateUrl(q, tVal || tipo, o || ordem, 1)
     } catch (err) {
       console.error('Search error:', err)
-      setAllResults({ articles: [], events: [], guides: [], protocolos: [], cientificos: [], autores: [], farmacos: [], interacoes: [], entrevistas: [], entrevistados: [], flashcards: [], alvos: [], total: 0 })
+      setAllResults({ articles: [], events: [], guides: [], protocolos: [], cientificos: [], autores: [], farmacos: [], classes: [], interacoes: [], entrevistas: [], entrevistados: [], flashcards: [], alvos: [], total: 0 })
     } finally {
       setLoading(false)
     }
@@ -188,7 +191,8 @@ export default function PesquisaPageClient({ lang }) {
     if (item.type === 'protocolos') return `/${lang}/protocolos/${item.slug}`
     if (item.type === 'cientificos') return `/${lang}/cientificos/${item.slug}`
     if (item.type === 'autores') return `/${lang}/cientificos/autores/${item.slug}`
-    if (item.type === 'farmacos') return `/${lang}/interacoes?farmaco=${item.slug}`
+    if (item.type === 'farmacos') return `/${lang}/${lang === 'en' ? 'medicine' : 'medicamento'}/${item.slug}`
+    if (item.type === 'classes') return `/${lang}/classes/${item.slug}`
     if (item.type === 'interacoes') {
       const base = `/${lang}/interacoes?aba=${item.tab}`
       if (item.tab === 0 && item.drugSlugA && item.drugSlugB) {
@@ -230,6 +234,7 @@ export default function PesquisaPageClient({ lang }) {
     cientificos: Microscope,
     autores: Users,
     farmacos: Pill,
+    classes: Tags,
     interacoes: ShieldAlert,
     entrevistas: Mic,
     entrevistados: UserRound,
@@ -244,6 +249,7 @@ export default function PesquisaPageClient({ lang }) {
     cientificos: 'search.cientificos',
     autores: 'search.autores',
     farmacos: 'search.farmacos',
+    classes: 'search.classes',
     interacoes: 'search.interacoes',
     entrevistas: 'search.entrevistas',
     entrevistados: 'search.entrevistados',
@@ -317,7 +323,7 @@ export default function PesquisaPageClient({ lang }) {
           {/* Filters & Sort */}
           <div className="search-filters">
             <div className="search-type-filters">
-              {['todos', 'artigos', 'eventos', 'guias', 'protocolos', 'cientificos', 'autores', 'interacoes', 'farmacos', 'entrevistas', 'entrevistados', 'flashcards', 'alvos']
+              {['todos', 'artigos', 'eventos', 'guias', 'protocolos', 'cientificos', 'autores', 'interacoes', 'farmacos', 'classes', 'alvos', 'entrevistas', 'entrevistados', 'flashcards']
                 .filter((key) => !isHiddenType(key))
                 .map((key) => (
                 <button

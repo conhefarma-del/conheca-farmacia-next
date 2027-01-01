@@ -49,7 +49,7 @@
     "next": "Próximo slide"
   },
   "search": {
-    "placeholder": "Pesquisar artigos, eventos, lives, guias, protocolos, fármacos, entrevistas, entrevistados e flashcards...",
+    "placeholder": "Pesquisar artigos, eventos, guias, protocolos, medicamentos, classes, alvos, interações, entrevistas, entrevistados e flashcards...",
     "button": "Pesquisar",
     "todos": "Todos",
     "artigos": "Artigos",
@@ -58,6 +58,7 @@
     "guias": "Guias de Estudo",
     "protocolos": "Protocolos",
     "farmacos": "Medicamentos",
+    "classes": "Classes Terapêuticas",
     "mais_recente": "Mais Recente",
     "mais_antigo": "Mais Antigo",
     "nenhum_resultado": "Nenhum resultado encontrado para",
@@ -69,7 +70,7 @@
     "resultados": "resultados",
     "pesquisa": "Pesquisa",
     "hero_title": "Pesquisa",
-    "hero_subtitle": "Pesquise por artigos, eventos, lives, guias de estudo, protocolos clínicos e fármacos na nossa plataforma.",
+    "hero_subtitle": "Pesquise por artigos, eventos, guias de estudo, protocolos clínicos, medicamentos, classes terapêuticas, alvos moleculares, interações, entrevistas e flashcards.",
     "empty_hint": "Escreva o que pretende pesquisar.",
     "interacoes": "Interações",
     "fechar_pesquisa": "Fechar pesquisa",
