@@ -5573,3 +5573,200 @@ html.dark .admin-main-content {
     gap: 16px;
   }
 }
+
+/* =============================================
+   INSCRITOS — NOME CLICÁVEL + FICHA DO INSCRITO
+   ============================================= */
+
+.admin-ins-name {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--admin-primary);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-ins-name:hover,
+.admin-ins-name:focus-visible {
+  text-decoration-color: currentColor;
+  outline: none;
+}
+
+.admin-detail-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: rgba(0, 42, 50, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.admin-detail-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  background: var(--admin-card-bg);
+  border-left: 1px solid var(--admin-border);
+  box-shadow: -8px 0 40px rgba(0, 42, 50, 0.15);
+  animation: adminDetailIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes adminDetailIn {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.admin-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--admin-border);
+  flex-shrink: 0;
+}
+
+.admin-detail-title {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--admin-text);
+  word-break: break-word;
+}
+
+.admin-detail-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--admin-text-muted);
+}
+
+.admin-detail-close {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--admin-text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.admin-detail-close:hover {
+  background: var(--admin-bg);
+  color: var(--admin-text);
+}
+
+.admin-detail-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 24px;
+}
+
+.admin-detail-empty {
+  margin: 24px 0;
+  font-size: 13.5px;
+  color: var(--admin-text-muted);
+  text-align: center;
+}
+
+.admin-detail-list {
+  margin: 0;
+}
+
+.admin-detail-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--admin-border);
+  font-size: 13px;
+}
+
+.admin-detail-row dt {
+  color: var(--admin-text-muted);
+  font-weight: 500;
+}
+
+.admin-detail-row dd {
+  margin: 0;
+  color: var(--admin-text);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.admin-detail-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 24px;
+  border-top: 1px solid var(--admin-border);
+  background: var(--admin-bg);
+  flex-shrink: 0;
+}
+
+/* Telemóvel: folha inferior que ocupa quase todo o ecrã. */
+@media (max-width: 640px) {
+  .admin-detail-overlay {
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .admin-detail-panel {
+    max-width: none;
+    height: 88vh;
+    max-height: 88vh;
+    border-left: 0;
+    border-top: 1px solid var(--admin-border);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -8px 40px rgba(0, 42, 50, 0.2);
+    animation: adminDetailSheetIn 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes adminDetailSheetIn {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .admin-detail-head {
+    padding: 16px 18px 14px;
+  }
+
+  .admin-detail-body {
+    padding: 8px 18px;
+  }
+
+  .admin-detail-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding: 9px 0;
+  }
+
+  .admin-detail-row dt {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .admin-detail-foot {
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .admin-detail-foot .admin-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

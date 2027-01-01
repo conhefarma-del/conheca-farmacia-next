@@ -13,8 +13,10 @@ import {
   pedirConfirmacaoPresencaSelecionados,
   definirPresencaAdmin,
 } from '@/lib/actions/inscricoes-rsvp'
+import { getInscricaoDetalhe } from '@/lib/actions/lists'
 import ComprovativoModal from '@/components/admin/ComprovativoModal'
 import CertificadoParticipacao from '@/components/admin/CertificadoParticipacao'
+import InscricaoDetalheModal from '@/components/admin/InscricaoDetalheModal'
 import AdminPagination from '@/components/admin/AdminPagination'
 import RowMenu from '@/components/admin/RowMenu'
 import KpiCards, { KPI_ICONS } from '@/components/admin/KpiCards'
@@ -91,6 +93,7 @@ export default function InscritosListPage({
   const [localCompareceu, setLocalCompareceu] = useState({})
   const [localPresenca, setLocalPresenca] = useState({})
   const [presencaLoadingId, setPresencaLoadingId] = useState(null)
+  const [detalhe, setDetalhe] = useState(null)
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const inicio = total === 0 ? 0 : (page - 1) * pageSize + 1
@@ -129,6 +132,16 @@ export default function InscritosListPage({
     if (p > 1) params.set('page', String(p))
     const qs = params.toString()
     router.push(`/${lang}/admin/inscritos${qs ? `?${qs}` : ''}`)
+  }
+
+  async function abrirDetalhe(id) {
+    setDetalhe({ id, loading: true, data: null, erro: null })
+    const res = await getInscricaoDetalhe(id)
+    setDetalhe((prev) =>
+      prev?.id === id
+        ? { id, loading: false, data: res, erro: res ? null : 'Inscrição não encontrada.' }
+        : prev
+    )
   }
 
   async function abrirCertificado(id) {
@@ -506,7 +519,14 @@ export default function InscritosListPage({
                       <td className="admin-dt-main">
                         <span className="admin-dt-title">
                           {mostrarPosicao ? `${posicao}º ` : ''}
-                          {i.nome}
+                          <button
+                            type="button"
+                            className="admin-ins-name"
+                            onClick={() => abrirDetalhe(i.id)}
+                            title="Ver dados da inscrição"
+                          >
+                            {i.nome}
+                          </button>
                           {(badge || i.menor_consentimento) && (
                             <span className="admin-ins-chips">
                               {badge && (
@@ -656,6 +676,15 @@ export default function InscritosListPage({
           <AdminPagination page={page} totalPages={totalPages} onPageChange={(p) => navegar({ page: p })} />
         </SheetFoot>
       </Sheet>
+
+      {detalhe && (
+        <InscricaoDetalheModal
+          inscricao={detalhe.data}
+          loading={detalhe.loading}
+          erro={detalhe.erro}
+          onClose={() => setDetalhe(null)}
+        />
+      )}
 
       {comprovativoId && inscricaoSel && (
         <ComprovativoModal
