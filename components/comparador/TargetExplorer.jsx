@@ -22,6 +22,7 @@ export default function TargetExplorer({
   const [isNarrow, setIsNarrow] = useState(false)
   const pendingScrollRef = useRef(false)
   const inlineRef = useRef(null)
+  const desktopPanelRef = useRef(null)
 
   // No mobile os resultados abrem logo abaixo do alvo escolhido.
   useEffect(() => {
@@ -32,11 +33,12 @@ export default function TargetExplorer({
     return () => mq.removeEventListener('change', update)
   }, [])
 
-  // Depois de abrir no mobile, a página acompanha o alvo selecionado.
+  // Ao escolher um alvo, a página acompanha o alvo selecionado: no mobile
+  // abre abaixo do alvo; no desktop leva o painel de informações ao topo.
   useEffect(() => {
-    if (!isNarrow || !activeTargetId || !pendingScrollRef.current) return
+    if (!activeTargetId || !pendingScrollRef.current) return
     pendingScrollRef.current = false
-    const el = inlineRef.current
+    const el = isNarrow ? inlineRef.current : desktopPanelRef.current
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [activeTargetId, isNarrow])
 
@@ -155,7 +157,7 @@ export default function TargetExplorer({
                           onSelectTarget(null)
                           return
                         }
-                        if (isNarrow) pendingScrollRef.current = true
+                        pendingScrollRef.current = true
                         onSelectTarget(tg.id)
                       }}
                     >
@@ -171,7 +173,7 @@ export default function TargetExplorer({
         </aside>
 
         {!isNarrow && (
-          <section className="cmp-results-panel">
+          <section ref={desktopPanelRef} className="cmp-results-panel">
             {resultsPanel}
           </section>
         )}

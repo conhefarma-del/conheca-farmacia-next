@@ -849,6 +849,10 @@ html.dark .cmp-page {
   white-space: nowrap;
 }
 
+.cmp-page .cmp-results-panel {
+  scroll-margin-top: 96px;
+}
+
 .cmp-page .cmp-explorer-head {
   margin-bottom: 12px;
 }
