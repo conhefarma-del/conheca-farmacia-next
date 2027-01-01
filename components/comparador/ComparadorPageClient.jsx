@@ -142,7 +142,9 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
       const list = availableDrugs.filter((d) => drugIds.has(d.id))
       if (list.length > 0) out.push({ id: group.id, name: group.name, drugs: list })
     }
-    return out
+    return out.sort((a, b) =>
+      a.name.localeCompare(b.name, 'pt', { sensitivity: 'base' })
+    )
   }, [groups, targets, publicCells, availableDrugs])
 
   const openClass = availableClasses.find((c) => c.id === openClassId) || null
