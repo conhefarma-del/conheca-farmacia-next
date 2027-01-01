@@ -1691,7 +1691,7 @@
     "disclaimer_rest": "It does not replace the SmPC or clinical judgement.",
     "explorer_empty": "There are no targets with published data yet.",
     "explorer_targets": "Targets",
-    "explorer_search_placeholder": "Search target…",
+    "explorer_search_placeholder": "Search what you want to treat",
     "explorer_no_results": "No target found.",
     "explorer_back_to_selection": "Back to selection",
     "explorer_drugs_count": "{n} drugs",

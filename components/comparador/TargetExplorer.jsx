@@ -103,16 +103,6 @@ export default function TargetExplorer({
     >
       {activeTarget && (
         <div className="cmp-explorer-head">
-          {!isNarrow && (
-            <button
-              type="button"
-              className="cmp-back-selection"
-              onClick={scrollToSelection}
-            >
-              <ArrowLeft size={14} aria-hidden="true" />
-              {t('comparador_page.explorer_back_to_selection')}
-            </button>
-          )}
           <h2>{activeTarget.name}</h2>
           <p>
             {activeGroup?.name}
@@ -166,18 +156,18 @@ export default function TargetExplorer({
 
   return (
     <>
+      <div className="cmp-target-search">
+        <Search size={16} aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('comparador_page.explorer_search_placeholder')}
+          aria-label={t('comparador_page.explorer_search_placeholder')}
+        />
+      </div>
       <div className="cmp-explorer-grid">
         <aside className="cmp-target-list" aria-label={t('comparador_page.explorer_targets')}>
-          <div className="cmp-target-search">
-            <Search size={15} aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('comparador_page.explorer_search_placeholder')}
-              aria-label={t('comparador_page.explorer_search_placeholder')}
-            />
-          </div>
           {targetsByGroup.length === 0 && (
             <div className="cmp-target-empty">
               {t('comparador_page.explorer_no_results')}
@@ -230,6 +220,17 @@ export default function TargetExplorer({
           </section>
         )}
       </div>
+
+      {!isNarrow && activeTarget && (
+        <button
+          type="button"
+          className="cmp-back-selection"
+          onClick={scrollToSelection}
+        >
+          <ArrowLeft size={14} aria-hidden="true" />
+          {t('comparador_page.explorer_back_to_selection')}
+        </button>
+      )}
 
       {tray.length > 0 && (
         <>

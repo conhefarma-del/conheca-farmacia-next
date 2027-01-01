@@ -808,11 +808,20 @@ html.dark .cmp-page {
 .cmp-page .cmp-target-search {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--cmp-divider);
-  background: var(--cmp-bg-alt);
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto 22px;
+  padding: 11px 16px;
+  border: 1px solid var(--cmp-divider);
+  border-radius: 999px;
+  background: var(--cmp-bg);
   color: var(--cmp-muted);
+  box-shadow: var(--cmp-shadow);
+}
+
+.cmp-page .cmp-target-search:focus-within {
+  border-color: var(--cmp-accent);
 }
 
 .cmp-page .cmp-target-search input {
@@ -822,7 +831,7 @@ html.dark .cmp-page {
   outline: 0;
   background: transparent;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--cmp-deep);
 }
 
@@ -837,24 +846,32 @@ html.dark .cmp-page {
 }
 
 .cmp-page .cmp-back-selection {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 42;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin-bottom: 10px;
-  padding: 5px 10px;
-  border: 1px solid var(--cmp-divider);
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--cmp-accent);
   border-radius: 999px;
   background: var(--cmp-bg);
-  color: var(--cmp-deep);
+  color: var(--cmp-accent);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 42, 50, 0.16);
 }
 
 .cmp-page .cmp-back-selection:hover {
-  border-color: var(--cmp-accent);
-  color: var(--cmp-accent);
+  background: var(--cmp-soft);
+}
+
+/* Com a barra de selecionados visível, o botão sobe para não a tapar. */
+.cmp-page:has(.cmp-tray) .cmp-back-selection {
+  bottom: 132px;
 }
 
 .cmp-page .cmp-group-title {
