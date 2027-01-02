@@ -799,7 +799,7 @@ html.dark .form-note {
 
   html.dark .drawer-links li a.drawer-featured,
   html.dark .drawer-links li a.drawer-featured:hover {
-    color: #00493a;
+    color: #7fd4ab;
   }
 
   /* Página activa: barra mint à esquerda + fundo translúcido (Modelo C) */
@@ -2866,7 +2866,7 @@ html.dark .header .header-right .theme-toggle {
 }
 
 html.dark .profile-login-link {
-  color: #00493a;
+  color: #ffffff;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
   border-color: rgba(255, 255, 255, 0.3);
   box-shadow:
@@ -2877,7 +2877,7 @@ html.dark .profile-login-link {
 html.dark .profile-login-link:hover {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
   border-color: rgba(255, 255, 255, 0.45);
-  color: #00493a;
+  color: #ffffff;
 }
 
 /* Hide login link on mobile — it's in the drawer menu */
@@ -16000,7 +16000,7 @@ html.dark .sponsors-section {
     border: 1px solid rgba(255, 255, 255, 0.72);
     border-radius: 999px;
     padding-left: 0.875rem;
-    color: #00493a;
+    color: var(--color-brand-accent);
     font-weight: 700;
     opacity: 1;
     box-shadow:
@@ -16021,7 +16021,7 @@ html.dark .sponsors-section {
       rgba(255, 255, 255, 0.07)
     );
     border-color: rgba(255, 255, 255, 0.3);
-    color: #00493a;
+    color: #7fd4ab;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.5),
       inset 0 -1px 0 rgba(255, 255, 255, 0.18),
@@ -16072,19 +16072,23 @@ html.dark .sponsors-section {
     background: rgba(255, 255, 255, 0.08);
     border: 0;
   }
-  .mobile-drawer .drawer-submenu li a.drawer-link-active {
+  .mobile-drawer .drawer-submenu li a.drawer-link-active,
+  .mobile-drawer .drawer-submenu li a.drawer-link-active:hover {
     background: none;
     border: 0;
     border-radius: 10px;
+    box-shadow: none;
     padding-left: 0.95rem;
-    color: #00493a;
+    color: var(--color-brand-accent);
     font-weight: 700;
     opacity: 1;
   }
-  html.dark .mobile-drawer .drawer-submenu li a.drawer-link-active {
+  html.dark .mobile-drawer .drawer-submenu li a.drawer-link-active,
+  html.dark .mobile-drawer .drawer-submenu li a.drawer-link-active:hover {
     background: none;
     border: 0;
-    color: #00493a;
+    box-shadow: none;
+    color: #7fd4ab;
   }
   .mobile-drawer .drawer-submenu li a.drawer-link-active::before {
     content: '';
@@ -16102,14 +16106,14 @@ html.dark .sponsors-section {
     border: none;
     box-shadow: none;
     border-radius: 10px;
-    color: #00493a;
+    color: var(--color-brand-primary);
   }
   html.dark .mobile-drawer .drawer-featured,
   html.dark .mobile-drawer .drawer-featured:hover {
     background: none;
     border: none;
     box-shadow: none;
-    color: #00493a;
+    color: #7fd4ab;
   }
 
   /* Conta: cápsula neutra */
