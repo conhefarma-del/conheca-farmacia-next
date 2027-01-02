@@ -2,8 +2,8 @@ import Link from "next/link";
 import { getSectionHref } from "@/lib/i18n-routes";
 import { featureEnabled } from "@/lib/features";
 import {
+  ArrowLeftRight,
   Atom,
-  BookOpen,
   BrainCircuit,
   ClipboardList,
   FlaskConical,
@@ -17,23 +17,23 @@ import {
  * ToolsShowcase — homepage, entre o hero e os Artigos em Destaque.
  * Bento: a Calculadora de Interações (a ferramenta mais forte) tem destaque
  * próprio (largura total quando os Artigos Científicos estão ocultos), e as
- * restantes ferramentas (Praticar, Guias, Medicamentos) ficam em cards
- * pequenos por baixo. Protocolos e Científicos são ocultos via lib/features.js.
+ * restantes ferramentas (Comparar, Praticar, Medicamentos, Alvos) ficam em
+ * cards pequenos por baixo. Protocolos e Científicos são ocultos via lib/features.js.
  * Server component: recebe `tFn` (a página já tem traduções carregadas).
  */
 export default function ToolsShowcase({ lang = "pt", tFn }) {
   const smallTools = [
     {
+      href: getSectionHref(lang, "comparar"),
+      icon: ArrowLeftRight,
+      label: tFn("nav.comparar"),
+      desc: tFn("nav.comparar_desc"),
+    },
+    {
       href: getSectionHref(lang, "praticar"),
       icon: BrainCircuit,
       label: tFn("nav.praticar"),
       desc: tFn("nav.praticar_desc"),
-    },
-    {
-      href: getSectionHref(lang, "guias"),
-      icon: BookOpen,
-      label: tFn("nav.guias"),
-      desc: tFn("nav.guias_desc"),
     },
     {
       href: getSectionHref(lang, "medicamentos"),
