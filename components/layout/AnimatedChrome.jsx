@@ -1,13 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import {
   animate,
   motion,
   MotionConfig,
   useMotionValue,
   useMotionValueEvent,
-  useTransform,
 } from 'framer-motion'
 import UtilityBar from './UtilityBar'
 import Header from './Header'
@@ -38,18 +37,27 @@ export default function AnimatedChrome({
   // ficarem colados ao header e seguirem a mola no mesmo frame.
   const utilityY = useMotionValue(0)
   const headerY = useMotionValue(UTILITY_HEIGHT)
+  const headerHeight = useMotionValue(HEADER_HEIGHT)
   const headerRef = useRef(null)
-  const [headerHeight, setHeaderHeight] = useState(HEADER_HEIGHT)
 
   useEffect(() => {
     const el = headerRef.current
     if (!el) return
-    const measure = () => setHeaderHeight(el.offsetHeight || HEADER_HEIGHT)
+    const writeVar = () => {
+      document.documentElement.style.setProperty(
+        '--chrome-bottom',
+        `${headerY.get() + headerHeight.get()}px`
+      )
+    }
+    const measure = () => {
+      headerHeight.set(el.offsetHeight || HEADER_HEIGHT)
+      writeVar()
+    }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [headerY, headerHeight])
 
   useEffect(() => {
     const targetUtility = utilityBarVisible ? 0 : -UTILITY_HEIGHT
@@ -62,18 +70,12 @@ export default function AnimatedChrome({
     }
   }, [utilityBarVisible, utilityY, headerY])
 
-  const chromeBottom = useTransform([headerY, headerHeight], ([y, h]) => y + h)
-
-  useMotionValueEvent(chromeBottom, 'change', (value) => {
-    document.documentElement.style.setProperty('--chrome-bottom', `${value}px`)
-  })
-
-  useEffect(() => {
+  useMotionValueEvent(headerY, 'change', (y) => {
     document.documentElement.style.setProperty(
       '--chrome-bottom',
-      `${headerY.get() + headerHeight}px`
+      `${y + headerHeight.get()}px`
     )
-  }, [headerHeight, headerY])
+  })
   return (
     <MotionConfig reducedMotion="user">
       {/* A utility bar mantém-se como elemento separado, sempre visível acima do
