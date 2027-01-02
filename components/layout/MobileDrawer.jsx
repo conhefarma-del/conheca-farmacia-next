@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { ArrowLeftRight, ArrowUpRight, ChevronDown, LogIn, LogOut, Trophy, User } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, LogIn, LogOut, Trophy, User } from 'lucide-react'
 import { getSectionHref } from '@/lib/i18n-routes'
 import { featureEnabled } from '@/lib/features'
 import ThemeToggle from '@/components/ui/ThemeToggle'
@@ -62,8 +62,10 @@ export default function MobileDrawer({ lang, t, open, onClose }) {
   ]
 
   // Sub-menu "Ferramentas" no mobile. Interações fica fora, em destaque,
-  // no primeiro nível; aqui a ordem é Medicamentos, Classes, Alvos, Praticar e Guias.
+  // no primeiro nível; aqui a primeira opção é Comparar, seguida de
+  // Medicamentos, Classes, Alvos, Praticar e Guias.
   const toolsLinks = [
+    { href: getSectionHref(lang, 'comparar'), label: t('nav.comparar'), path: 'comparar' },
     { href: getSectionHref(lang, 'medicamentos'), label: t('nav.medicamentos'), path: 'medicamentos' },
     { href: getSectionHref(lang, 'classes'), label: t('nav.classes'), path: 'classes' },
     { href: getSectionHref(lang, 'alvos'), label: t('nav.alvos'), path: 'alvos' },
@@ -125,17 +127,7 @@ export default function MobileDrawer({ lang, t, open, onClose }) {
               </Link>
             </li>
           ))}
-          {/* Comparar e Interações ficam em primeiro nível, um clique. */}
-          <li>
-            <Link
-              href={getSectionHref(lang, 'comparar')}
-              className="drawer-featured"
-              onClick={handleClose}
-            >
-              {t('nav.comparar')}
-              <ArrowLeftRight size={15} aria-hidden="true" />
-            </Link>
-          </li>
+          {/* Interações é a ferramenta maior do site: primeiro nível, um clique. */}
           <li>
             <Link
               href={getSectionHref(lang, 'interacoes')}

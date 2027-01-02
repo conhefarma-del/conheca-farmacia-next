@@ -1126,12 +1126,21 @@ html.dark .cmp-page {
 
 .cmp-page .cmp-inline-results .cmp-result-row {
   padding: 12px;
-  flex-wrap: wrap;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 8px 10px;
+  align-items: start;
 }
 
+/* O botão ocupa a linha toda, para o texto do resultado ter largura. */
 .cmp-page .cmp-inline-results .cmp-result-actions {
-  margin-left: auto;
+  margin-left: 0;
+  grid-column: 1 / -1;
+}
+
+.cmp-page .cmp-inline-results .cmp-result-actions .cmp-btn {
+  width: 100%;
+  justify-content: center;
 }
 
 /* ---- Mobile: cartões por alvo, sem scroll lateral ---- */
