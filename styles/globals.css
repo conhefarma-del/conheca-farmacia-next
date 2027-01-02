@@ -552,19 +552,8 @@ html.dark .form-note {
     display: block;
     font-size: 12px;
     color: var(--color-brand-deep);
-    opacity: 0;
-    line-height: 1.4;
-    transition: opacity 0.15s ease;
-  }
-  .mega-link:hover .mega-desc,
-  .mega-link:focus-visible .mega-desc,
-  .mega-link.is-active .mega-desc {
     opacity: 0.6;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mega-desc {
-      transition: none;
-    }
+    line-height: 1.4;
   }
   html.dark .mega-menu {
     border-color: rgba(255, 255, 255, 0.12);
@@ -736,18 +725,17 @@ html.dark .form-note {
     gap: 0.4rem;
     margin: 0.75rem 0.25rem 0;
     padding: 0.7rem 0.75rem;
-    border: 1px solid color-mix(in srgb, var(--color-brand-accent) 32%, transparent);
-    background: color-mix(in srgb, var(--color-brand-accent) 9%, transparent);
+    border: none;
+    background: none;
     border-radius: 10px;
     color: var(--color-brand-primary);
     font-weight: 700;
     text-decoration: none;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
   }
 
   .drawer-featured:hover {
-    background: color-mix(in srgb, var(--color-brand-accent) 15%, transparent);
-    border-color: color-mix(in srgb, var(--color-brand-accent) 48%, transparent);
+    background: none;
+    border: none;
   }
 
   html.dark .drawer-featured {
@@ -804,8 +792,8 @@ html.dark .form-note {
   }
 
   .drawer-links li a.drawer-featured:hover {
-    background: color-mix(in srgb, var(--color-brand-accent) 15%, transparent);
-    border-color: color-mix(in srgb, var(--color-brand-accent) 48%, transparent);
+    background: none;
+    border: none;
     color: var(--color-brand-primary);
   }
 
@@ -2856,19 +2844,40 @@ html.dark .header .header-right .theme-toggle {
   align-items: center;
   gap: 0.375rem;
   padding: 0.375rem 0.875rem;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-brand-accent);
-  border: 1.5px solid var(--color-brand-accent);
+  font-weight: 700;
+  color: var(--color-brand-primary);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.14));
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    0 6px 16px rgba(0, 42, 50, 0.12);
   text-decoration: none;
-  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .profile-login-link:hover {
-  background-color: var(--color-brand-accent);
-  color: white;
-  transform: scale(1.03);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.24));
+  border-color: rgba(255, 255, 255, 0.9);
+  color: var(--color-brand-primary);
+}
+
+html.dark .profile-login-link {
+  color: #7fd4ab;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .profile-login-link:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #7fd4ab;
 }
 
 /* Hide login link on mobile — it's in the drawer menu */
@@ -15692,8 +15701,8 @@ html.dark .sponsors-section {
     );
   }
 
-  /* Dropdowns: vidro «regular» (quase opaco) para ler bem por cima do header. */
-  .mega-menu,
+  /* Dropdowns: o mega menu é sólido (para não ler o conteúdo por baixo);
+     o menu de perfil fica em vidro «regular». */
   .profile-dropdown {
     background: color-mix(in srgb, var(--color-brand-bg) 90%, transparent);
     backdrop-filter: blur(16px) saturate(1.4);
@@ -15702,6 +15711,13 @@ html.dark .sponsors-section {
       0 18px 50px rgba(0, 42, 50, 0.16),
       0 2px 8px rgba(0, 42, 50, 0.08),
       inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  .mega-menu {
+    background: var(--color-brand-bg);
+    border-color: var(--color-brand-divider);
+    box-shadow:
+      0 18px 50px rgba(0, 42, 50, 0.16),
+      0 2px 8px rgba(0, 42, 50, 0.08);
   }
   .profile-dropdown { border-radius: 1rem; }
   /* Item ativo do menu de perfil: mesmo traço mint do mega menu */
@@ -15727,13 +15743,19 @@ html.dark .sponsors-section {
   html.dark .profile-dropdown-item.is-active {
     color: #7fd4ab;
   }
-  html.dark .mega-menu,
   html.dark .profile-dropdown {
     background: color-mix(in srgb, var(--color-brand-card) 90%, transparent);
     box-shadow:
       0 18px 50px rgba(0, 0, 0, 0.5),
       0 2px 8px rgba(0, 0, 0, 0.35),
       inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  html.dark .mega-menu {
+    background: var(--color-brand-card);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 18px 50px rgba(0, 0, 0, 0.5),
+      0 2px 8px rgba(0, 0, 0, 0.35);
   }
 
   .nav-links a:focus-visible,
@@ -16073,28 +16095,21 @@ html.dark .sponsors-section {
     background: var(--color-brand-accent);
   }
 
-  /* Interações: cápsula neutra, sem brilho verde */
-  .mobile-drawer .drawer-featured {
-    border-radius: 999px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 58%, rgba(255, 255, 255, 0.18));
-    border: 1px solid rgba(255, 255, 255, 0.72);
-    color: var(--color-brand-primary);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.85),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.35),
-      0 6px 16px rgba(0, 42, 50, 0.12);
-  }
+  /* Interações: sem borda nem cápsula, só fonte forte verde da marca */
+  .mobile-drawer .drawer-featured,
   .mobile-drawer .drawer-featured:hover {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.1) 58%, rgba(255, 255, 255, 0.22));
-    border-color: rgba(255, 255, 255, 0.85);
+    background: none;
+    border: none;
+    box-shadow: none;
+    border-radius: 10px;
+    color: var(--color-brand-primary);
   }
-  html.dark .mobile-drawer .drawer-featured {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 58%, rgba(255, 255, 255, 0.07));
-    border-color: rgba(255, 255, 255, 0.3);
+  html.dark .mobile-drawer .drawer-featured,
+  html.dark .mobile-drawer .drawer-featured:hover {
+    background: none;
+    border: none;
+    box-shadow: none;
     color: #7fd4ab;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.45),
-      0 6px 16px rgba(0, 0, 0, 0.4);
   }
 
   /* Conta: cápsula neutra */
