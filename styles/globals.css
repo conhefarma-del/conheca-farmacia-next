@@ -8194,7 +8194,6 @@ html.dark .guide-resource-icon { background: rgba(255, 255, 255, 0.08); }
   border-radius: 14px;
   padding: 18px 22px;
   margin-bottom: 32px;
-  border-left: 4px solid var(--color-brand-accent);
   display: flex;
   gap: 14px;
   align-items: flex-start;

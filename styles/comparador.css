@@ -435,7 +435,7 @@ html.dark .cmp-page {
 }
 
 .cmp-page .cmp-legend-help {
-  margin: 10px 0 0;
+  margin: 10px 0 24px;
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--cmp-bg-alt);
