@@ -552,8 +552,19 @@ html.dark .form-note {
     display: block;
     font-size: 12px;
     color: var(--color-brand-deep);
-    opacity: 0.6;
+    opacity: 0;
     line-height: 1.4;
+    transition: opacity 0.15s ease;
+  }
+  .mega-link:hover .mega-desc,
+  .mega-link:focus-visible .mega-desc,
+  .mega-link.is-active .mega-desc {
+    opacity: 0.6;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mega-desc {
+      transition: none;
+    }
   }
   html.dark .mega-menu {
     border-color: rgba(255, 255, 255, 0.12);
@@ -608,6 +619,46 @@ html.dark .form-note {
 
   .mobile-drawer.open {
     transform: translateX(0);
+  }
+
+  /* Entrada em cascata das opções quando o drawer abre */
+  .mobile-drawer .drawer-logo,
+  .mobile-drawer .drawer-links > li,
+  .mobile-drawer .drawer-footer {
+    opacity: 0;
+    transform: translateX(14px);
+    transition:
+      opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .mobile-drawer.open .drawer-logo,
+  .mobile-drawer.open .drawer-links > li,
+  .mobile-drawer.open .drawer-footer {
+    opacity: 1;
+    transform: none;
+  }
+  .mobile-drawer.open .drawer-logo { transition-delay: 0.12s; }
+  .mobile-drawer.open .drawer-links > li:nth-child(1) { transition-delay: 0.16s; }
+  .mobile-drawer.open .drawer-links > li:nth-child(2) { transition-delay: 0.19s; }
+  .mobile-drawer.open .drawer-links > li:nth-child(3) { transition-delay: 0.22s; }
+  .mobile-drawer.open .drawer-links > li:nth-child(4) { transition-delay: 0.25s; }
+  .mobile-drawer.open .drawer-links > li:nth-child(5) { transition-delay: 0.28s; }
+  .mobile-drawer.open .drawer-links > li:nth-child(6) { transition-delay: 0.31s; }
+  .mobile-drawer.open .drawer-links > li:nth-child(7) { transition-delay: 0.34s; }
+  .mobile-drawer.open .drawer-links > li:nth-child(n + 8) { transition-delay: 0.37s; }
+  .mobile-drawer.open .drawer-footer { transition-delay: 0.38s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-drawer {
+      transition: none;
+    }
+    .mobile-drawer .drawer-logo,
+    .mobile-drawer .drawer-links > li,
+    .mobile-drawer .drawer-footer {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 
   /* Drawer Close Button */
@@ -5703,19 +5754,36 @@ html.dark .notes-btn-cancel {
   align-items: center;
   gap: 0.5rem;
   flex: 1;
-  max-width: 400px;
+  max-width: 24px;
   min-width: 0;
+  transition: max-width 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.utility-search.is-open {
+  max-width: 400px;
 }
 
 .utility-search-icon {
   color: rgba(255, 255, 255, 0.5);
   flex-shrink: 0;
   cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .utility-search-icon:hover,
 .utility-search.is-open .utility-search-icon {
   color: #ffffff;
+}
+
+.utility-search-icon:focus-visible,
+.utility-search-close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.utility-lang {
+  transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Caixa de pesquisa: abre da esquerda para a direita e fecha ao contrário */
@@ -5893,13 +5961,15 @@ html.dark .lang-option + .lang-option {
 
 /* Mobile: a caixa aberta ocupa a largura toda e esconde a língua */
 @media (max-width: 768px) {
-  .utility-search {
-    max-width: none;
+  .utility-search.is-open {
+    max-width: 100%;
   }
 
-  .utility-bar-container.search-open .utility-language-toggle,
   .utility-bar-container.search-open .utility-lang {
-    display: none;
+    position: absolute;
+    right: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
@@ -15634,6 +15704,29 @@ html.dark .sponsors-section {
       inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
   .profile-dropdown { border-radius: 1rem; }
+  /* Item ativo do menu de perfil: mesmo traço mint do mega menu */
+  .profile-dropdown-item {
+    position: relative;
+  }
+  .profile-dropdown-item.is-active {
+    background: none;
+    color: var(--color-brand-accent);
+    font-weight: 600;
+  }
+  .profile-dropdown-item.is-active::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    width: 2px;
+    height: 16px;
+    transform: translateY(-50%);
+    border-radius: 2px;
+    background: var(--color-brand-accent);
+  }
+  html.dark .profile-dropdown-item.is-active {
+    color: #7fd4ab;
+  }
   html.dark .mega-menu,
   html.dark .profile-dropdown {
     background: color-mix(in srgb, var(--color-brand-card) 90%, transparent);

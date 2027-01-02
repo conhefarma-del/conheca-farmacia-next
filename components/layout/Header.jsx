@@ -174,6 +174,7 @@ export default function Header({ lang, t, onToggleDrawer }) {
   ]
 
   const toolsActive = toolsLinks.some((l) => isActive(l.path))
+  const isAt = (page) => pathname === `/${lang}/${page}`
 
   return (
     <header className="header">
@@ -301,15 +302,15 @@ export default function Header({ lang, t, onToggleDrawer }) {
                     <span className="profile-dropdown-email">{user.email}</span>
                   </div>
                   <div className="profile-dropdown-divider" />
-                  <Link href={`/${lang}/perfil`} className="profile-dropdown-item" onClick={() => setProfileOpen(false)}>
+                  <Link href={`/${lang}/perfil`} className={`profile-dropdown-item${isAt('perfil') ? ' is-active' : ''}`} onClick={() => setProfileOpen(false)}>
                     <User size={16} />
                     Perfil
                   </Link>
-                  <Link href={`/${lang}/anotacoes`} className="profile-dropdown-item" onClick={() => setProfileOpen(false)}>
+                  <Link href={`/${lang}/anotacoes`} className={`profile-dropdown-item${isAt('anotacoes') ? ' is-active' : ''}`} onClick={() => setProfileOpen(false)}>
                     <Pencil size={16} />
                     Anotações
                   </Link>
-                  <Link href={`/${lang}/guardados`} className="profile-dropdown-item" onClick={() => setProfileOpen(false)}>
+                  <Link href={`/${lang}/guardados`} className={`profile-dropdown-item${isAt('guardados') ? ' is-active' : ''}`} onClick={() => setProfileOpen(false)}>
                     <Bookmark size={16} />
                     Guardados
                   </Link>
