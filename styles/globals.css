@@ -8558,19 +8558,45 @@ html.dark .guide-university-type.is-private { background: rgba(251, 113, 133, 0.
 .protocol-empty-state { text-align: center; padding: 60px 24px; color: var(--color-brand-deep); opacity: 0.5; }
 
 /* ----- Detalhe: progresso ----- */
+/* Barra de progresso: continuação do header (mesmo vidro), com a sombra
+   apenas por baixo. O header larga a sombra via body.protocol-has-progress. */
 .protocol-progress {
+  position: sticky;
+  /* Segue o fundo real do chrome fixo (utility + header, que animam no
+     scroll): a variável é escrita por AnimatedChrome no mesmo frame. */
+  top: var(--chrome-bottom, 124px);
+  z-index: 40;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-brand-bg) 44%, transparent),
+    color-mix(in srgb, var(--color-brand-bg) 20%, transparent) 52%,
+    color-mix(in srgb, var(--color-brand-bg) 34%, transparent)
+  );
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-brand-divider) 55%, transparent);
+  box-shadow: 0 10px 24px rgba(0, 42, 50, 0.1);
+}
+.protocol-progress-inner {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 14px 24px 0;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   gap: 12px;
-  position: sticky;
-  /* Segue o fundo real do chrome fixo (utility + header, que animam no
-     scroll): a variável é atualizada por JS em protocoloDetailClient */
-  top: var(--chrome-bottom, 124px);
-  z-index: 40;
-  background: var(--color-brand-bg);
+}
+/* Header deixa de projetar sombra sobre a barra (parecem uma peça só) */
+html body.protocol-has-progress .header {
+  border-bottom-color: transparent;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+}
+html.dark body.protocol-has-progress .header {
+  border-bottom-color: transparent;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 }
 .protocol-progress-track { flex: 1; height: 6px; border-radius: 999px; background: var(--color-brand-divider); overflow: hidden; }
 .protocol-progress-fill { height: 100%; background: var(--color-brand-accent); border-radius: 999px; transition: width 0.3s ease; }
@@ -8953,7 +8979,16 @@ html.dark .step-badge--ev-low { color: #fca5a5; }
 html.dark .quiz-option.is-wrong,
 html.dark .quiz-feedback-title.is-wrong { color: #fca5a5; }
 html.dark .step-drug { color: var(--color-brand-accent); }
-html.dark .protocol-progress { background: var(--color-brand-bg); }
+html.dark .protocol-progress {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-brand-card) 58%, transparent),
+    color-mix(in srgb, var(--color-brand-bg) 30%, transparent) 52%,
+    color-mix(in srgb, var(--color-brand-card) 48%, transparent)
+  );
+  border-bottom-color: color-mix(in srgb, var(--color-brand-divider) 70%, transparent);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+}
 
 /* ----- Relacionados ----- */
 .protocol-related-section {

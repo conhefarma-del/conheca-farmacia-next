@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import {
   ArrowUpRight, CalendarDays, CheckCircle2, Clock, Copy, Download, ListChecks, Share2,
   ShieldAlert, Signal, TriangleAlert, Zap,
@@ -47,7 +47,13 @@ export default function ProtocoloDetailClient({ lang, protocol, related = [] }) 
   const readingMin = useMemo(() => estimateReadingTime(protocol), [protocol])
 
   // A barra 'Passo X de Y' é sticky e usa top: var(--chrome-bottom), escrita
-  // por AnimatedChrome no mesmo frame da mola do header/utility.
+  // por AnimatedChrome no mesmo frame da mola do header/utility. Enquanto
+  // existe, o header larga a sombra para a barra parecer parte dele.
+  useEffect(() => {
+    if (total <= 0) return
+    document.body.classList.add('protocol-has-progress')
+    return () => document.body.classList.remove('protocol-has-progress')
+  }, [total])
 
   const toggleStep = (id) =>
     setDone((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id]))
@@ -95,12 +101,14 @@ export default function ProtocoloDetailClient({ lang, protocol, related = [] }) 
 
       {total > 0 && (
         <div className="protocol-progress">
-          <div className="protocol-progress-track">
-            <div className="protocol-progress-fill" style={{ width: `${Math.round((done.length / total) * 100)}%` }} />
+          <div className="protocol-progress-inner">
+            <div className="protocol-progress-track">
+              <div className="protocol-progress-fill" style={{ width: `${Math.round((done.length / total) * 100)}%` }} />
+            </div>
+            <span className="protocol-progress-label">
+              {t('protocolos_detalhe.passo')} {done.length} {t('protocolos_detalhe.de')} {total}
+            </span>
           </div>
-          <span className="protocol-progress-label">
-            {t('protocolos_detalhe.passo')} {done.length} {t('protocolos_detalhe.de')} {total}
-          </span>
         </div>
       )}
 
