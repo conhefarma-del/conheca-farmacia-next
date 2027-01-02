@@ -4,7 +4,6 @@ import { motion, MotionConfig } from 'framer-motion'
 import UtilityBar from './UtilityBar'
 import Header from './Header'
 import MobileDrawer from './MobileDrawer'
-import { LiquidGlassFilter } from '@/components/ui/LiquidGlass'
 
 // Chrome animado do layout público (utility bar + header + drawer mobile).
 // Isolado num componente próprio para que o framer-motion seja carregado como
@@ -28,11 +27,6 @@ export default function AnimatedChrome({
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* Filtros de lente do vidro (header desktop, pílula mobile e drawer).
-          Porte do liquid-glass do bklit-ui — ver components/ui/LiquidGlass.jsx. */}
-      <LiquidGlassFilter id="lg-lens-header" selector=".header" />
-      <LiquidGlassFilter id="lg-lens-pill" selector=".header .nav-container" />
-      <LiquidGlassFilter id="lg-lens-drawer" selector=".mobile-drawer" />
       {/* A utility bar mantém-se como elemento separado, sempre visível acima do
           header. No scroll desliza para cima (-60px) enquanto o header sobe 60px
           em simultâneo, animados pela mesma mola (framer-motion) — movimento único,
