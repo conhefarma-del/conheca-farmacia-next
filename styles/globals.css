@@ -403,9 +403,9 @@ html.dark .form-note {
     opacity: 0;
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.82),
-      rgba(255, 255, 255, 0.34) 52%,
-      rgba(255, 255, 255, 0.62)
+      rgba(255, 255, 255, 0.64),
+      rgba(255, 255, 255, 0.24) 52%,
+      rgba(255, 255, 255, 0.46)
     );
     box-shadow:
       0 1px 2px rgba(0, 42, 50, 0.1),
@@ -15547,31 +15547,59 @@ html.dark .sponsors-section {
 /* ---------- Desktop: header em vidro + dropdowns opacos ---------- */
 @media (min-width: 769px) {
   .header {
+    position: relative;
+    isolation: isolate;
     background: linear-gradient(
       135deg,
-      color-mix(in srgb, var(--color-brand-bg) 72%, transparent),
-      color-mix(in srgb, var(--color-brand-bg) 48%, transparent) 52%,
-      color-mix(in srgb, var(--color-brand-bg) 62%, transparent)
+      color-mix(in srgb, var(--color-brand-bg) 44%, transparent),
+      color-mix(in srgb, var(--color-brand-bg) 20%, transparent) 52%,
+      color-mix(in srgb, var(--color-brand-bg) 34%, transparent)
     );
-    backdrop-filter: blur(22px) saturate(1.8);
-    border-bottom: 1px solid color-mix(in srgb, var(--color-brand-divider) 70%, transparent);
+    backdrop-filter: blur(10px) saturate(1.7);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-brand-divider) 55%, transparent);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.6),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.25),
-      0 6px 24px rgba(0, 42, 50, 0.06);
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.28),
+      0 8px 28px rgba(0, 42, 50, 0.09);
+  }
+  /* sheen diagonal: o brilho que atravessa o vidro (por baixo do conteúdo) */
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.6) 0%,
+      rgba(255, 255, 255, 0.14) 26%,
+      transparent 56%
+    );
+    mix-blend-mode: screen;
+  }
+  @supports (backdrop-filter: url(#lg-lens-header)) {
+    .header { backdrop-filter: url(#lg-lens-header) saturate(1.7); }
   }
   html.dark .header {
     background: linear-gradient(
       135deg,
-      rgba(21, 28, 25, 0.72),
-      rgba(10, 15, 13, 0.5) 52%,
-      rgba(21, 28, 25, 0.62)
+      color-mix(in srgb, var(--color-brand-card) 58%, transparent),
+      color-mix(in srgb, var(--color-brand-bg) 30%, transparent) 52%,
+      color-mix(in srgb, var(--color-brand-card) 48%, transparent)
     );
-    border-bottom-color: color-mix(in srgb, var(--color-brand-divider) 80%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--color-brand-divider) 70%, transparent);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-      0 6px 24px rgba(0, 0, 0, 0.35);
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+      0 8px 28px rgba(0, 0, 0, 0.38);
+  }
+  html.dark .header::before {
+    background: linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 26%,
+      transparent 56%
+    );
   }
 
   /* Dropdowns: vidro «regular» (quase opaco) para ler bem por cima do header. */
@@ -15620,29 +15648,22 @@ html.dark .sponsors-section {
     border-radius: 22px;
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.62),
-      rgba(255, 255, 255, 0.26) 52%,
-      rgba(255, 255, 255, 0.44)
+      rgba(255, 255, 255, 0.5),
+      rgba(255, 255, 255, 0.2) 52%,
+      rgba(255, 255, 255, 0.34)
     );
-    backdrop-filter: blur(24px) saturate(1.75);
-    border: 1px solid rgba(255, 255, 255, 0.64);
+    backdrop-filter: blur(10px) saturate(1.7);
+    border: 1px solid rgba(255, 255, 255, 0.66);
     box-shadow:
       0 1px 2px rgba(0, 42, 50, 0.1),
       0 8px 24px rgba(0, 42, 50, 0.12),
       inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.95),
-      inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.7),
-      inset 0 0 8px rgba(255, 255, 255, 0.5);
+      inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.65),
+      inset 0 0 8px rgba(255, 255, 255, 0.45);
     isolation: isolate;
   }
-  /* camada que refracta o conteúdo por trás da pílula */
-  .header .nav-container::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    backdrop-filter: url(#lg-surface-filter) blur(1px) saturate(1.25);
+  @supports (backdrop-filter: url(#lg-lens-pill)) {
+    .header .nav-container { backdrop-filter: url(#lg-lens-pill) saturate(1.7); }
   }
   /* brilho no topo (vinco de vidro) */
   .header .nav-container::after {
@@ -15652,9 +15673,9 @@ html.dark .sponsors-section {
     z-index: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 48%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 46%);
     mix-blend-mode: screen;
-    opacity: 0.85;
+    opacity: 0.8;
   }
   .header .nav-container > * {
     position: relative;
@@ -15669,7 +15690,6 @@ html.dark .sponsors-section {
     );
     border-color: rgba(255, 255, 255, 0.16);
     box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.35),
       0 8px 24px rgba(0, 0, 0, 0.35),
       inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.42),
       inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.2),
@@ -15726,27 +15746,21 @@ html.dark .sponsors-section {
   .mobile-drawer {
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.66),
-      rgba(255, 255, 255, 0.36) 52%,
-      rgba(255, 255, 255, 0.5)
+      rgba(255, 255, 255, 0.48),
+      rgba(255, 255, 255, 0.2) 52%,
+      rgba(255, 255, 255, 0.34)
     );
-    backdrop-filter: blur(28px) saturate(1.8);
-    border-left: 1px solid rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px) saturate(1.7);
+    border-left: 1px solid rgba(255, 255, 255, 0.68);
     border-radius: 24px 0 0 0;
     box-shadow:
-      -14px 0 46px rgba(0, 42, 50, 0.16),
+      -14px 0 46px rgba(0, 42, 50, 0.18),
       inset 1px 0 0 rgba(255, 255, 255, 0.5),
       inset 0 1px 0 rgba(255, 255, 255, 0.7);
     isolation: isolate;
   }
-  .mobile-drawer::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    backdrop-filter: url(#lg-surface-filter) blur(1px) saturate(1.2);
+  @supports (backdrop-filter: url(#lg-lens-drawer)) {
+    .mobile-drawer { backdrop-filter: url(#lg-lens-drawer) saturate(1.7); }
   }
   .mobile-drawer::after {
     content: '';
@@ -15755,7 +15769,7 @@ html.dark .sponsors-section {
     z-index: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 46%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 46%);
     mix-blend-mode: screen;
     opacity: 0.55;
   }
@@ -15779,9 +15793,9 @@ html.dark .sponsors-section {
   html.dark .mobile-drawer {
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.16),
-      rgba(255, 255, 255, 0.05) 52%,
-      rgba(255, 255, 255, 0.1)
+      rgba(255, 255, 255, 0.18),
+      rgba(255, 255, 255, 0.06) 52%,
+      rgba(255, 255, 255, 0.12)
     );
     border-left-color: rgba(255, 255, 255, 0.18);
     box-shadow:
@@ -15988,6 +16002,25 @@ html.dark .sponsors-section {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
     border-color: rgba(255, 255, 255, 0.28);
     color: #ffffff;
+  }
+}
+
+/* Acessibilidade: quem pede menos transparência recebe painéis opacos. */
+@media (prefers-reduced-transparency: reduce) {
+  .header,
+  .header .nav-container,
+  .mobile-drawer {
+    background: var(--color-brand-bg);
+    backdrop-filter: none;
+  }
+  .header::before,
+  .header .nav-container::after,
+  .mobile-drawer::after {
+    display: none;
+  }
+  html.dark .header .nav-container,
+  html.dark .mobile-drawer {
+    background: var(--color-brand-card);
   }
 }
 

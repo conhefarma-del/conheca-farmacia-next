@@ -4,6 +4,7 @@ import { motion, MotionConfig } from 'framer-motion'
 import UtilityBar from './UtilityBar'
 import Header from './Header'
 import MobileDrawer from './MobileDrawer'
+import { LiquidGlassFilter } from '@/components/ui/LiquidGlass'
 
 // Chrome animado do layout público (utility bar + header + drawer mobile).
 // Isolado num componente próprio para que o framer-motion seja carregado como
@@ -27,38 +28,11 @@ export default function AnimatedChrome({
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* Filtro SVG do vidro grande (header mobile em pílula e drawer). Fica
-          aqui, fora da nav desktop, para existir em qualquer viewport. */}
-      <svg className="lg-glass-defs" aria-hidden="true" focusable="false">
-        <defs>
-          <filter
-            id="lg-surface-filter"
-            x="-20%"
-            y="-20%"
-            width="140%"
-            height="140%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.012 0.02"
-              numOctaves="1"
-              seed="3"
-              result="turbulence"
-            />
-            <feGaussianBlur in="turbulence" stdDeviation="1.6" result="blurredNoise" />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="blurredNoise"
-              scale="22"
-              xChannelSelector="R"
-              yChannelSelector="B"
-              result="displaced"
-            />
-            <feGaussianBlur in="displaced" stdDeviation="1.2" />
-          </filter>
-        </defs>
-      </svg>
+      {/* Filtros de lente do vidro (header desktop, pílula mobile e drawer).
+          Porte do liquid-glass do bklit-ui — ver components/ui/LiquidGlass.jsx. */}
+      <LiquidGlassFilter id="lg-lens-header" selector=".header" />
+      <LiquidGlassFilter id="lg-lens-pill" selector=".header .nav-container" />
+      <LiquidGlassFilter id="lg-lens-drawer" selector=".mobile-drawer" />
       {/* A utility bar mantém-se como elemento separado, sempre visível acima do
           header. No scroll desliza para cima (-60px) enquanto o header sobe 60px
           em simultâneo, animados pela mesma mola (framer-motion) — movimento único,
