@@ -74,6 +74,7 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
     return firstWithCells?.id || null
   })
   const [differencesOnly, setDifferencesOnly] = useState(false)
+  const [helpLevel, setHelpLevel] = useState(null)
   const [openCell, setOpenCell] = useState(null)
   const [query, setQuery] = useState('')
   const [focused, setFocused] = useState(false)
@@ -427,10 +428,17 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
 
             <div className="cmp-toolbar">
               <div className="cmp-legend" aria-label={t('comparador_page.legend')}>
-                {Object.entries(LEVEL_META).map(([level, meta]) => (
-                  <span key={level}>
+                {Object.entries(LEVEL_META).map(([level]) => (
+                  <button
+                    key={level}
+                    type="button"
+                    className={`cmp-legend-btn${helpLevel === level ? ' is-open' : ''}`}
+                    aria-expanded={helpLevel === level}
+                    aria-controls="cmp-level-help"
+                    onClick={() => setHelpLevel((cur) => (cur === level ? null : level))}
+                  >
                     <LevelBadge level={level} />
-                  </span>
+                  </button>
                 ))}
               </div>
               <label className="cmp-diff-toggle">
@@ -442,6 +450,12 @@ export default function ComparadorPageClient({ lang, drugs, catalog, cells, deta
                 {t('comparador_page.differences_only')}
               </label>
             </div>
+
+            <p id="cmp-level-help" className="cmp-legend-help" role="status">
+              {helpLevel
+                ? t(`comparador_page.${LEVEL_META[helpLevel].key}_desc`)
+                : t('comparador_page.legend_hint')}
+            </p>
 
             {selectedDrugs.length === 0 ? (
               <div className="cmp-empty-state">{t('comparador_page.no_selection')}</div>
