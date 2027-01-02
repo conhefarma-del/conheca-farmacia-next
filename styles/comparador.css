@@ -452,8 +452,13 @@ html.dark .cmp-page {
 }
 
 .cmp-page .cmp-lv-sym {
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
 }
+
+.cmp-page .cmp-lv.rec .cmp-lv-sym { color: inherit; }
 
 .cmp-page .cmp-lv.act .cmp-lv-sym { color: var(--cmp-act-fg); }
 .cmp-page .cmp-lv.var .cmp-lv-sym { color: var(--cmp-var-fg); }

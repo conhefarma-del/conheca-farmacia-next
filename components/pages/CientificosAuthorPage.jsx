@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import CitedByBadge from '@/components/content/CitedByBadge'
-import { ArrowLeft, BookOpen, UserRound, FileText } from 'lucide-react'
+import { ArrowLeft, BookOpen, UserRound, FileText, Check } from 'lucide-react'
 
 function formatDate(dateStr, lang) {
   if (!dateStr) return ''
@@ -105,7 +105,7 @@ export default function CientificosAuthorPage({ author, articles = [], lang = 'p
               {author.corresponding && (
                 <div className="sci-profile-item">
                   <div className="sci-profile-label">{tFn('cientifico_author.corresponding')}</div>
-                  <div className="sci-profile-value">✓</div>
+                  <div className="sci-profile-value"><Check size={16} aria-label={tFn('cientifico_author.corresponding')} /></div>
                 </div>
               )}
               {author.orcid && (

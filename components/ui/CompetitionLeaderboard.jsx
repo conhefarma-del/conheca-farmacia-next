@@ -1,6 +1,6 @@
 'use client'
 
-import { Trophy, Medal, Crown, School } from 'lucide-react'
+import { Trophy, Medal, Crown, School, Flame } from 'lucide-react'
 
 const MEDAL_COLORS = {
   0: { bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-600 dark:text-amber-400', icon: <Crown size={18} /> },
@@ -61,8 +61,9 @@ export default function CompetitionLeaderboard({ entries = [], currentStudentNam
                 <div className="text-xs text-brand-deep/50">
                   {entry.correct_count}/{entry.total_answered}
                   {entry.max_streak > 0 && (
-                    <span className="ml-1 text-amber-500">
-                      🔥{entry.max_streak}
+                    <span className="ml-1 inline-flex items-center gap-0.5 text-amber-500">
+                      <Flame size={12} aria-hidden="true" />
+                      {entry.max_streak}
                     </span>
                   )}
                 </div>

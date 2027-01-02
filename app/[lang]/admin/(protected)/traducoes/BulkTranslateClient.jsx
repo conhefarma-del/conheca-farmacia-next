@@ -61,21 +61,21 @@ export default function BulkTranslateClient({ groups, lang }) {
           const result = await autoTranslateEntity(item.type, item.id)
           if (result?.ok) {
             done += 1
-            setLog((l) => [`✓ ${item.type}/${item.title}`, ...l])
+            setLog((l) => [`OK · ${item.type}/${item.title}`, ...l])
           } else if (result?.rateLimited) {
-            setLog((l) => ['⛔ Rate limit atingido — parando.', ...l])
+            setLog((l) => ['Parado · Rate limit atingido.', ...l])
             stop = true
             queue.length = 0
           } else {
             failed += 1
             setLog((l) => [
-              `✗ ${item.type}/${item.title}: ${result?.error || 'erro desconhecido'}`,
+              `Erro · ${item.type}/${item.title}: ${result?.error || 'erro desconhecido'}`,
               ...l,
             ])
           }
         } catch (err) {
           failed += 1
-          setLog((l) => [`✗ ${item.type}/${item.title}: ${err?.message || String(err)}`, ...l])
+          setLog((l) => [`Erro · ${item.type}/${item.title}: ${err?.message || String(err)}`, ...l])
         }
         setProgress((p) => ({ ...p, done, failed }))
       }

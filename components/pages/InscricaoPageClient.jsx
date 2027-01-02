@@ -8,7 +8,7 @@ import { useCapacityPolling } from '@/hooks/useCapacityPolling'
 import Breadcrumb from '@/components/ui/Breadcrumb'
 import InscricaoBilhete from '@/components/pages/InscricaoBilhete'
 import InscricaoContaNudge from '@/components/pages/InscricaoContaNudge'
-import { AlertCircle, Printer, CheckCircle2, Download, Lock } from 'lucide-react'
+import { AlertCircle, Printer, CheckCircle2, Download, Lock, TriangleAlert } from 'lucide-react'
 
 const RATE_LIMIT_MS = 5000
 
@@ -287,7 +287,7 @@ export default function InscricaoPageClient({
           <div className="container-center">
             <div className="inscription-container">
               <div className="inscription-form-wrapper text-center">
-                <div className="error-icon">⚠️</div>
+                <div className="error-icon"><TriangleAlert size={28} aria-hidden="true" /></div>
                 <h2 className="error-title">{t('inscricao_error.title')}</h2>
                 <p className="text-lg text-brand-deep/70 mt-4">
                   Nenhum evento selecionado. Por favor, aceda a partir de um evento.
@@ -762,7 +762,7 @@ export default function InscricaoPageClient({
                 {/* Error/Warning banner — below submit button */}
                 {(status === 'error' || status === 'duplicate') && (
                   <div id="error-container" className="inscription-error mt-8">
-                    <div className="error-icon">⚠</div>
+                    <div className="error-icon"><TriangleAlert size={28} aria-hidden="true" /></div>
                     <h2 className="error-title" data-i18n="inscricao_error.title">{t('inscricao_error.title')}</h2>
                     <p className="error-message" id="error-message">
                       {errorMsg}

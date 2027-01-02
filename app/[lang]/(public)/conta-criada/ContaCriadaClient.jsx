@@ -3,7 +3,7 @@
 import { useState, useEffect, useContext } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { CheckCircle, Bookmark, PenLine, User, ArrowRight, Loader2 } from 'lucide-react'
+import { CheckCircle, Bookmark, PenLine, User, ArrowRight, Loader2, Mail } from 'lucide-react'
 import { LangContext } from '@/lib/contexts'
 
 export default function ContaCriadaClient({ lang }) {
@@ -118,7 +118,7 @@ export default function ContaCriadaClient({ lang }) {
           {emailSent && (
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-2xl p-4 mb-8 text-center">
               <p className="text-sm text-green-700 dark:text-green-300">
-                📧 Enviámos um email de boas-vindas para <strong>{user?.email}</strong>
+                <Mail size={15} aria-hidden="true" className="inline-block align-[-2px] mr-1" /> Enviámos um email de boas-vindas para <strong>{user?.email}</strong>
               </p>
             </div>
           )}

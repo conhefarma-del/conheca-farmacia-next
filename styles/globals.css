@@ -487,6 +487,7 @@ html.dark .form-note {
     gap: 6px;
   }
   .mega-link {
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 12px;
@@ -496,18 +497,48 @@ html.dark .form-note {
     transition: background 0.15s;
   }
   .mega-link:hover {
-    background: rgba(0, 73, 58, 0.06);
+    background: color-mix(in srgb, var(--color-brand-deep) 6%, transparent);
+  }
+  /* Opção ativa: texto forte + traço mint à esquerda (igual ao submenu do drawer) */
+  .mega-link.is-active {
+    background: none;
+  }
+  .mega-link.is-active::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    width: 2px;
+    height: 22px;
+    transform: translateY(-50%);
+    border-radius: 2px;
+    background: var(--color-brand-accent);
+  }
+  .mega-link.is-active .mega-label {
+    color: var(--color-brand-accent);
+    font-weight: 700;
   }
   .mega-icon {
     width: 36px;
     height: 36px;
-    border-radius: 8px;
-    background: rgba(10, 132, 79, 0.08);
-    color: var(--color-brand-accent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--color-brand-deep) 5%, transparent);
+    color: color-mix(in srgb, var(--color-brand-deep) 72%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+  }
+  .mega-link.is-active .mega-icon {
+    color: var(--color-brand-accent);
+  }
+  html.dark .mega-icon {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.72);
+  }
+  html.dark .mega-link.is-active .mega-label,
+  html.dark .mega-link.is-active .mega-icon {
+    color: #7fd4ab;
   }
   .mega-body { display: block; }
   .mega-label {
@@ -5673,12 +5704,47 @@ html.dark .notes-btn-cancel {
   gap: 0.5rem;
   flex: 1;
   max-width: 400px;
+  min-width: 0;
 }
 
 .utility-search-icon {
   color: rgba(255, 255, 255, 0.5);
   flex-shrink: 0;
   cursor: pointer;
+}
+
+.utility-search-icon:hover,
+.utility-search.is-open .utility-search-icon {
+  color: #ffffff;
+}
+
+/* Caixa de pesquisa: abre da esquerda para a direita e fecha ao contrário */
+.utility-search-field {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  min-width: 0;
+  flex: 1;
+  transition:
+    grid-template-columns 0.32s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.2s ease;
+}
+.utility-search.is-open .utility-search-field {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+.utility-search-field-inner {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .utility-search-field {
+    transition: none;
+  }
 }
 
 .utility-search-input {
@@ -5689,8 +5755,29 @@ html.dark .notes-btn-cancel {
   font-size: 0.75rem;
   color: #ffffff;
   width: 100%;
+  min-width: 0;
   outline: none;
   transition: background 0.3s ease;
+}
+
+.utility-search-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.utility-search-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
 .utility-search-input::placeholder {
@@ -5804,49 +5891,15 @@ html.dark .lang-option + .lang-option {
   border-top-color: rgba(255, 255, 255, 0.06);
 }
 
-/* Mobile: hide search input, show only icon */
+/* Mobile: a caixa aberta ocupa a largura toda e esconde a língua */
 @media (max-width: 768px) {
-  .utility-search-input {
-    display: none;
-  }
-
   .utility-search {
-    max-width: auto;
-  }
-
-  /* Estado expandido: pesquisa ocupa a largura toda, esconde a língua */
-  .utility-bar-container.search-open .utility-language-toggle,
-  .utility-bar-container.search-open .utility-lang {
-    display: none;
-  }
-
-  .utility-search.mobile-open {
-    flex: 1;
     max-width: none;
   }
 
-  .utility-search.mobile-open .utility-search-input {
-    display: block;
-  }
-
-  .utility-search-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.7);
-    cursor: pointer;
-    border-radius: 6px;
-  }
-
-  .utility-search-close:hover {
-    background: rgba(255, 255, 255, 0.12);
-    color: #ffffff;
+  .utility-bar-container.search-open .utility-language-toggle,
+  .utility-bar-container.search-open .utility-lang {
+    display: none;
   }
 }
 

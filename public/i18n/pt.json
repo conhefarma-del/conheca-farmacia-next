@@ -1699,7 +1699,7 @@
     "explorer_back_to_selection": "Voltar à seleção",
     "explorer_drugs_count": "{n} fármacos",
     "explorer_add": "Adicionar à comparação",
-    "explorer_added": "Adicionado ✓",
+    "explorer_added": "Adicionado",
     "explorer_tray_hint": "Escolha 2 a 4 fármacos para comparar lado a lado.",
     "explorer_tray_title": "Para comparar ({n})",
     "explorer_tray_go": "Comparar {n} selecionados",

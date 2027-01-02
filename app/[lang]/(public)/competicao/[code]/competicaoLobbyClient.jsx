@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { Trophy, Users, Clock, Play, ArrowRight, Trophy as Crown } from 'lucide-react'
+import { Trophy, Users, Clock, Play, ArrowRight, Trophy as Crown, Medal } from 'lucide-react'
 import { getCompetitionByCode, getCompetitionParticipantCount, submitAnswer, finishCompetition, getCompetitionLeaderboard } from '@/lib/actions/competition'
 
 export default function CompeticaoLobbyClient({ lang, code }) {
@@ -317,8 +317,16 @@ export default function CompeticaoLobbyClient({ lang, code }) {
                       entry.student_name === studentName ? 'bg-brand-accent/10 border border-brand-accent/20' : ''
                     }`}
                   >
-                    <span className="w-8 text-center font-bold text-brand-deep">
-                      {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${entry.position}`}
+                    <span className="w-8 flex justify-center font-bold text-brand-deep">
+                      {i < 3 ? (
+                        <Medal
+                          size={18}
+                          aria-label={`${entry.position}`}
+                          className={i === 0 ? 'text-amber-500' : i === 1 ? 'text-slate-400' : 'text-amber-700'}
+                        />
+                      ) : (
+                        entry.position
+                      )}
                     </span>
                     <span className="flex-1 text-brand-deep font-medium">{entry.student_name}</span>
                     <span className="text-brand-accent font-bold">{entry.total_score} pts</span>

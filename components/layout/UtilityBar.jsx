@@ -5,8 +5,6 @@ import { useEffect, useRef, useState } from 'react'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher'
 import { getSectionHref } from '@/lib/i18n-routes'
 
-const MOBILE_QUERY = '(max-width: 768px)'
-
 export default function UtilityBar({ lang, t }) {
   const router = useRouter()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -27,16 +25,17 @@ export default function UtilityBar({ lang, t }) {
     }
   }
 
-  // Mobile: clique no ícone expande a caixa em vez de navegar já.
+  // Clique no ícone: caixa fechada abre da esquerda para a direita;
+  // caixa aberta faz a pesquisa com o texto escrito.
   const handleSearchIconClick = () => {
-    if (typeof window !== 'undefined' && window.matchMedia(MOBILE_QUERY).matches) {
+    if (!searchOpen) {
       setSearchOpen(true)
     } else {
       handleSearchClick()
     }
   }
 
-  // Ao expandir em mobile, foca o input para o teclado abrir de imediato.
+  // Ao abrir, foca o input para o teclado abrir de imediato.
   useEffect(() => {
     if (searchOpen && inputRef.current) {
       inputRef.current.focus()
@@ -51,7 +50,7 @@ export default function UtilityBar({ lang, t }) {
   return (
     <div className="utility-bar">
       <div className={`utility-bar-container${searchOpen ? ' search-open' : ''}`}>
-        <div className={`utility-search${searchOpen ? ' mobile-open' : ''}`}>
+        <div className={`utility-search${searchOpen ? ' is-open' : ''}`}>
           <span
             className="utility-search-icon"
             onClick={handleSearchIconClick}
@@ -59,34 +58,39 @@ export default function UtilityBar({ lang, t }) {
             role="button"
             tabIndex={0}
             aria-label={t('search.pesquisa') || 'Pesquisar'}
+            aria-expanded={searchOpen}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
           </span>
-          <input
-            ref={inputRef}
-            type="text"
-            className="utility-search-input"
-            placeholder={t('search.placeholder') || 'Pesquisar...'}
-            onKeyDown={handleSearch}
-          />
-          {searchOpen && (
-            <button
-              type="button"
-              className="utility-search-close"
-              onClick={handleSearchClose}
-              aria-label={t('search.fechar_pesquisa') || 'Fechar pesquisa'}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          )}
+          <div className="utility-search-field">
+            <div className="utility-search-field-inner">
+              <input
+                ref={inputRef}
+                type="text"
+                className="utility-search-input"
+                placeholder={t('search.placeholder') || 'Pesquisar...'}
+                onKeyDown={handleSearch}
+                tabIndex={searchOpen ? 0 : -1}
+              />
+              <button
+                type="button"
+                className="utility-search-close"
+                onClick={handleSearchClose}
+                aria-label={t('search.fechar_pesquisa') || 'Fechar pesquisa'}
+                tabIndex={searchOpen ? 0 : -1}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
-        {!searchOpen && <LanguageSwitcher currentLang={lang} />}
+        <LanguageSwitcher currentLang={lang} />
       </div>
     </div>
   )

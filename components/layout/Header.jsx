@@ -244,7 +244,7 @@ export default function Header({ lang, t, onToggleDrawer }) {
                   <Link
                     key={link.path}
                     href={link.href}
-                    className="mega-link"
+                    className={`mega-link${isActive(link.path) ? ' is-active' : ''}`}
                     onClick={() => setToolsOpen(false)}
                   >
                     <span className="mega-icon">{link.icon}</span>
