@@ -4,7 +4,7 @@ import { useContext, useState, useCallback, useEffect } from 'react'
 import { LangContext } from '@/lib/contexts'
 import { incrementShareCount } from '@/lib/api/analytics'
 
-export default function ShareSection({ title, url, articleId }) {
+export default function ShareSection({ title, url, articleId, heading }) {
   const { t } = useContext(LangContext)
   const encodedUrl = encodeURIComponent(url)
   const encodedTitle = encodeURIComponent(title)
@@ -43,7 +43,9 @@ export default function ShareSection({ title, url, articleId }) {
   return (
     <section className="article-share-section">
       <div className="container-center">
-      <h2 className="section-title mb-8">{t('artigo_detail.share_title')}</h2>
+      <h2 className="section-title mb-8">
+        {heading ? t(heading) : t('artigo_detail.share_title')}
+      </h2>
       <div className="share-bar">
         <button className="share-btn share-generic" onClick={handleShare} aria-label="Partilhar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>

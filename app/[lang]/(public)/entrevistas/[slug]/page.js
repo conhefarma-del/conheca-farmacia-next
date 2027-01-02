@@ -324,6 +324,7 @@ export default async function InterviewDetailPage({ params }) {
             <ShareSection
               title={interview.title}
               description={interview.excerpt}
+              heading="entrevista_detail.share_title"
               url={`${SITE_URL}/${safeLang}/entrevistas/${interview.slug}`}
             />
           </div>
