@@ -1,6 +1,14 @@
 'use client'
 
-import { motion, MotionConfig } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import {
+  animate,
+  motion,
+  MotionConfig,
+  useMotionValue,
+  useMotionValueEvent,
+  useTransform,
+} from 'framer-motion'
 import UtilityBar from './UtilityBar'
 import Header from './Header'
 import MobileDrawer from './MobileDrawer'
@@ -25,6 +33,47 @@ export default function AnimatedChrome({
   // deslizam em sincronia num único movimento suave quando a utility some no scroll.
   const slideSpring = { type: 'spring', stiffness: 380, damping: 38, mass: 0.9 }
 
+  // MotionValues explícitos: o topo do chrome (header + deslocamento) é publicado
+  // numa CSS var para elementos sticky (ex.: barra de progresso do protocolo)
+  // ficarem colados ao header e seguirem a mola no mesmo frame.
+  const utilityY = useMotionValue(0)
+  const headerY = useMotionValue(UTILITY_HEIGHT)
+  const headerRef = useRef(null)
+  const [headerHeight, setHeaderHeight] = useState(HEADER_HEIGHT)
+
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const measure = () => setHeaderHeight(el.offsetHeight || HEADER_HEIGHT)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const targetUtility = utilityBarVisible ? 0 : -UTILITY_HEIGHT
+    const targetHeader = utilityBarVisible ? UTILITY_HEIGHT : 0
+    const a = animate(utilityY, targetUtility, slideSpring)
+    const b = animate(headerY, targetHeader, slideSpring)
+    return () => {
+      a.stop()
+      b.stop()
+    }
+  }, [utilityBarVisible, utilityY, headerY])
+
+  const chromeBottom = useTransform([headerY, headerHeight], ([y, h]) => y + h)
+
+  useMotionValueEvent(chromeBottom, 'change', (value) => {
+    document.documentElement.style.setProperty('--chrome-bottom', `${value}px`)
+  })
+
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--chrome-bottom',
+      `${headerY.get() + headerHeight}px`
+    )
+  }, [headerHeight, headerY])
   return (
     <MotionConfig reducedMotion="user">
       {/* A utility bar mantém-se como elemento separado, sempre visível acima do
@@ -34,19 +83,14 @@ export default function AnimatedChrome({
           a utility bar visível por cima. */}
       <motion.div
         className="utility-bar-wrapper"
-        initial={false}
-        animate={{ y: utilityBarVisible ? 0 : -UTILITY_HEIGHT }}
-        transition={slideSpring}
-        style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 60, willChange: 'transform' }}
+        style={{ y: utilityY, position: 'fixed', top: 0, left: 0, right: 0, zIndex: 60, willChange: 'transform' }}
       >
         <UtilityBar lang={lang} t={t} />
       </motion.div>
       <motion.div
         className="header-wrapper"
-        initial={false}
-        animate={{ y: utilityBarVisible ? UTILITY_HEIGHT : 0 }}
-        transition={slideSpring}
-        style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50, willChange: 'transform' }}
+        ref={headerRef}
+        style={{ y: headerY, position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50, willChange: 'transform' }}
       >
         <Header lang={lang} t={t} onToggleDrawer={onToggleDrawer} />
       </motion.div>

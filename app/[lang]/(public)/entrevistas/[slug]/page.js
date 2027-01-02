@@ -275,35 +275,6 @@ export default async function InterviewDetailPage({ params }) {
 
         {/* SIDEBAR 1/3 */}
         <aside className="interview-sidebar">
-          {interviewees.map((p, idx) => (
-            <div key={idx} className="interview-sidebar-card interview-sidebar-people">
-              <span className="interview-sidebar-label">
-                {interviewees.length > 1
-                  ? tFn('entrevista_detail.interviewees')
-                  : tFn('entrevista_detail.interviewee')}
-              </span>
-              <div className="interview-person-row">
-                <span className="avatar" style={{ background: p.avatarBg || color, width: 44, height: 44, fontSize: 16 }}>
-                  {(p.avatar || (p.name || '?')[0]).toUpperCase()}
-                </span>
-                <div>
-                  {p.slug ? (
-                    <Link
-                      href={`/${safeLang}/entrevistas/entrevistados/${p.slug}`}
-                      className="interview-person-name interview-people-link"
-                    >
-                      {p.name}
-                    </Link>
-                  ) : (
-                    <div className="interview-person-name">{p.name}</div>
-                  )}
-                  {p.role && <div className="interview-person-role">{p.role}</div>}
-                </div>
-              </div>
-              {p.bio && <p className="interview-person-bio">{p.bio}</p>}
-            </div>
-          ))}
-
           {interviewer.name && (
             <div className="interview-sidebar-card interview-sidebar-people">
               <span className="interview-sidebar-label">{tFn('entrevista_detail.interviewer')}</span>
